@@ -11,7 +11,7 @@
 
 | # | 요구사항 | 판정 기준 |
 |---|---|---|
-| R1 | resume와 포인트/메인 컬러 완전 통일 (**최우선**) | `:root` 토큰 6종이 resume와 문자열 일치 |
+| R1 | resume와 포인트/메인 컬러 완전 통일 (**최우선**) | `:root` 토큰 6종이 resume와 문자열 일치. **토큰 값을 바꿔야 할 근거가 생기면 resume 원본과 함께 바꾼다** — 일치가 기준이지 특정 값이 기준이 아니다 (2026-08-04 `--color-text-muted` `#737373`→`#757575`, WCAG AA 미달 해소) |
 | R2 | 섹션은 Hero / Project / Contact 3개만 | `page.tsx`에 3개 섹션 컴포넌트만 조립 |
 | R3 | GSAP만으로 역동적 스크롤 시퀀스 | 애니메이션 라이브러리 의존성이 `gsap`, `@gsap/react` 뿐 |
 | R4 | 명시된 GSAP 기능 적극 활용 | ScrollTrigger·ScrollSmoother·SplitText·ScrambleText·Flip·DrawSVG·CustomEase·Observer·matchMedia **전부 실사용**(선택 없음) |
@@ -32,9 +32,9 @@ resume `globals.css`에서 **복사할 것**과 **복사하지 않을 것**을 �
 | `3-11` | `:root` 토큰 6종 | **그대로 복사** (재타이핑 금지 — 오타 = R1 위반) |
 | `13-20` | `@theme inline` | **그대로 복사** — Tailwind v4가 `bg-bg`/`text-accent`/`border-border` 유틸 생성 |
 | `22-24` | `html { scroll-behavior: smooth }` | **제외** — ScrollSmoother와 충돌 |
-| `27-39` | reduced-motion `animation-duration: .01ms !important` | 복사하되 `#preloader`에 `animation-duration: var(--preloader-timeout) !important` 재선언 (ID 선택자가 `*`를 이김, K16 페일세이프 보호) |
+| `27-39` | reduced-motion `animation-duration: .01ms !important` | **그대로 복사. `#preloader` 재선언은 하지 않는다** — K16 페일세이프는 `duration 0s / delay 10s`이고 reduced 블록은 duration만 건드리므로 조기 발화가 애초에 없다. 재선언하면 delay 10s + duration 10s가 되어 페일세이프가 20초까지 늘어진다(§8 K16) |
 | `41-44` | `body` 배경·텍스트 | 복사 |
-| `47-57` | 앰비언트 광원 | 복사하되 **`body::before` → `#smooth-content::before`로 이동** (P7 / §5.3) |
+| `47-57` | 앰비언트 광원 | 복사하되 **`body::before` → 독립 레이어 `#ambient`로 이동** (P7 / P15 / §5.3) |
 | `60-70` | `.glow-accent`, `.text-gradient-accent` | 복사 |
 | `73-88` | 스크롤바 | 복사 |
 | `103-106` | `::selection` | 복사 |
@@ -182,9 +182,17 @@ ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", 
 |---|---|---|
 | `#preloader` | 50 | wrapper 바깥 |
 | `#cursor` (도입 시) | 40 | wrapper 바깥 |
-| `#smooth-wrapper` | 10 | `#smooth-content`에 `background: var(--color-bg)` 필수 |
-| 앰비언트 광원 | 0 | **`#smooth-content::before`** — `body::before`에 두면 불투명 본문에 완전히 가려진다 |
+| `#smooth-wrapper` | 10 | `#smooth-content` 배경은 **투명**(아래 P15) |
 | `#contact` (fixed) | 1 | wrapper 바깥, **isDesktop 분기에서만** |
+| `#ambient` (광원) | 0 | **wrapper 바깥 독립 `fixed` div** |
+
+**P15 — 광원을 `#smooth-content::before`에 두면 안 되는 이유**
+
+`transform`이 걸린 요소는 하위 `position: fixed`의 containing block이 된다. **의사요소도 예외가 아니다.** ScrollSmoother는 `#smooth-content`에 `translateY`를 걸므로 `#smooth-content::before { position: fixed }`는 화면이 아니라 콘텐츠에 고정되어 **본문과 함께 스크롤된다.** 함정 1(§5.2)이 그대로 적용되는데 광원만 예외로 뒀던 셈이다.
+
+- 광원은 wrapper **바깥** `#ambient`(`fixed; inset:0; z-index:0; pointer-events:none`)로 뺀다
+- 배경색은 `body`가 담당하고 `#smooth-content`에는 배경을 **주지 않는다** — 주면 광원이 다시 가려진다. wrapper가 `z-index:10`이므로 콘텐츠는 광원 위에 자동으로 온다
+- 부수 효과: 광원이 `#smooth-content` 존재에 의존하지 않으므로 **Phase 1(ScrollSmoother 이전)부터 실제 화면에 보인다**
 
 ---
 
@@ -204,7 +212,7 @@ progress = settled / (이미지 수 + 1)      // +1 = document.fonts.ready
 ```
 
 - 이미지 로드는 `Promise.allSettled` — **reject도 진행으로 카운트**한다(K11).
-- 대상 이미지는 Hero 이미지 + `data/projects.ts` 썸네일. **프리로더가 로드하는 URL과 실제 렌더 URL이 같아야 한다** — 그래서 `next/image`는 `unoptimized`로 쓰고 webp는 사전 최적화한다(§7 Phase 0에서 확정). `/_next/image?url=...` 경유 시 이미지를 두 번 받고 진행률이 화면과 무관해진다.
+- 대상 이미지는 `data/projects.ts` 썸네일뿐이다. **Hero에는 이미지가 없다** — §6.1·§13이 정의하는 Hero는 타이포그래피 전용이고, "한 화면에 디스플레이 티어 하나만"(§13.3)이 그 근거다. 따라서 `data/profile.ts`에 이미지 필드를 두지 않는다. **프리로더가 로드하는 URL과 실제 렌더 URL이 같아야 한다** — 그래서 `next/image`는 `unoptimized`로 쓰고 webp는 사전 최적화한다(§7 Phase 0에서 확정). `/_next/image?url=...` 경유 시 이미지를 두 번 받고 진행률이 화면과 무관해진다.
 
 **연출**
 
@@ -229,7 +237,9 @@ progress = settled / (이미지 수 + 1)      // +1 = document.fonts.ready
 
 ### 6.1 Hero
 
-풀뷰포트. 대형 스테이트먼트 헤드라인(Syne, `clamp(3rem, 9vw, 9rem)`) + 역할 라벨 + 스크롤 힌트.
+풀뷰포트. 대형 스테이트먼트 헤드라인 + 역할 라벨 + 스크롤 힌트. **이미지 없음 — 타이포그래피 전용.**
+
+**크기·서체는 §13.3 토큰(`display-hero`)이 단일 출처다.** §6은 모션만 정의하며 치수를 재선언하지 않는다.
 
 | 연출 | GSAP 기능 | 사양 |
 |---|---|---|
@@ -244,30 +254,17 @@ Hero는 "사라지는" 게 아니라 **관통해 들어가는** 느낌 — scrub
 
 ### 6.2 Project
 
+**수평 핀 트랙은 채택하지 않는다.** 레퍼런스 k3studios도 세로 카드 갤러리다 — 수평 트랙은 yourwave·clevante의 문법이었다. 세로로 가면 **K4(모바일 스크롤 방향 충돌)·K8(핀 중첩)·K15(트랙 x 미갱신)·P1(핀 구간 패럴랙스 무효)·P2(invalidateOnRefresh)가 전부 소멸**하고, 프로젝트가 1개든 20개든 같은 레이아웃이 늘어나기만 한다.
+
 | 연출 | GSAP 기능 | 사양 |
 |---|---|---|
-| 수평 스크롤 | **ScrollTrigger** `pin` + `scrub:1` | **`invalidateOnRefresh: true` 필수** + `x`를 함수형으로. 고정 숫자로 두면 프리로더 퇴장 시 `refresh()`에서 `end`만 갱신되고 `x`는 옛 값이라 마지막 카드가 잘린다 |
-| 카드 진입 | 트랙 타임라인 stagger | `scale 0.92→1`, `opacity 0.4→1` |
-| 이미지 패럴랙스 | **트랙 타임라인 내 역방향 x 트윈** | `tl.to(img, { xPercent: 12, ease:"none" }, 0)`. **`data-speed`는 쓰지 않는다** — ScrollSmoother effects는 핀 활성 중 조기 반환하므로 핀 구간에서 효과가 0이고, 해당 요소의 transform을 소유해 다른 트윈과 싸운다. `data-speed`는 핀 없는 Hero·Contact 배경에만 |
-| 인덱스 카운터 | `onUpdate` + `gsap.utils.snap` | `01 / NN`, `NN`은 `projects.length`에서 파생. mono `tabular-nums` |
-| 진행 게이지 | **DrawSVG** | 하단 accent 라인, scrub 연동 |
-| 호버 확대 | `gsap.quickTo` + `(hover:hover) and (pointer:fine)` 게이트 | scale 1.03, `DUR.quick`. 터치는 탭에 mouseenter가 발화하므로 게이트 필수 |
-| **레이아웃 전환** | **Flip** (확정) | `matchMedia` 분기 전환 시 `Flip.from(Flip.getState(cards))` — 세로 스택 ↔ 수평 트랙이 점프하지 않고 이어진다. **새 UI를 만들지 않고 R4의 Flip 요건을 충족** |
-
-```ts
-gsap.to(track, {
-  x: () => -(track.scrollWidth - window.innerWidth),
-  ease: "none",
-  scrollTrigger: {
-    pin: true, scrub: 1, invalidateOnRefresh: true,
-    end: () => "+=" + track.scrollWidth,
-  },
-});
-```
-
-**적용 조건**: 프로젝트 **4개 이상일 때만** 수평 트랙을 쓴다. 3개 이하면 데스크톱도 세로 스택으로 통일한다 — 카드 3장에 핀+수평은 스크롤 예산만 먹고 K4·K8·K15가 통째로 따라온다. 개수는 Phase 1의 `data/projects.ts` 확정 시점에 판정한다.
-
-모바일은 항상 세로 스택 + 카드별 개별 ScrollTrigger.
+| 카드 등장 | **ScrollTrigger** (핀 없음) | 항목별 개별 트리거, `y:48→0`, `opacity 0→1`, `settle`, `DUR.base`, `once: true` |
+| 이미지 패럴랙스 | ScrollSmoother `effects` | `data-speed="0.9"` — **핀이 없으므로 정상 동작한다**(핀 활성 중 조기 반환 문제 소멸) |
+| 제목 | **SplitText** lines + mask | featured 제목만. 컴팩트 행은 통짜 페이드 |
+| 진행 게이지 | **DrawSVG** | 섹션 좌측 세로 accent 라인, 섹션 스크롤 진행률 scrub |
+| 위치 카운터 | `onUpdate` + `gsap.utils.snap` | `01 / NN` — `projects.length` 파생. **n=1이면 렌더하지 않는다**(`01 / 01`은 정보가 아니다) |
+| 호버 | `gsap.quickTo` + `(hover:hover) and (pointer:fine)` 게이트 | 이미지 `opacity 0.85→1`, `DUR.quick`. **scale 미사용**(§13.7) |
+| 상세 전환 | **Flip** (확정) | featured 카드 클릭 → `Flip.fit()`으로 케이스 스터디 패널 전개. 프로젝트가 하나뿐인 지금 **깊이가 개수를 대신한다** — R4의 Flip 요건도 여기서 충족 |
 
 ### 6.3 Contact
 
@@ -305,6 +302,10 @@ gsap.to(track, {
 
 **쓰지 않는 스킬**: `/team`·`/autopilot` — Phase가 직렬 의존이고 `globals.css`·`lib/gsap.ts`가 단일 출처라 병렬 에이전트가 같은 파일에서 충돌한다.
 
+**GateGuard 훅 정책**: **Phase 1은 `ECC_GATEGUARD=off` 세션에서 실행하고, Phase 2부터 다시 켠다.**
+- Phase 1은 전부 **신규 파일 생성**이라 GateGuard가 묻는 질문(기존 importer·중복 파일·스키마)의 답이 전부 "없음"이다. 확인 비용만 남고 얻는 게 없다
+- Phase 2부터는 `globals.css`·`lib/gsap.ts`를 반복 수정한다. 이 계획서가 경고한 **단일 출처 충돌**이 실제로 발생 가능한 구간이라 게이트를 되살린다
+
 **Phase 공통 종료 조건**: `npm run lint && npm run build` 무경고 통과 + `docs/history.md`에 1항목 추가 + 단독 커밋.
 
 ### Phase 0 — 스캐폴딩
@@ -323,11 +324,31 @@ node -e "const s=require('fs').readFileSync('src/lib/gsap.ts','utf8');
 ```
 
 ### Phase 1 — 정적 레이아웃 (애니메이션 0)
-7. `data/profile.ts`, `data/projects.ts` — **프로젝트 개수 확정**(§6.2 수평/세로 판정)
-8. Hero / Projects / Contact 마크업 + Tailwind — JS 애니메이션 없이 최종 상태로
-9. `page.tsx` 조립
 
-**완료 판정**: JS 비활성 상태에서 3섹션 콘텐츠 전부 판독. Lighthouse 접근성 100. `grep -rnE "#[0-9a-fA-F]{3,6}|rgba?\(" src --include=*.tsx` → 0건.
+**§13.10이 요구하는 Phase 0 산출물 수정이 이 Phase에 포함된다.** 아래 7~12가 Phase 1의 전체 범위다.
+
+7. **`globals.css` 보수** — ① 광원을 `#ambient` 독립 레이어로 이동(§5.3 P15) ② reduced 블록의 `#preloader` 재선언 삭제(§2.1) ③ §13.3 타입 스케일 + §13.5 간격 스케일 토큰 추가. 타입 스케일은 `@theme`(색의 `@theme inline`과 블록 분리)에 `--text-*` + `--text-*--line-height` / `--letter-spacing` / `--font-weight` 서브변수로 넣어 유틸 하나가 4속성을 다 붙이게 한다
+8. **`layout.tsx` 보수** — IBM Plex Mono 추가(**가변폰트가 아니므로 `weight: ["400","500"]` 필수**), 한글 폴백 스택을 `@theme`의 `--font-sans`/`--font-mono`로 정의. 현재의 `font-[family-name:var(--font-outfit)]` 임의값 문법은 **폴백을 표현하지 못해 한글이 무통제 폴백된다** — 걷어낸다
+9. `public/projects/placeholder.webp` 생성 — 16:9 자리표시자. 없으면 화면이 깨지고 Phase 3 프리로더가 잴 대상도 없다
+10. `data/profile.ts`, `data/projects.ts` — `projects[0]`이 featured, 나머지는 컴팩트 행(§13.6). 개수와 무관하게 세로 스택 하나뿐이라 레이아웃 분기는 없다. **자리표시자는 2개**(§13.6 Phase 1 단서)
+11. Hero / Projects / Contact 마크업 + Tailwind — JS 애니메이션 없이 최종 상태로. 일련번호 없음(§13.1)
+12. `page.tsx` 조립 — **처음부터 최종 골격으로 짠다**:
+    ```
+    <div id="ambient" />                                    ← wrapper 바깥
+    <div id="smooth-wrapper"><div id="smooth-content">
+      <Hero /> <Projects />
+    </div></div>
+    <Contact />                                             ← wrapper 바깥 (§5.3)
+    ```
+    wrapper/content는 ScrollSmoother가 없어도 그냥 div라 정적 레이아웃에 영향이 0이다. 지금 짜두면 **Phase 2의 재구조화가 통째로 사라진다**(Phase 2는 `ScrollSmoother.create` 호출만 추가). `#contact`의 `fixed`는 isDesktop 분기 클래스 토글이므로 Phase 1 CSS 기본값은 `static`(§6.3) — 세 섹션이 그대로 세로로 흐른다
+
+**완료 판정**
+- JS 비활성 상태에서 3섹션 콘텐츠 전부 판독
+- Lighthouse 접근성 100
+- `grep -rnE "#[0-9a-fA-F]{3,6}|rgba?\(" src --include=*.tsx` → 0건 (섹션 id는 `hero`/`work`/`contact` — hex로 오탐되는 `#cafe` 류 id를 쓰지 않는다)
+- `grep -rn "<svg" src --include=*.tsx` → **0건**. DrawSVG용 장식 라인은 Phase 4·5 소관이고 Phase 1의 아이콘은 전부 react-icons다
+- **375px·1920px에서 가로 오버플로 0** (`document.documentElement.scrollWidth <= clientWidth`). §13.4가 "넘겨 자르지 않는다"를 요구하므로 정적 레이아웃 단계에서 판정한다
+- 광원이 화면에 보인다 (§5.3 P15 수정 확인)
 
 ### Phase 2 — 스크롤 기반
 10. `SmoothScroll.tsx` + wrapper/content 구조 + z-index 지도(§5.3) 적용
@@ -380,7 +401,9 @@ node -e "const s=require('fs').readFileSync('src/lib/gsap.ts','utf8');
 #preloader { animation: preloader-failsafe 0s linear 10s forwards }
 @keyframes preloader-failsafe { to { opacity:0; visibility:hidden; pointer-events:none } }
 ```
-GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 살아 있으면 CSS가 강제로 걷는다. §2.1의 reduced 블록(`animation-duration: .01ms !important`)이 이걸 즉시 발화시키므로 `#preloader`에 재선언해 보호한다(ID 선택자가 `*`를 이긴다).
+GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 살아 있으면 CSS가 강제로 걷는다.
+
+**reduced 블록과의 관계 — 재선언하지 않는다.** 페일세이프는 `duration 0s / delay 10s`이고 §2.1의 reduced 블록은 `animation-duration`만 덮어쓴다. **delay는 건드리지 않으므로 조기 발화가 일어나지 않는다** — 보호할 것이 없다. 오히려 `#preloader { animation-duration: 10s !important }`로 재선언하면 delay 10s + duration 10s가 되어 opacity가 10초에 걸쳐 보간되고, 검은 화면이 최대 20초까지 남는다. **치명 리스크의 최종 방어선을 스스로 무력화하는 수정이므로 넣지 않는다.**
 
 ---
 
@@ -427,9 +450,9 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 ## 10. 미결 사항
 
 1. **커스텀 커서** — 레퍼런스 4곳 모두 사용하나 접근성·모바일 비용이 있다. Phase 4에서 판단. 도입 시 §4 트리와 §5.3 z-index에 추가.
-2. **프로젝트 개수** — Phase 1에서 확정. 4개 이상이면 수평 트랙, 3개 이하면 세로 통일(§6.2).
+2. **프로젝트 콘텐츠 값** — 제목·연도·역할·스택·설명·썸네일, Hero 문구. **2026-08-04 결정: 전부 자리표시자로 진행.** Phase 1은 `data/*.ts` 스키마와 골격을 확정하고 값만 자리표시자로 채운다. 실제 값 교체는 스키마가 고정되어 있으므로 레이아웃·애니메이션 재작업 없이 가능. 썸네일도 `public/projects/placeholder.webp` 단일 파일로 대체한다.
 
-> 프리로더(R7 확정, §6.0)와 Flip(R4 필수, §6.2)은 미결에서 제외됨.
+> 프리로더(R7 확정, §6.0), Flip(R4 필수, §6.2), 프로젝트 개수(1개 → 세로 스택 확정, §13.6)는 미결에서 제외됨.
 
 ---
 
@@ -472,3 +495,222 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 | 미결 1 (프로젝트 개수) | §6.2에 4개 기준 판정 규칙 명시, §10-2로 이관 |
 | 미결 2 (Lenis vs ScrollSmoother) | §2.3에 의도된 차이로 기록 (R3이 하드 요구사항) |
 | 미결 3 (`next.config.ts`) | P4 (a)안 채택으로 불필요 |
+
+**2026-08-04 — 비주얼 디자인 스펙 추가**: §13 신설. Phase 1은 이 스펙을 따른다.
+
+**2026-08-04 — Phase 1 착수 전 정합성 점검(sequential-thinking) 반영**
+
+| # | 결함 | 조치 |
+|---|---|---|
+| P15 | **광원이 스크롤을 따라 흐른다** — `#smooth-content::before{position:fixed}`는 content의 `transform`이 containing block이 되어 화면 고정이 깨진다. §5.2 함정 1을 광원만 비껴갔던 것 | wrapper 바깥 `#ambient` 독립 레이어로 이동, `#smooth-content` 배경 제거 (§2.1·§5.3). 부수 효과로 Phase 1부터 광원이 보인다 |
+| P16 | **K16 페일세이프 자기 훼손** — reduced 블록은 duration만 덮고 delay는 안 건드리므로 조기 발화가 없다. 그런데 보호 명목의 `#preloader{animation-duration:10s}` 재선언이 delay 10s+duration 10s를 만들어 검은 화면을 20초까지 늘린다 | 재선언 삭제 (§2.1·§8 K16) |
+| P17 | Hero 헤드라인 크기가 §6.1(`9rem`)과 §13.3(`15rem`) 두 곳에 서로 다르게 존재 | §13.3을 단일 출처로. §6은 모션만 정의 (§6.1) |
+| P18 | §6.0이 존재하지 않는 "Hero 이미지"를 프리로더 대상으로 잡는다 | Hero는 타이포 전용으로 확정, 대상은 썸네일뿐. `profile.ts`에 이미지 필드 없음 (§6.0·§6.1) |
+| P19 | n=1인데 Phase 1이 컴팩트 행을 만들라 한다 → 검증 불가능한 죽은 코드 | 자리표시자 2개로 진행, 실제 값 확정 시 1개로 축소 (§13.6) |
+| P20 | §13.10의 Phase 1 요구사항 3건이 §7 작업 목록에 없어 범위가 3분의 1 누락 | §7 Phase 1을 7~12로 재작성 |
+| P21 | `font-[family-name:var(--font-outfit)]` 임의값 문법은 폴백을 표현하지 못해 **한글이 무통제 폴백**된다. IBM Plex Mono는 가변폰트가 아니라 `weight` 명시 없이는 빌드가 깨진다 | `@theme`의 `--font-sans`/`--font-mono`로 스택 정의, `weight:["400","500"]` 명시 (§7-8) |
+| P22 | Phase 2에서 Contact를 wrapper 밖으로 옮기는 재구조화가 예정돼 있는데 Phase 1이 그걸 모른다 | Phase 1이 처음부터 최종 골격으로 조립 — Phase 2는 `create` 호출만 (§7-12) |
+| P23 | `placeholder.webp` 생성 주체가 어디에도 없다 | Phase 1 작업 9로 명시 |
+| P24 | §13.4 문자열별 재단 튜닝이 자리표시자 카피에 대해 수행되면 카피 확정 시 전량 폐기 | Phase 1은 토큰 기본 clamp만, 재단은 카피 확정 후 1회 (§13.4) |
+| P25 | 가로 오버플로 판정이 "모션 3분기"에 있어 정적 단계에서 검사되지 않는다. `<svg>` 0건 판정도 Phase 1 기준이 없다 | 둘 다 Phase 1 완료 판정에 추가 (§7) |
+
+**2026-08-04 — 프로젝트 1개 확정 → 수평 트랙 폐기**
+- §6.2: 핀+수평 트랙을 **세로 스택**으로 교체. 레퍼런스(k3studios)도 세로 갤러리이고, 1개에서 N개까지 레이아웃 변경 없이 확장된다
+- **소멸한 리스크: K4 · K8 · K15 · P1 · P2** — 전부 수평 핀 트랙에서만 발생하던 것들
+- Flip은 `matchMedia` 레이아웃 전환 대신 **featured 카드 → 케이스 스터디 패널 전개**로 이동. 프로젝트가 하나뿐이라 깊이가 필요하다
+- §13.6: featured + 컴팩트 행 2단 구성. `projects[0]`이 featured
+- §10 미결 2(프로젝트 개수) 해소
+
+---
+
+## 13. 비주얼 디자인 스펙
+
+> **이것은 정적 디자인 규격이다.** 모션은 §6이 담당하며 여기서 다루지 않는다.
+> 레퍼런스: k3studios.ae — 극단적 타이포 크기 대비, 대문자 헤드라인, 넓은 여백, 미니멀 카드.
+
+### 13.1 디자인 논지
+
+레퍼런스는 **에이전시**다. 이 사이트는 **코드를 쓰는 한 사람**이다. 같은 시각적 대담함을 쓰되 목소리는 다르다 — 에이전시는 규모를 과시하고(프로젝트 번호 01~07, 통계 카운터), 개인은 **사실을 보여준다**(언제, 무엇을, 어떤 스택으로).
+
+레퍼런스에서 **가져오는 것**: 극단적 크기 대비, 대문자 디스플레이, 넓은 여백, 카드 없는 미니멀 구성, accent의 절제된 사용.
+**버리는 것**: 프로젝트 일련번호(01/02/03), 통계 카운터, `✦` 장식 구분자. 포트폴리오의 프로젝트는 **순서가 아니다** — 번호는 정보를 담지 않는 장식이고, 이런 사이트에서 가장 흔한 기본값이다.
+
+### 13.2 서체 — 3역할
+
+| 역할 | 서체 | 이유 |
+|---|---|---|
+| 디스플레이 | **Syne** 700/800 | 확정. 넓고 개성 있는 그로테스크 — 대문자 대형에서 건축적으로 읽힌다 |
+| 본문 | **Outfit** 400/500 | 확정. 기하학적 산세리프, Syne의 개성을 받쳐주는 중립 |
+| 데이터 | **IBM Plex Mono** 400/500 | **신규**. 라벨·연도·스택·카운터 전용 |
+
+**Plex Mono를 넣는 이유**: 이 사이트의 작은 텍스트는 전부 데이터다(연도, 역할, 기술 스택, 위치 카운터). 모노는 숫자 정렬을 흉내내지 않고 실제로 맞추며, 무엇보다 **에이전시가 아니라 개발자의 목소리**를 만든다. Syne의 화려함과 대비되는 조용한 기술 레지스터. 이 세 번째 서체가 레퍼런스와 이 사이트를 가르는 지점이다.
+
+**한글 폰트 — 계획서가 놓쳤던 것**
+Syne와 Outfit은 **라틴 전용이라 한글 글리프가 없다.** 지금 상태로 한글을 쓰면 시스템 폰트로 무통제 폴백된다. 대응:
+
+```css
+--font-body: var(--font-outfit), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+```
+
+- **디스플레이 티어는 영문 대문자 전용** — Syne에 한글이 없고, 대문자 개념도 한글엔 없다
+- **한글은 본문·설명 티어에만** — 시스템 한글 폰트(macOS Apple SD Gothic Neo / Windows Malgun Gothic)는 품질이 충분하고 0바이트다
+- Pretendard 자체 호스팅은 크로스 플랫폼 일관성이 필요해지면 그때. 지금은 불필요한 무게
+
+### 13.3 타입 스케일
+
+**원칙: 한 화면에 디스플레이 티어는 하나만.** 극단적 대비는 큰 글자를 여러 개 두면 사라진다. 큰 것 하나, 나머지는 전부 조용히.
+
+| 토큰 | 서체 | 크기 | 행간 | 자간 | 케이스 | 용도 |
+|---|---|---|---|---|---|---|
+| `display-hero` | Syne 800 | `clamp(3.5rem, 13vw, 15rem)` | 0.85 | -0.03em | UPPER | Hero 스테이트먼트 |
+| `display-section` | Syne 700 | `clamp(2.5rem, 7vw, 7rem)` | 0.9 | -0.025em | UPPER | 섹션 헤더, Contact 이메일 |
+| `display-item` | Syne 700 | `clamp(1.75rem, 3.2vw, 3rem)` | 1.0 | -0.015em | UPPER | 프로젝트 제목 |
+| `lead` | Outfit 400 | `clamp(1.0625rem, 1.4vw, 1.375rem)` | 1.55 | 0 | 그대로 | Hero 서브, 프로젝트 설명 |
+| `body` | Outfit 400 | `1rem` | 1.65 | 0 | 그대로 | 일반 본문 |
+| `meta` | Plex Mono 500 | `0.75rem` | 1.4 | +0.12em | UPPER | 섹션 라벨, 연도·역할·스택 |
+| `micro` | Plex Mono 400 | `0.6875rem` | 1.4 | +0.14em | UPPER | 태그, 위치 카운터 |
+
+Hero 187px(1440px 뷰포트) 대 body 16px = **11.7:1**. 이 간극이 레퍼런스의 인상을 만드는 것이고, 중간 크기를 채워 넣으면 즉시 평범해진다.
+
+### 13.4 시그니처 — 폭에 맞춰 재단된 타입
+
+**디스플레이 한 줄은 좌우 거터 사이를 정확히 가득 채운다.** 임의 크기로 떠 있지 않고, 컨테이너에 맞춰 재단된다.
+
+- 문자열 길이가 고정이므로 문자열별로 `clamp()` 값을 튜닝한다 (JS 측정 불필요)
+- 결과: 섹션 헤더가 **타입의 수평 띠**가 되고, 주변 여백이 우연이 아니라 의도로 읽힌다
+- 뷰포트 밖으로 넘겨 자르지 않는다 — 가로 오버플로 0 규칙(§9)을 지키고, 잘린 단어는 정보를 잃는다
+
+이것이 이 사이트가 기억될 하나의 장치다. 나머지는 전부 조용해야 한다.
+
+**Phase 1에서는 재단 튜닝을 하지 않는다.** §10-2가 모든 카피를 자리표시자로 결정했고, 문자열별 `clamp()` 튜닝은 문자열이 바뀌면 통째로 무효다. Phase 1은 §13.3의 **토큰 기본 clamp만** 적용하고, 재단은 실제 카피 확정 시점에 한 번만 한다. 자리표시자 문자열은 실제 카피의 예상 길이에 맞춰 잡아 재튜닝 폭을 줄인다.
+
+### 13.5 그리드·여백
+
+**컨테이너 없음.** resume의 `max-w-5xl` 단일 축은 이식하지 않는다 — 포트폴리오는 풀블리드다.
+
+| 항목 | 값 |
+|---|---|
+| 페이지 거터 | `clamp(1.25rem, 5vw, 6rem)` — 콘텐츠 폭 = `100% - 2×거터` |
+| 최대 폭 | **없음**. 거터가 유일한 측정 기준 |
+| 섹션 상하 패딩 | `clamp(6rem, 14vh, 12rem)` |
+| 간격 스케일 | 8 / 16 / 24 / 40 / 64 / 96 / 160 (px). 이 값 외 사용 금지 |
+| 정렬 축 | **좌측 정렬 단일 축**. 중앙 정렬은 Hero 스테이트먼트 한 곳도 쓰지 않는다 |
+| 텍스트 최대 폭 | `lead` 52ch / `body` 62ch |
+
+**radius: 전부 0.** 유일한 예외는 태그(`rounded-[5px]`, §2.2). 카드 배경도, 보더 박스도, 그림자도 없다 — 구획은 **헤어라인과 여백만으로** 한다.
+
+### 13.6 프로젝트 구성 — 1개에서 N개로
+
+**현재 프로젝트는 1개.** 늘어날 것을 전제로 설계하되, 지금 없는 것을 위한 구조는 만들지 않는다.
+
+**규칙: 배열 첫 항목은 featured, 나머지는 컴팩트 행.** 플래그 필드 없이 `projects[0]`으로 판정한다.
+
+| n | 구성 | 비고 |
+|---|---|---|
+| 1 | featured 하나 | 케이스 스터디 전개(Flip)로 **깊이가 개수를 대신한다** |
+| 2–3 | featured + 컴팩트 행 | |
+| 4+ | 동일. 행만 늘어난다 | 수평 트랙 없음, 레이아웃 변경 없음 |
+
+**섹션 라벨은 `WORK`.** `SELECTED WORK`는 "여럿 중 골랐다"는 뜻이라 n=1에서 거짓말이 된다. `WORK`는 어느 개수에서도 정직하다.
+
+**n=1에서 금지하는 것**
+- 여백을 메우려는 통계·카운터 — 레퍼런스의 "0 Projects / 0 Skilled Team"은 에이전시 문법이고, 개인 포트폴리오에서는 빈약함을 강조할 뿐이다
+- `COMING SOON` 자리표시자 카드
+- 위치 카운터 `01 / 01` 렌더
+
+빈 공간은 채우는 게 아니라 **하나를 크게 다루는 것**으로 해결한다.
+
+**Phase 1 단서 — 자리표시자는 2개로 넣는다.** 실제 프로젝트는 1개지만 §10-2가 콘텐츠 전량을 자리표시자로 결정했다. 1개만 넣으면 컴팩트 행 렌더 경로와 위치 카운터(Phase 4)가 **한 번도 실행되지 않는 죽은 코드**가 되어 눈으로 검증할 수 없다. 자리표시자 2개면 featured·컴팩트 두 레이아웃이 실물로 검증되고, 실제 값 확정 시 배열을 1개로 줄이는 것만으로 위의 n=1 규칙이 코드 변경 없이 적용된다.
+
+위의 "`COMING SOON` 자리표시자 카드 금지"는 **배포 화면** 규칙이다. 자리표시자 문구에 그런 문자열을 쓰지 않으면 충돌하지 않는다.
+
+#### Featured
+
+```
+┌──────────────────────────────────────────┐
+│                                          │
+│       16:9 이미지 — 콘텐츠 전폭            │  opacity 0.85
+│                                          │
+└──────────────────────────────────────────┘
+──────────────────────────────────────────── 헤어라인
+2025 · SOLO · NEXT.JS · GSAP                 meta / muted
+PROJECT TITLE                                display-item
+무엇을 만들었고 무엇이 어려웠는지.             lead / muted / 52ch
+[NEXT.JS] [GSAP] [TYPESCRIPT]                micro 태그
+케이스 스터디 →                               meta / hover 시 accent
+```
+
+#### 컴팩트 행 (2번째 이후)
+
+```
+──────────────────────────────────────────── 헤어라인
+┌────────┐  2024 · SOLO                     meta / muted
+│  16:9  │  PROJECT TITLE                   display-item
+│ 썸네일  │  한 줄 설명.                      body / muted
+└────────┘
+   200px      좌측 정렬 단일 축 유지
+```
+
+#### 공통 규격
+
+```
+┌────────────────────────────────┐
+│                                │
+│      16:9 이미지 (radius 0)     │   opacity 0.85 (기본)
+│                                │
+└────────────────────────────────┘
+──────────────────────────────────   헤어라인 border-border
+2025 · SOLO · NEXT.JS · GSAP         meta / muted / 대문자
+PROJECT TITLE                        display-item / text
+한 줄 설명. 무엇을 만들었고            lead / muted / max 52ch
+무엇이 어려웠는지.
+                          자세히 →    meta / hover 시 accent
+```
+
+| 요소 | 규격 |
+|---|---|
+| 이미지 | 16:9, `radius 0`, `object-cover`, 기본 `opacity 0.85` |
+| 메타 | `연도 · 역할 · 스택` — `·`로 이은 플레인 라벨 (resume 패턴 재사용) |
+| 제목 | `display-item`, 영문 대문자 |
+| 설명 | `lead`, 한글 가능, muted, 최대 52ch |
+| 일련번호 | **없음** (§13.1) |
+| 카드 폭 | 수평 트랙 시 `clamp(320px, 42vw, 720px)` / 세로 스택 시 콘텐츠 전폭 |
+
+### 13.7 상태 디자인
+
+| 상태 | 시각 규격 |
+|---|---|
+| 기본 | 이미지 `opacity 0.85`, 메타 `text-muted`, 링크 `text-text` (밑줄 없음) |
+| hover | 이미지 `opacity 1`, 메타 `text-text`, 링크 `text-accent` + accent 밑줄 |
+| focus-visible | `outline: 1px solid var(--color-accent); outline-offset: 4px`. **제거 금지** |
+| press | `opacity 0.7`. transform 없음 |
+| 비활성 포인터 | `(hover: hover) and (pointer: fine)` 밖에서는 hover 상태를 적용하지 않는다 |
+
+hover에 **확대(scale)를 쓰지 않는 이유**: 이미지가 곧 콘텐츠인 포트폴리오에서 확대는 콘텐츠를 잘라낸다. 어두운 배경에서는 밝기 변화가 더 정확하게 "지금 이것"을 가리킨다. (§6.2의 scale 1.03은 수평 트랙 카드 한정 모션 사양이며, 정적 상태 규격은 여기가 우선한다.)
+
+### 13.8 Accent 예산
+
+**한 화면에 accent 요소 최대 3개.** 초과하면 강조가 강조가 아니게 된다.
+
+| 허용 용도 | 형태 |
+|---|---|
+| 강조 단어 | `.text-gradient-accent` — Hero 헤드라인 **1개 단어만** |
+| 인터랙티브 상태 | hover 텍스트 색, focus 아웃라인, 밑줄 |
+| 데이터 표식 | 태그(`border-accent/25` + `bg-accent/[0.07]`), 위치 카운터, 진행 라인 |
+
+**금지**: accent 대면적 배경, accent 버튼 채움, 본문 텍스트 accent, 한 섹션에 그라디언트 텍스트 2개 이상.
+
+### 13.9 카피 방향
+
+디스플레이는 영문 대문자, 설명은 한글. 최종 문구는 실제 프로젝트가 정해져야 확정되지만 방향은 다음과 같다.
+
+- **Hero 스테이트먼트**: 무엇을 만드는 사람인지 **구체적으로**. "웹사이트를 만듭니다" 류의 범용 문장이나 격언은 쓰지 않는다. 한 단어만 accent 그라디언트
+- **섹션 라벨**: `meta` 티어, `SELECTED WORK` / `GET IN TOUCH` 같은 기능적 라벨. 번호 없음
+- **프로젝트 설명**: 무엇을 만들었고 **무엇이 어려웠는지**. 기능 나열이 아니라 판단을 쓴다
+- **Contact**: 이메일 자체가 디스플레이 타입. "함께 일해요" 류의 권유 문구는 두지 않는다 — 이메일이 곧 초대다
+
+### 13.10 Phase 1에 미치는 변경
+
+1. `layout.tsx`에 **IBM Plex Mono 추가**, 한글 폴백 스택 명시 (Phase 0 산출물 수정)
+2. `globals.css`에 타입 스케일·간격 스케일 토큰 추가
+3. 프로젝트 카드에서 일련번호 제거 — §6.2의 위치 카운터(`01 / NN`)는 **스크롤 위치 표시**이므로 유지 (장식이 아니라 정보)
