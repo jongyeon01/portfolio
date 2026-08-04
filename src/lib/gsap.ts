@@ -41,8 +41,8 @@ export const DUR = {
   handoffOverlap: 0.35, // 프리로더 퇴장 ↔ Hero 등장 겹침
 };
 
-// 시차 상수
-export const STAGGER = { char: 0.02, line: 0.08, row: 0.06 };
+// 시차 상수 — scatter는 Hero 관통에서 chars가 흩어지는 총 확산 시간
+export const STAGGER = { char: 0.02, line: 0.08, row: 0.06, scatter: 0.3 };
 
 // 3분기 미디어 쿼리 단일 출처(§5.1) — 모든 matchMedia가 이 객체를 그대로 넘긴다.
 // 폭만으로 가르면 태블릿 가로(1024px 이상 터치)가 데스크톱으로 분류된다
@@ -54,6 +54,9 @@ export const MQ = {
   isMobile:
     "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (pointer: coarse)",
   reduced: "(prefers-reduced-motion: reduce)",
+  // 포인터 정밀도 게이트(§6.1 커서 추적 광원) — 위 3분기와 직교한다.
+  // 터치에는 따라갈 커서가 없어 광원이 마지막 탭 위치에 굳는다
+  finePointer: "(pointer: fine)",
 };
 
 export {

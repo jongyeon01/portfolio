@@ -110,6 +110,79 @@ body {
     radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
 }
 
+/* 커서 추적 광원 — Hero가 --mx/--my(단위 없는 px 수치)만 갱신하고
+   색은 여기서만 만든다(§6.1). quickTo가 단위를 붙이지 못해 calc()로 px를 준다.
+   포인터가 정밀한 기기 전용 — 터치에선 따라갈 커서가 없어 마지막 탭 위치에 굳는다 */
+@media (pointer: fine) {
+  #ambient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      500px circle at calc(var(--mx, 0) * 1px) calc(var(--my, 0) * 1px),
+      rgba(241, 116, 0, 0.07),
+      transparent 60%
+    );
+  }
+}
+
+/* 프리로더 — wrapper 바깥 최상위 레이어(§5.3).
+   서버 마크업에 포함되므로 초기 표시 상태를 CSS가 준다 — JS 마운트를
+   기다리면 Hero가 한 프레임 새어 나온다(K14) */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: var(--spacing-gutter);
+  background-color: var(--color-bg);
+  /* GSAP이 아래쪽 inset을 0% → 100%로 밀어 커튼을 걷는다 */
+  clip-path: inset(0 0 0% 0);
+  /* K16 페일세이프 — JS 예외·청크 실패로 GSAP 퇴장이 영영 안 오면
+     10초 뒤 CSS가 강제로 걷는다. 정상 퇴장은 그전에 끝난다 */
+  animation: preloader-failsafe 0s linear 10s forwards;
+}
+
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* JS가 없는 환경에서 프리로더는 콘텐츠를 가리기만 한다 */
+@media (scripting: none) {
+  #preloader {
+    display: none;
+  }
+}
+
+/* 카운터가 LCP 요소다 — 외부 에셋 0, 큰 텍스트 하나(K12).
+   자릿수가 바뀔 때 폭이 흔들리지 않도록 tabular-nums */
+#preloader-count {
+  font-size: clamp(4rem, 14vw, 12rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 진행 라인 — DrawSVG가 카운터와 같은 진행률로 그린다 */
+#preloader-line {
+  width: 100%;
+  height: 2px;
+  overflow: visible;
+}
+
+#preloader-line line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
 /* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */
 #smooth-wrapper {
   position: relative;
@@ -178,6 +251,16 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* SplitText가 chars에 transform을 걸면 부모의 background-clip 마스크가 그 글자를
+   더 이상 포함하지 못해 줄이 통째로 사라진다(투명 글자 + 배경 없음).
+   각 char가 같은 그라디언트를 직접 물려받아 스스로 클립하게 한다 —
+   세 색이 인접한 오렌지라 줄 단위 램프와 육안 차이가 없다 */
+.text-gradient-accent > * {
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 /* Custom scrollbar */

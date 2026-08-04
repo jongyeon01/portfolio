@@ -1,5 +1,6 @@
 import Contact from "@/components/Contact";
 import Hero from "@/components/Hero";
+import Preloader from "@/components/Preloader";
 import Projects from "@/components/Projects";
 import SmoothScroll from "@/components/SmoothScroll";
 
@@ -13,6 +14,9 @@ export default function Home() {
   return (
     <>
       <div id="ambient" aria-hidden />
+      {/* wrapper 바깥 최상위 레이어(§5.3). 서버 마크업에 포함돼야
+          Hero가 첫 페인트에 새어 나오지 않는다(K14) */}
+      <Preloader />
       <SmoothScroll />
       <div id="smooth-wrapper">
         <main id="smooth-content">
