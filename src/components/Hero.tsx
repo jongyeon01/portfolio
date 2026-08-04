@@ -184,7 +184,13 @@ export default function Hero() {
               </span>
             ))}
           </h1>
-          <p id="hero-sub" className="max-w-[52ch] text-lead text-text-muted">
+          {/* 중앙 축(§13.5 P18). lg 이상에서만 한 줄 — 그 아래는 문구가
+              물리적으로 안 들어가 잘린다(P19, 375 예산 26자). 폭 판정이라
+              포인터와 무관하므로 브레이크포인트가 맞는 도구다 */}
+          <p
+            id="hero-sub"
+            className="max-w-[52ch] self-center text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
+          >
             {profile.intro}
           </p>
         </div>
