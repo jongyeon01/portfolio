@@ -90,10 +90,12 @@ export default function Preloader() {
       gsap.set(lineEl, { drawSVG: "0% 0%" });
 
       if (!reduced) {
+        // 세로 이동 없이 시차 페이드만 — 등폭 서체에서 글자별 y 오프셋은
+        // baseline을 무너뜨려 라벨이 계단처럼 물결친다(visual-verdict 지적).
+        // 모노 라벨은 정렬 자체가 정보다
         const labelSplit = SplitText.create(labelEl, { type: "chars" });
         gsap.from(labelSplit.chars, {
           autoAlpha: 0,
-          y: 12,
           duration: DUR.base,
           ease: EASE.settle,
           stagger: STAGGER.char,
@@ -148,10 +150,29 @@ export default function Preloader() {
           .set(el, { display: "none" });
       };
 
-      // 로드가 아무리 빨라도 최소 노출은 지킨다
+      // 로드가 아무리 빨라도 최소 노출은 지킨다.
+      // 이때 남는 대기 시간만큼 카운터·라인을 100까지 끌고 간다 — 표시가
+      // 먼저 도착해 멈춰 있는 구간을 없앤다(실측 616ms 정지).
+      // 재는 값은 그대로 실측이고 그리는 속도만 대기에 맞춘다
       const ready = () => {
         const elapsed = (performance.now() - started) / 1000;
-        gsap.delayedCall(Math.max(0, DUR.preloadMin - elapsed), () => exit(false));
+        const wait = Math.max(0, DUR.preloadMin - elapsed);
+        if (wait > 0 && !reduced) {
+          gsap.to(shown, {
+            value: 100,
+            duration: wait,
+            ease: EASE.swift,
+            overwrite: true,
+            onUpdate: render,
+          });
+          gsap.to(lineEl, {
+            drawSVG: "0% 100%",
+            duration: wait,
+            ease: EASE.swift,
+            overwrite: true,
+          });
+        }
+        gsap.delayedCall(wait, () => exit(false));
       };
 
       // 에셋이 영영 안 와도 반드시 퇴장한다(K11)
