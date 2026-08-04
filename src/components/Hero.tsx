@@ -51,7 +51,7 @@ export default function Hero() {
         const headline = el.querySelector<HTMLElement>("#hero-headline")!;
         const roleEl = el.querySelector<HTMLElement>("#hero-role")!;
         const hintEl = el.querySelector<HTMLElement>("#hero-hint")!;
-        const bottomRow = el.querySelector<HTMLElement>("#hero-bottom")!;
+        const subEl = el.querySelector<HTMLElement>("#hero-sub")!;
 
         let split: SplitText | undefined;
         let intro: GSAPTimeline | undefined;
@@ -116,14 +116,20 @@ export default function Hero() {
               },
               "<",
             )
-            // 하단 행(서브 + 힌트)은 헤드라인 시차가 끝나갈 무렵 들어온다.
-            // 같이 들어오면 디스플레이와 경쟁하고, 한 flex 행이라 함께 움직여야 한다.
+            // 서브 → 힌트 순으로 헤드라인 시차가 끝나갈 무렵 들어온다.
+            // 같이 들어오면 디스플레이와 경쟁한다.
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
             .fromTo(
-              bottomRow,
+              [subEl, hintEl],
               { autoAlpha: 0, y: 16 },
-              { autoAlpha: 1, y: 0, duration: DUR.base, ease: EASE.settle },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: DUR.base,
+                ease: EASE.settle,
+                stagger: STAGGER.row,
+              },
               `-=${DUR.base}`,
             );
 
@@ -151,43 +157,47 @@ export default function Hero() {
     <section id="hero" ref={root} className="min-h-dvh">
       {/* 관통에서 scale·opacity가 걸리는 대상. 핀은 바깥 section이 받는다 —
           핀과 스케일이 같은 요소에 겹치면 transform이 서로를 덮어쓴다 */}
+      {/* gap을 두지 않는다 — justify-between이 이미 분배하고, 명시 gap은
+          최소값으로만 작동해 짧은 뷰포트(≤900)에서 Hero를 1화면 밖으로 밀어낸다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col justify-between gap-24 px-gutter py-section"
+        className="flex min-h-dvh flex-col justify-between px-gutter py-section"
       >
         {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
         <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
           {profile.role}
         </p>
 
-        {/* 줄마다 글자 수를 넘겨 각 줄이 거터를 정확히 채운다(§13.4).
-            accent 그라디언트는 정확히 한 단어(§13.8) */}
-        <h1 id="hero-headline" className="font-display text-display-hero uppercase">
-          {statement.map((line) => (
-            <span
-              key={line.text}
-              style={{ "--fit-ch": line.text.length } as CSSProperties}
-              className={`block text-fit-display ${line.accent ? "text-gradient-accent glow-accent" : ""}`}
-            >
-              {line.text}
-            </span>
-          ))}
-        </h1>
-
-        {/* Hero 서브 + 스크롤 힌트 — 한 행이라 등장도 함께(§6.1 하단 행) */}
-        <div
-          id="hero-bottom"
-          className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <p className="max-w-[52ch] text-lead text-text-muted">{profile.intro}</p>
-          <span
-            id="hero-hint"
-            className="flex shrink-0 items-center gap-2 font-mono text-meta uppercase text-text-muted"
-          >
-            SCROLL
-            <FiArrowDown aria-hidden />
-          </span>
+        {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
+            간격 40px은 §13.5 간격 스케일 값 */}
+        <div className="flex flex-col gap-10">
+          {/* 줄마다 글자 수를 넘겨 각 줄이 거터를 정확히 채운다(§13.4).
+              accent 그라디언트는 정확히 한 단어(§13.8) */}
+          <h1 id="hero-headline" className="font-display text-display-hero uppercase">
+            {statement.map((line) => (
+              <span
+                key={line.text}
+                style={{ "--fit-ch": line.text.length } as CSSProperties}
+                className={`block text-fit-display ${line.accent ? "text-gradient-accent glow-accent" : ""}`}
+              >
+                {line.text}
+              </span>
+            ))}
+          </h1>
+          <p id="hero-sub" className="max-w-[52ch] text-lead text-text-muted">
+            {profile.intro}
+          </p>
         </div>
+
+        {/* 힌트만 중앙 — 좌측 축은 콘텐츠 전용이다(§13.5 P18).
+            self-center라 절대 배치 없이 흐름 안에서 가운데 온다 */}
+        <span
+          id="hero-hint"
+          className="flex shrink-0 self-center items-center gap-2 font-mono text-meta uppercase text-text-muted"
+        >
+          SCROLL
+          <FiArrowDown aria-hidden />
+        </span>
       </div>
     </section>
   );
