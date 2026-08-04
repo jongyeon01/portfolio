@@ -36,10 +36,7 @@ export const DUR = {
   quick: 0.16, // hover·press 등 UI 즉답
   base: 0.28, // 일반 등장
   hero: 0.9, // 히어로 1회성 연출
-  preloadMin: 1.8, // 프리로더 최소 노출 하한
-  // 카운터·진행 라인이 실제 진행률을 따라잡는 시간. preloadMin보다 짧아야
-  // 정상 경로에서 100에 먼저 도달한다 — 안 그러면 숫자가 덜 찬 채 커튼이 걷힌다
-  preloadFill: 1.2,
+  preloadMin: 0.6, // 프리로더 최소 노출 하한
   preloadTimeout: 8, // 프리로더 강제 퇴장(K11)
   handoffOverlap: 0.35, // 프리로더 퇴장 ↔ Hero 등장 겹침
 };
