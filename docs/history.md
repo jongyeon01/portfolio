@@ -1,5 +1,39 @@
 # 작업 기록
 
+## Phase 2 — ScrollSmoother + matchMedia 3분기 (2026-08-04)
+
+### 무엇을
+스크롤 주도권을 ScrollSmoother로 넘기고 `gsap.matchMedia()` 3분기(desktop / mobile / reduced) 골격을 세웠다. 그 과정에서 계획서 §5.3 z-index 지도의 **자기모순**이 실측으로 드러나 지도를 개정했다.
+
+### 어떻게
+
+**구현**
+- `lib/gsap.ts` — `MQ` 상수 추가(3분기 미디어 쿼리 단일 출처). 이후 모든 Phase가 이 객체를 그대로 `mm.add()`에 넘긴다
+- `components/SmoothScroll.tsx` 신설 — 렌더 결과 없는 클라이언트 컴포넌트. `useGSAP` 안에서 `mm.add(MQ, ...)`, `isDesktop`에서만 `ScrollSmoother.create({ smooth: 1, effects: true })`
+- `app/page.tsx` — `<SmoothScroll />` 마운트, 섹션을 **커튼 div**(`pointer-events-auto bg-bg`)로 감싸고 그 뒤에 `#contact-spacer`
+- `globals.css` — `#ambient` z-0 → **z-20**, `#smooth-wrapper`/`#smooth-content` `pointer-events: none`, `#contact.is-fixed`, `#contact-spacer`
+
+**계획서 개정** — §5.1(스무더는 isDesktop 전용), §5.2(함정 6 신설), §5.3(z-index 지도 + P15-2), §6.3(배치는 Phase 2·연출은 Phase 5), §7 Phase 2(범위·완료 판정), §12(변경 이력).
+
+### 왜
+
+- **스무더를 `isDesktop`에서만 켠 이유** — 스무더가 붙는 순간 `#smooth-wrapper`가 `position: fixed`가 되어 흐름에서 빠지고 `body` 높이는 콘텐츠 높이로 고정된다. 그러면 **wrapper 바깥의 `static` `#contact`가 문서 y=0으로 흘러 커튼 밑에 영구히 가린다**(실측: 최하단에서도 `top: -2136px`). 터치 기기는 기본값 `smoothTouch: 0`이라 스무딩 이득도 없이 이 부작용만 떠안는다.
+- **광원을 콘텐츠 위 오버레이로 올린 이유(P15-2)** — 리빌 푸터는 **불투명한 커튼**이 전제인데, 계획서 P15는 광원 노출을 위해 콘텐츠를 **투명**하게 두라고 요구했다. 두 규칙은 양립할 수 없다. 광원을 `z-20`으로 올리면 둘 다 산다 — 알파 3~9% 그라디언트라 텍스트 위에 얹혀도 식별되지 않고 `pointer-events: none`이라 클릭도 통과한다.
+- **커튼을 `#smooth-content`가 아니라 별도 div로 둔 이유** — content에 배경을 주면 스페이서 구간까지 덮여 푸터가 끝내 안 드러난다. wrapper에 주면 뷰포트에 붙박여 영영 안 걷힌다. 걷혀야 하는 것은 **섹션 묶음**이다.
+- **wrapper/content를 `pointer-events: none`으로 둔 이유** — 뷰포트를 통째로 덮은 `fixed` wrapper가 드러난 푸터의 클릭을 가로챈다. 실제 콘텐츠(커튼)만 `auto`로 되켠다.
+- **스페이서 높이를 `ResizeObserver`로 따라가는 이유** — 이메일이 `.text-fit-display`라 뷰포트 폭에 따라 푸터 높이가 변하고 폰트 로드 시점에도 한 번 바뀐다. 하드코딩하면 푸터가 잘리거나 빈 공간이 남는다. 갱신 뒤 `ScrollTrigger.refresh()`로 스크롤 범위를 다시 계산한다.
+
+### 작업 결과
+- 스크롤 1회 후 `#smooth-content` transform이 **480ms에 걸쳐 `0 → -593px`** 연속 변화 (완료 판정의 300ms 초과)
+- `isMobile`(375px)·`reduced`(1440px + `prefers-reduced-motion: reduce`) 둘 다 wrapper `position: relative`, `body` 인라인 높이 없음, `transform: none` = **네이티브 스크롤 폴백**
+- 데스크톱 최하단에서 푸터가 드러나고 **이메일 링크·목록 링크 모두 히트 테스트 통과**
+- 1440 ↔ 800 왕복 시 `is-fixed`·스페이서(549px↔0)·wrapper position이 **양방향 복원** (matchMedia revert)
+- 콘솔 에러·경고 0 / `npm run lint` 무경고 / `npm run build` 성공, `/projects/[slug]` SSG 2개 유지
+
+### 겪은 문제
+계획서의 z-index 지도를 그대로 적용했더니 화면에서 Contact가 **사라졌다**. 원인 추적 결과 지도 자체가 모순이었다 — 정적 레이아웃(Phase 1)에서는 wrapper가 그냥 `div`라 문제가 드러나지 않았고, 스무더를 켜야만 보이는 결함이었다.
+**교훈: `position: fixed`로 바뀌는 컨테이너는 그 바깥 형제들의 배치 전제까지 바꾼다. 정적 단계의 "영향 0" 판단은 스무더 기동 전까지만 유효하다.**
+
 ## Phase 1-R8 — 프로젝트 상세 라우트 + 메인 목록 축소 (2026-08-04)
 
 ### 무엇을

@@ -95,11 +95,14 @@ body {
 
 /* 앰비언트 광원 — ScrollSmoother wrapper 바깥 독립 레이어(§5.3 P15).
    #smooth-content::before에 두면 content의 transform이 fixed 기준계를 뺏어
-   광원이 본문과 함께 스크롤된다. #smooth-content에 배경을 주지 않는 것이 짝 규칙 */
+   광원이 본문과 함께 스크롤된다.
+   z-20 = 콘텐츠 '위' 오버레이(P15 개정). 리빌 푸터가 성립하려면 콘텐츠가
+   불투명한 커튼이어야 하는데 그러면 밑에 깔린 광원이 영영 가려진다.
+   알파 3~9% 그라디언트라 텍스트 위에 얹혀도 식별되지 않는다 */
 #ambient {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 20;
   pointer-events: none;
   background:
     radial-gradient(700px circle at 85% 8%, rgba(241, 116, 0, 0.09), transparent 65%),
@@ -107,10 +110,29 @@ body {
     radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
 }
 
-/* 콘텐츠는 광원 위 — 배경은 body가 담당한다(§5.3) */
+/* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */
 #smooth-wrapper {
   position: relative;
   z-index: 10;
+}
+
+/* 불투명 커튼은 여기가 아니라 page.tsx의 섹션 묶음 div(.bg-bg)가 맡는다 —
+   wrapper는 ScrollSmoother가 뷰포트에 붙박아 영영 안 걷히고, content에 주면
+   스페이서 구간까지 덮어 푸터가 드러나지 않는다.
+   그 fixed wrapper는 드러난 푸터의 클릭도 가로채므로 히트 테스트에서 뺀다 —
+   실제 콘텐츠(커튼 div)만 pointer-events-auto로 되켠다 */
+#smooth-wrapper,
+#smooth-content {
+  pointer-events: none;
+}
+
+/* 리빌 푸터 — isDesktop 분기에서만 JS가 클래스를 붙인다(§6.3).
+   CSS 미디어 쿼리로 두면 reduced 해제를 GSAP가 되돌리지 못한다 */
+#contact.is-fixed {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
 }
 
 /* §13.4 시그니처 — 디스플레이 한 줄이 거터 사이를 정확히 채운다.

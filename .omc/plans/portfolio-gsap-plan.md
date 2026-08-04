@@ -173,7 +173,7 @@ mm.add({
 ```
 
 - **reduced**: pin·scrub·수평 스크롤 미적용, 요소는 최종 상태로 즉시 표시. **레이아웃 성격의 `position: fixed`도 해제한다**(§6.3 Contact) — `clearProps`는 GSAP가 설정한 인라인 스타일만 되돌리므로 CSS의 fixed는 클래스 토글로 직접 꺼야 한다.
-- **isMobile**: 수평 핀 → 세로 스택. 커서·마그네틱·패럴랙스 비활성.
+- **isMobile**: 수평 핀 → 세로 스택. 커서·마그네틱·패럴랙스 비활성. **ScrollSmoother도 기동하지 않는다**(§5.2 함정 6) — 터치는 기본값 `smoothTouch: 0`이라 스무딩 이득이 없는데 wrapper의 `fixed`만 떠안는다.
 - 모든 GSAP 호출은 `useGSAP(() => {...}, { scope: ref })` 안에서만 (React 19 Strict Mode 이중 마운트 자동 정리).
 
 ### 5.2 ScrollSmoother
@@ -187,6 +187,7 @@ ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", 
 2. wrapper 바깥 고정 요소로 `scrollTo()`를 호출하면 클릭마다 조금씩만 이동한다. Contact 네비는 `ScrollTrigger.maxScroll(window)`로 이동.
 3. `smooth`가 크면(1.5+) 반응이 없는 것처럼 느껴진다. **1 이하**에서 시작.
 4. **`paused`는 인스턴스 메서드다.** `ScrollSmoother.paused(true)`(X) → `ScrollSmoother.get()?.paused(true)`(O).
+6. **wrapper가 `fixed`가 되는 순간 바깥의 `static` 요소는 문서 최상단에 깔린다.** wrapper가 흐름에서 빠지고 `body` 높이는 콘텐츠 높이로 고정되므로, wrapper 뒤에 오는 `#contact`가 문서 y=0으로 흘러 커튼 밑에 영구히 가린다(Phase 2 실측: 최하단에서도 `top: -2136px`). **wrapper 바깥 요소는 `fixed`이거나, 스무더를 켜지 않거나 둘 중 하나다** — 그래서 스무더는 `isDesktop`에서만 기동하고 같은 분기가 `#contact`를 `fixed`로 만든다.
 5. **App Router 클라이언트 네비게이션과 공존하지 않는다.** ScrollSmoother는 `body.style.height`를 직접 잡고 `#smooth-content`에 transform을 건다. 라우트가 바뀌어 content가 통째로 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. **그래서 ScrollSmoother는 메인 `page.tsx`에서만 기동한다**(§4) — 상세로 나갈 때 언마운트되며 `kill()`되고, 돌아오면 새로 만들어진다. `layout.tsx`에 두면 이 문제를 직접 떠안는다.
 
 ### 5.3 z-index 지도
@@ -195,9 +196,17 @@ ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", 
 |---|---|---|
 | `#preloader` | 50 | wrapper 바깥 |
 | `#cursor` (도입 시) | 40 | wrapper 바깥 |
-| `#smooth-wrapper` | 10 | `#smooth-content` 배경은 **투명**(아래 P15) |
+| `#ambient` (광원) | 20 | **wrapper 바깥 독립 `fixed` div — 콘텐츠 위 오버레이**(아래 P15-2) |
+| `#smooth-wrapper` | 10 | 안의 **커튼 div가 불투명**(`bg-bg`), `#smooth-content` 자체는 배경 없음 |
 | `#contact` (fixed) | 1 | wrapper 바깥, **isDesktop 분기에서만** |
-| `#ambient` (광원) | 0 | **wrapper 바깥 독립 `fixed` div** |
+
+**P15-2 — 광원이 콘텐츠 위로 올라간 이유 (2026-08-04, Phase 2 실측)**
+
+리빌 푸터(§6.3)는 **불투명한 커튼**이 전제다. 커튼이 없으면 `z-1` 푸터가 Hero·Projects 뒤로 내내 비쳐 보인다. 그런데 콘텐츠를 불투명하게 만드는 순간 `z-0` 광원이 영영 가려진다 — 원래 지도의 두 규칙(투명 콘텐츠 / 리빌 푸터)은 **양립 불가**였다.
+
+- 광원을 `z-20` 오버레이로 올린다. 알파 3~9% 그라디언트라 텍스트 위에 얹혀도 식별되지 않고 `pointer-events: none`이라 클릭도 통과한다
+- 커튼은 `#smooth-wrapper`도 `#smooth-content`도 아닌 **콘텐츠 섹션을 감싼 div**다. wrapper는 ScrollSmoother가 뷰포트에 붙박아 영영 안 걷히고, content에 배경을 주면 스페이서 구간까지 덮어 푸터가 드러나지 않는다
+- **히트 테스트**: `#smooth-wrapper`·`#smooth-content`는 `pointer-events: none`, 커튼 div만 `auto`. 그러지 않으면 뷰포트를 덮은 wrapper가 드러난 푸터의 클릭을 가로챈다
 
 **P15 — 광원을 `#smooth-content::before`에 두면 안 되는 이유**
 
@@ -305,6 +314,8 @@ Hero는 "사라지는" 게 아니라 **관통해 들어가는** 느낌 — scrub
 ### 6.3 Contact
 
 **분기 전제**: `#contact`의 `position: fixed`는 **`isDesktop` 분기에서 클래스 토글로만** 부여한다. CSS 기본값은 `static`. `isMobile`·`reduced`에서는 문서 흐름에 그대로 두고 스페이서를 제거한다 — fixed가 남으면 reduced에서 Contact가 본문을 덮은 채 고정된다.
+
+**레이아웃은 Phase 2, 연출은 Phase 5.** 스무더를 켜는 순간 static인 Contact가 화면에서 사라지므로(§5.2 함정 6) 고정 배치·스페이서·커튼은 Phase 2가 함께 확정한다. 스페이서 높이는 **Contact 실측 높이**를 `ResizeObserver`로 따라간다 — 이메일이 `.text-fit-display`라 뷰포트 폭에 따라 높이가 변하고, 폰트 로드 시점에도 한 번 바뀐다. 높이 갱신 뒤 `ScrollTrigger.refresh()`로 스무더의 스크롤 범위를 다시 계산한다.
 
 | 연출 | GSAP 기능 | 사양 |
 |---|---|---|
@@ -426,10 +437,16 @@ R8은 Phase 1과 같은 성격(정적 레이아웃)이므로 Phase 2 착수 **�
 - `.tsx` 내 hex·rgba 0건, `<svg>` 0건
 
 ### Phase 2 — 스크롤 기반
-10. `SmoothScroll.tsx` + wrapper/content 구조 + z-index 지도(§5.3) 적용
-11. `matchMedia` 3분기 골격
+10. `SmoothScroll.tsx` — `matchMedia` 3분기 골격 + **`isDesktop`에서만** `ScrollSmoother.create`(§5.1·§5.2 함정 6)
+11. z-index 지도(§5.3) 적용 — 광원을 `z-20` 오버레이로, 커튼 div(`bg-bg`)를 섹션 묶음에, wrapper/content는 `pointer-events: none`
+12. 리빌 푸터 **배치**(§6.3) — `isDesktop`에서 `#contact.is-fixed` + `#contact-spacer` 높이 동기화. 연출은 Phase 5
 
-**완료 판정**: `ScrollSmoother.get()?.smooth()` → `1`. wheel 1회 후 `#smooth-content`의 `transform`이 300ms 이상 계속 변화. reduced에서 네이티브 스크롤 폴백. 콘솔 경고 0.
+**완료 판정**
+- 스크롤 1회 후 `#smooth-content`의 `transform`이 **300ms 이상 계속 변화**(실측 480ms에 걸쳐 `0 → -593px`)
+- `isMobile`(375px)·`reduced` 분기에서 `#smooth-wrapper`의 computed `position`이 `relative`, `body`에 인라인 높이 없음 = 네이티브 스크롤 폴백
+- 데스크톱 최하단에서 `#contact`가 뷰포트 안에 들어오고 **이메일 링크가 히트 테스트로 잡힌다**(커튼 안 목록 링크도 동시에 잡혀야 한다)
+- 뷰포트 폭을 1440 ↔ 800으로 오갈 때 `is-fixed`·스페이서 높이·wrapper `position`이 **양방향으로 되돌아온다**(matchMedia revert)
+- 콘솔 **에러 0**. 경고는 dev 전용 `next/image` LCP 안내 1건만 허용 — `priority` 지정은 Phase 6(§7-12) 소관이고 프로덕션 빌드에는 나오지 않는다
 
 ### Phase 3 — 진입 시퀀스: Preloader → Hero (§6.0 + §6.1)
 프리로더와 Hero 등장은 **하나의 연결된 타임라인**이라 분리하면 이음매가 어긋난다.
@@ -577,6 +594,16 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 | 미결 3 (`next.config.ts`) | P4 (a)안 채택으로 불필요 |
 
 **2026-08-04 — 비주얼 디자인 스펙 추가**: §13 신설. Phase 1은 이 스펙을 따른다.
+
+**2026-08-04 — Phase 2 실측이 뒤집은 §5.3 (P15-2)**
+
+| 발견 | 조치 |
+|---|---|
+| 스무더를 켜니 wrapper가 `fixed`가 되면서 wrapper 바깥 `static` **Contact가 화면에서 사라졌다**(최하단에서도 `top: -2136px`) | §5.2 **함정 6** 신설. 리빌 푸터의 고정 배치·스페이서를 Phase 2로 당김(§6.3) |
+| §5.3의 "투명 콘텐츠"와 "z-1 리빌 푸터"가 **양립 불가** — 투명하면 푸터가 본문 뒤로 내내 비친다 | **P15-2**: 광원을 `z-0` 언더레이 → `z-20` 오버레이로. 커튼은 섹션 묶음 div가 맡는다 |
+| 커튼을 `#smooth-content`에 주면 스페이서 구간까지 덮어 푸터가 안 드러난다 | 커튼을 **콘텐츠 섹션을 감싼 div**로 한정 |
+| 뷰포트를 덮은 `fixed` wrapper가 드러난 푸터의 **클릭을 가로챈다** | wrapper·content `pointer-events: none`, 커튼 div만 `auto` |
+| 모바일에서 스무더는 `smoothTouch: 0`이라 이득 없이 `fixed` 부작용만 남는다 | ScrollSmoother를 **`isDesktop` 분기 전용**으로 한정(§5.1) |
 
 **2026-08-04 — Phase 1 착수 전 정합성 점검(sequential-thinking) 반영**
 

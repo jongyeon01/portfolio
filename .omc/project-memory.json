@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled|●\" | head -6; echo \"=== 로컬 폴백 확인 ===\"; grep -o 'metadataBase[^,]*' src/app/layout.tsx",
+    "buildCommand": "npm run lint && npm run build 2>&1 | tail -15",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -31,15 +31,21 @@
   "directoryMap": {},
   "hotPaths": [
     {
-      "path": "src/components/Contact.tsx",
-      "accessCount": 15,
-      "lastAccessed": 1785836077235,
+      "path": "src/app/globals.css",
+      "accessCount": 25,
+      "lastAccessed": 1785841496744,
       "type": "file"
     },
     {
-      "path": "src/app/globals.css",
-      "accessCount": 14,
-      "lastAccessed": 1785833052544,
+      "path": "src/components/Contact.tsx",
+      "accessCount": 16,
+      "lastAccessed": 1785838207396,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 15,
+      "lastAccessed": 1785839523727,
       "type": "file"
     },
     {
@@ -49,9 +55,15 @@
       "type": "file"
     },
     {
-      "path": "CLAUDE.md",
+      "path": "src/app/page.tsx",
+      "accessCount": 12,
+      "lastAccessed": 1785839102831,
+      "type": "file"
+    },
+    {
+      "path": "docs/history.md",
       "accessCount": 11,
-      "lastAccessed": 1785836507307,
+      "lastAccessed": 1785839492776,
       "type": "file"
     },
     {
@@ -61,21 +73,9 @@
       "type": "file"
     },
     {
-      "path": "docs/history.md",
-      "accessCount": 9,
-      "lastAccessed": 1785836508608,
-      "type": "file"
-    },
-    {
       "path": "src/app/layout.tsx",
       "accessCount": 9,
       "lastAccessed": 1785837734266,
-      "type": "file"
-    },
-    {
-      "path": "src/app/page.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1785836032490,
       "type": "file"
     },
     {
@@ -85,15 +85,27 @@
       "type": "file"
     },
     {
+      "path": "src/lib/gsap.ts",
+      "accessCount": 4,
+      "lastAccessed": 1785838402058,
+      "type": "file"
+    },
+    {
+      "path": "src/components/SmoothScroll.tsx",
+      "accessCount": 4,
+      "lastAccessed": 1785841508469,
+      "type": "file"
+    },
+    {
       "path": "src/data/profile.ts",
       "accessCount": 3,
       "lastAccessed": 1785833723878,
       "type": "file"
     },
     {
-      "path": "src/lib/gsap.ts",
-      "accessCount": 2,
-      "lastAccessed": 1785827963177,
+      "path": ".claude/settings.local.json",
+      "accessCount": 3,
+      "lastAccessed": 1785838043509,
       "type": "file"
     },
     {
@@ -106,12 +118,6 @@
       "path": "src/app/projects/[slug]/page.tsx",
       "accessCount": 2,
       "lastAccessed": 1785836031514,
-      "type": "file"
-    },
-    {
-      "path": ".claude/settings.local.json",
-      "accessCount": 1,
-      "lastAccessed": 1785827705674,
       "type": "file"
     },
     {
@@ -130,6 +136,24 @@
       "path": "cta.png",
       "accessCount": 1,
       "lastAccessed": 1785832927150,
+      "type": "file"
+    },
+    {
+      "path": "phase2-top.png",
+      "accessCount": 1,
+      "lastAccessed": 1785838883940,
+      "type": "file"
+    },
+    {
+      "path": "phase2-bottom.png",
+      "accessCount": 1,
+      "lastAccessed": 1785838900424,
+      "type": "file"
+    },
+    {
+      "path": "phase2-bottom2.png",
+      "accessCount": 1,
+      "lastAccessed": 1785838962436,
       "type": "file"
     }
   ],
