@@ -258,8 +258,16 @@ body {
   outline-offset: 4px;
 }
 
-/* Accent 텍스트 글로우 */
-.glow-accent {
+/* Accent 텍스트 글로우.
+   SplitText의 mask:"lines"가 만든 래퍼는 overflow:clip이라 그 '자손'의
+   페인트 결과를 자른다 — span에 걸면 drop-shadow가 줄 박스에서 직선으로
+   잘려 후광이 아니라 색 박스로 보인다(실측).
+   요소 자신의 filter 출력은 자기 overflow에 잘리지 않으므로 자르는 요소
+   쪽으로 올린다. 인덱스가 아니라 '어느 래퍼가 accent span을 품었는가'로
+   잡아, 문구가 바뀌어 줄 수가 달라져도 따라간다.
+   첫 셀렉터는 분할 전 상태(reduced 분기 포함)를 덮는다 */
+#hero-headline > .text-gradient-accent,
+#hero-headline > div:has(.text-gradient-accent) {
   filter: drop-shadow(0 0 18px rgba(241, 116, 0, 0.35));
 }
 

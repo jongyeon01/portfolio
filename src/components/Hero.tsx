@@ -178,7 +178,7 @@ export default function Hero() {
               <span
                 key={line.text}
                 style={{ "--fit-ch": line.text.length } as CSSProperties}
-                className={`block text-fit-display ${line.accent ? "text-gradient-accent glow-accent" : ""}`}
+                className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""}`}
               >
                 {line.text}
               </span>
