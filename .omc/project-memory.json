@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "cd /Users/jongyeon/projects/personal/portfolio\necho \"=== layout.tsx comment ===\" && grep -n \"라벨\" src/app/layout.tsx\necho \"=== .gitignore diff ===\" && git diff .gitignore\necho \"=== project-memory passes ===\" && grep -n \"\\\"passes\\\"\" .omc/project-memory.json 2>/dev/null | head -20\necho \"=== history.md 미결 (period 중복) mention ===\" && grep -n \"중복\\|미결\" docs/history.md\necho \"=== rm -rf .next then rebuild ===\" && rm -rf .next && npm run lint 2>&1 | tail -10 && npm run build 2>&1 | tail -25 && npx tsc --noEmit; echo \"tsc exit:$?\"\n",
+    "buildCommand": "npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled|●\" | head -6; echo \"=== 로컬 폴백 확인 ===\"; grep -o 'metadataBase[^,]*' src/app/layout.tsx",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -68,8 +68,8 @@
     },
     {
       "path": "src/app/layout.tsx",
-      "accessCount": 8,
-      "lastAccessed": 1785836376383,
+      "accessCount": 9,
+      "lastAccessed": 1785837734266,
       "type": "file"
     },
     {
