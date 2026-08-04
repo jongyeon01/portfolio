@@ -1,5 +1,68 @@
 # 작업 기록
 
+## Phase 1 — 정적 레이아웃 (2026-08-04)
+
+### 무엇을
+Phase 1 착수 전에 계획서 정합성을 점검해 결함 11건을 고치고(P15~P25), 그 위에서 애니메이션 0인 정적 레이아웃 3섹션을 만들었다.
+
+### 어떻게
+
+**계획서 수정 (sequential-thinking 점검)**
+- **P15 광원이 스크롤을 따라 흐른다** — `transform`이 걸린 요소는 하위 `position: fixed`의 containing block이 되고 **의사요소도 예외가 아니다**. ScrollSmoother가 `#smooth-content`에 `translateY`를 걸므로 Phase 0에서 옮겨둔 `#smooth-content::before` 광원은 화면이 아니라 콘텐츠에 고정된다. wrapper 바깥 독립 레이어 `#ambient`로 빼고 `#smooth-content` 배경을 없앴다 (**Phase 0 기록 19번 항목을 무효화한다**)
+- **P16 K16 페일세이프 자기 훼손** — reduced 블록은 `animation-duration`만 덮고 `animation-delay`는 건드리지 않는다. 페일세이프가 `duration 0s / delay 10s`이므로 조기 발화가 애초에 없었다. 보호 명목의 `#preloader { animation-duration: 10s !important }`가 오히려 delay 10s + duration 10s를 만들어 검은 화면을 20초까지 늘린다. 재선언을 삭제했다 (**Phase 0 기록 20번 항목을 무효화한다**)
+- P17 Hero 헤드라인 크기가 §6.1(9rem)과 §13.3(15rem)에 다르게 존재 → §13.3 단일 출처
+- P18 §6.0이 존재하지 않는 "Hero 이미지"를 프리로더 대상으로 잡음 → Hero는 타이포 전용 확정
+- P19 n=1인데 컴팩트 행을 만들라는 지시 → 자리표시자 2개로 진행
+- P20 §13.10의 Phase 1 요구 3건이 §7 목록에 없어 범위 3분의 1 누락 → §7 재작성
+- P21 폰트 스택 결함(아래)
+- P22 Phase 2가 예정한 재구조화를 Phase 1이 모름 → 최종 골격 선행 조립
+- P23 `placeholder.webp` 생성 주체 부재
+- P24 자리표시자 카피에 §13.4 재단 튜닝을 하면 전량 폐기 → 카피 확정 후로 연기
+- P25 가로 오버플로·`<svg>` 판정이 Phase 1 기준에 없음 → 완료 판정에 추가
+
+**구현**
+- `globals.css` — 광원 `#ambient` 분리, `#preloader` 재선언 삭제, §13.3 타입 스케일을 `@theme`에 `--text-*` + `--line-height`/`--letter-spacing`/`--font-weight` 서브변수로 추가, 거터·섹션 패딩 토큰
+- `layout.tsx` — IBM Plex Mono 추가, 폰트 스택을 `@theme`의 `--font-sans`/`--font-mono`로 정의
+- `public/projects/placeholder.webp` — sharp로 16:9 생성 (5KB)
+- `data/profile.ts`·`data/projects.ts` — 자리표시자 2건, `projects[0]`이 featured
+- `components/Hero|Projects|Contact.tsx` + `page.tsx` 최종 골격 조립
+
+### 왜
+- **`@theme`와 `@theme inline`을 분리**: 색은 `inline`이라야 `bg-accent/25` 같은 불투명도 파생이 나오고, 타입 스케일은 일반 `@theme`라야 `--text-*` 서브변수가 유틸 하나에 4속성을 붙인다
+- **폰트 스택을 `@theme`으로 (P21)**: `font-[family-name:var(--font-outfit)]` 임의값 문법은 **폴백을 표현하지 못한다**. Syne·Outfit은 라틴 전용이라 이대로면 한글이 무통제 폴백된다. IBM Plex Mono는 가변폰트가 아니라 `weight` 명시가 없으면 빌드가 깨진다
+- **최종 골격 선행 조립 (P22)**: wrapper/content는 ScrollSmoother가 없어도 그냥 div라 정적 레이아웃에 영향이 0인데, 지금 짜두면 Phase 2가 `ScrollSmoother.create` 호출만 추가하면 된다. Contact를 나중에 wrapper 밖으로 옮기는 재작업이 통째로 사라진다
+- **자리표시자 2개 (P19)**: 1개면 컴팩트 행과 위치 카운터가 한 번도 렌더되지 않아 검증할 수 없다. 실제 값 확정 시 1개로 줄이면 §13.6의 n=1 규칙이 코드 변경 없이 적용된다
+- **케이스 스터디 링크 미구현**: Flip 패널이 없는 지금 렌더하면 어디로도 가지 않는 죽은 컨트롤이 된다. Phase 4에서 패널과 함께 넣는다
+
+### 겪은 문제 — §13.4 재단이 실측에서 두 번 깨졌다
+
+§13.3의 `display-hero: clamp(3.5rem, 13vw, 15rem)`을 그대로 쓰자 **375px에서 가로 오버플로 239px**이 났다. Syne 800 대문자는 글자당 약 **1.05em**으로 매우 넓어, `min 3.5rem`(56px)이 375px에서 6자까지만 담는다. 실제 카피는 예외 없이 넘친다.
+
+§13.4가 처방한 "문자열별 `clamp()` 수동 튜닝"을 **글자 수 역산 한 줄로 대체**했다 — `.text-fit-display`가 `(100vw - 2×거터) / (글자수 × 평균글자폭)`으로 크기를 구한다. 카피가 바뀌어도 재튜닝이 없고, 모든 뷰포트에서 줄이 거터를 정확히 채운다.
+
+두 번 헛디뎠고 둘 다 CSS 규칙이었다.
+1. **`var()`는 선언 지점에서 치환된다.** 계산식을 `:root`의 `--text-display-hero` 안에 두자 `var(--fit-ch)`가 `:root`에서 기본값 8로 굳어 요소가 넘긴 값이 무시됐다. 계산은 **소비 지점 규칙**에 있어야 한다
+2. **레이어 밖 규칙이 Tailwind 유틸을 이긴다.** 기본 글자폭을 `.text-fit-display` 안에 선언하자, 레이어 밖인 이 규칙이 `@layer utilities`의 `[--display-char-width:0.73]`을 눌러 문자열별 조정이 통째로 무시됐다(이메일 채움률 68%). 기본값은 `var(--display-char-width, 1.08)` 폴백으로 옮겨야 한다
+
+**교훈: 커스텀 프로퍼티로 계산식을 만들 때는 (a) 치환 시점과 (b) 케스케이드 레이어를 둘 다 확인한다. 둘 다 조용히 기본값으로 되돌아갈 뿐 오류를 내지 않는다.**
+
+### 작업 결과
+- `npm run lint` 경고 0 / `npm run build` 성공
+- 375px·1920px 가로 오버플로 **0** (텍스트 박스 초과 요소도 0)
+- Hero 3줄 거터 채움률 74% / 96% / 99%, 이메일 94% 1줄 — 74%는 자리표시자 문자열(`I BUILD`) 탓이고 P24에 따라 실제 카피 확정 시 조정한다
+- `.tsx` 내 hex·rgba **0건**, `<svg>` **0건**(아이콘 전부 react-icons)
+- 제목 순서 h1 → h2 → h3, `main`·`footer` 랜드마크 존재
+- Lighthouse **접근성 100 / 모범사례 100 / SEO 100** (49개 항목 전부 통과)
+
+### R1과 접근성이 충돌했고, 원본을 함께 고쳐 해소했다
+Lighthouse가 `--color-text-muted: #737373` on `#000000` = **4.42:1**을 지적했다(AA 기준 4.5:1, 미달 폭 0.08). 이 토큰은 **R1(최우선·타협 없음)으로 resume와 문자열 일치가 강제**되어 포트폴리오만 고칠 수 없었다.
+
+**resume 원본과 포트폴리오를 함께 `#757575`로 올렸다**(4.56:1). 두 값이 여전히 일치하므로 R1의 판정 기준을 그대로 만족하고, resume가 원래 안고 있던 같은 위반도 같이 사라진다. 육안 차이는 사실상 없다.
+
+> **resume 저장소에도 변경이 남아 있다** — `resume/src/app/globals.css:7`. 별도로 검토·커밋해야 한다.
+
+---
+
 ## Phase 0 — 스캐폴딩 (2026-08-04)
 
 ### 무엇을

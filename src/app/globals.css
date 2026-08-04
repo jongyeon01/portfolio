@@ -5,7 +5,9 @@
   --color-bg: #000000;
   --color-bg-elevated: #0a0a0a;
   --color-text: #f0f0f0;
-  --color-text-muted: #737373;
+  /* #737373은 검정 배경에서 4.42:1로 WCAG AA(4.5:1) 미달 — 1스텝 올려 4.56:1.
+     resume 원본도 같은 값으로 함께 올렸다(2026-08-04). R1 문자열 일치 유지 */
+  --color-text-muted: #757575;
   --color-accent: #f17400;
   /* 헤어라인 단일 토큰 — 임의값(white/10) 대신 이것만 사용 */
   --color-border: rgba(255, 255, 255, 0.14);
@@ -21,9 +23,58 @@
   --color-border: var(--color-border);
 }
 
+/* 서체 3역할(§13.2) — 한글 폴백은 본문·모노 티어에만.
+   Syne는 라틴 전용이라 디스플레이는 영문 대문자만 쓴다 */
+@theme {
+  --font-display: var(--font-syne), sans-serif;
+  --font-sans: var(--font-outfit), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-plex-mono), "Apple SD Gothic Neo", ui-monospace, monospace;
+
+  /* 타입 스케일(§13.3) — 크기·행간·자간·굵기를 유틸 하나가 다 붙인다 */
+
+  /* 기본값. 실제 크기는 .text-fit-display가 글자 수로 역산한다(§13.4) */
+  --text-display-hero: clamp(2rem, 13vw, 15rem);
+  --text-display-hero--line-height: 0.85;
+  --text-display-hero--letter-spacing: -0.03em;
+  --text-display-hero--font-weight: 800;
+
+  --text-display-section: clamp(2.5rem, 7vw, 7rem);
+  --text-display-section--line-height: 0.9;
+  --text-display-section--letter-spacing: -0.025em;
+  --text-display-section--font-weight: 700;
+
+  --text-display-item: clamp(1.75rem, 3.2vw, 3rem);
+  --text-display-item--line-height: 1;
+  --text-display-item--letter-spacing: -0.015em;
+  --text-display-item--font-weight: 700;
+
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.375rem);
+  --text-lead--line-height: 1.55;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: 0.12em;
+  --text-meta--font-weight: 500;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.14em;
+  --text-micro--font-weight: 400;
+
+  /* 여백(§13.5) — 8/16/24/40/64/96/160px는 Tailwind 기본 스케일이 이미 표현한다.
+     clamp 값만 토큰으로 둔다 */
+  --spacing-gutter: clamp(1.25rem, 5vw, 6rem);
+  --spacing-section: clamp(6rem, 14vh, 12rem);
+}
+
 /* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
 
-/* 모션 줄이기 — resume 원본 이식 */
+/* 모션 줄이기 — resume 원본 이식.
+   #preloader는 재선언하지 않는다: K16 페일세이프는 duration 0s/delay 10s라
+   duration만 덮는 이 블록이 조기 발화시키지 못한다(§8 K16) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -33,10 +84,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* 프리로더 페일세이프(Phase 3)는 예외 — ID 선택자가 * 를 이긴다 */
-  #preloader {
-    animation-duration: 10s !important;
-  }
 }
 
 body {
@@ -44,9 +91,10 @@ body {
   color: var(--color-text);
 }
 
-/* Ambient glow — 불투명 본문에 가려지지 않도록 content에 부착(§5.3) */
-#smooth-content::before {
-  content: "";
+/* 앰비언트 광원 — ScrollSmoother wrapper 바깥 독립 레이어(§5.3 P15).
+   #smooth-content::before에 두면 content의 transform이 fixed 기준계를 뺏어
+   광원이 본문과 함께 스크롤된다. #smooth-content에 배경을 주지 않는 것이 짝 규칙 */
+#ambient {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -55,6 +103,40 @@ body {
     radial-gradient(700px circle at 85% 8%, rgba(241, 116, 0, 0.09), transparent 65%),
     radial-gradient(1000px circle at 8% 95%, rgba(241, 116, 0, 0.05), transparent 65%),
     radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
+}
+
+/* 콘텐츠는 광원 위 — 배경은 body가 담당한다(§5.3) */
+#smooth-wrapper {
+  position: relative;
+  z-index: 10;
+}
+
+/* §13.4 시그니처 — 디스플레이 한 줄이 거터 사이를 정확히 채운다.
+   사용처가 가장 긴 줄의 글자 수를 --fit-ch로 넘기면 크기를 역산한다.
+   §13.3의 고정 13vw는 375px에서 6자까지만 담겨 실제 카피가 뷰포트를 넘겼다.
+   계산은 반드시 소비 지점(이 규칙)에 있어야 한다 — :root의 커스텀 프로퍼티
+   안에 두면 var(--fit-ch)가 :root에서 치환돼 기본값으로 굳는다.
+   --display-char-width = 평균 글자폭(em). 기본 1.08은 Syne 대문자 단어 실측치(1.05)에
+   여유를 준 값이고, 숫자·I·1이 많은 문자열은 사용처에서 낮춰 잡는다(§13.4 문자열별 튜닝).
+   기본값을 이 규칙 안에 선언하면 안 된다 — 이 규칙은 레이어 밖이라
+   Tailwind 유틸(@layer utilities)의 문자열별 지정을 눌러버린다. var() 폴백으로 둔다 */
+.text-fit-display {
+  /* 하한은 1.5rem — 이보다 높으면 좁은 뷰포트에서 하한이 계산을 눌러
+     긴 줄이 거터를 잠식한다. 상한 15rem은 §13.3 그대로 */
+  font-size: clamp(
+    1.5rem,
+    calc(
+      (100vw - 2 * var(--spacing-gutter)) /
+        (var(--fit-ch, 8) * var(--display-char-width, 1.08))
+    ),
+    15rem
+  );
+}
+
+/* 포커스 링 — 제거 금지(§13.7) */
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 /* Accent 텍스트 글로우 */

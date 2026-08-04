@@ -42,3 +42,7 @@ next-env.d.ts
 
 # OMC 세션 상태 — 계획서(.omc/plans)는 추적
 .omc/state/
+.omc/sessions/
+
+# Claude Code 개인 설정(GateGuard 토글 등)
+.claude/settings.local.json
