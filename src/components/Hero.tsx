@@ -161,7 +161,7 @@ export default function Hero() {
           최소값으로만 작동해 짧은 뷰포트(≤900)에서 Hero를 1화면 밖으로 밀어낸다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col justify-between px-gutter py-section"
+        className="flex min-h-dvh flex-col justify-between px-gutter py-section text-center"
       >
         {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
         <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
