@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: Phase 2 완료(ScrollSmoother + matchMedia 3분기 + 리빌 푸터 배치). 다음은 Phase 3 — Preloader → Hero 진입 시퀀스.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: Phase 3 완료(Preloader → Hero 진입 시퀀스 + 관통 스크럽 + 커서 광원). 다음은 Phase 4 — Project 시퀀스 + Flip 라우트 전환.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -38,6 +38,11 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **반응형 구조 분기는 Tailwind 내장 브레이크포인트로만** 쓴다 — `sm` 640 / `md` 768 / `lg` 1024 / `xl` 1280 / `2xl` 1536 **다섯 개 중 상황에 맞는 것**을 고른다. `.tsx`의 `@media`·`min-[900px]:` 임의값·손수 짠 미디어 쿼리·`@theme`에 새 브레이크포인트 추가 전부 금지. `lg` 1024는 `MQ.isDesktop`의 `min-width`와 **같은 숫자다 — 한쪽을 바꾸면 둘 다** 바꾼다. 연속적으로 변하는 값은 브레이크포인트 대신 `clamp()` 토큰. **`lg:`는 "데스크톱"이 아니라 "폭 1024 이상"이라 태블릿 가로가 걸린다** — 터치 여부로 갈려야 하는 스타일은 JS 분기 클래스 토글(`#contact.is-fixed`)로 건다.
 - hover 애니메이션은 `(hover: hover) and (pointer: fine)` 게이트(터치 기기는 탭에 mouseenter가 발화).
 - 프리로더 진행률은 **실제 에셋 로딩값**. 가짜 타이머 금지. 로드 실패해도 8초 내 반드시 퇴장.
+- **스크롤 잠금은 스무더 유무로 갈린다(§6.0 P16)**: 있으면 `smoother.paused(true)`, 없으면(모바일·reduced) `body overflow:hidden`. 해제 시 각각 `smoother.scrollTo(0,false)` / `window.scrollTo(0,0)` 뒤에 `ScrollTrigger.refresh()`.
+- **프리로더 → Hero 인계는 `lib/handoff.ts`**(형제 컴포넌트라 타임라인 직접 전달 불가). Hero는 `fonts.ready` 뒤에 paused 타임라인을 등록하고 프리로더가 커튼 도중 재생시킨다. `released` 플래그가 **신호가 등록보다 먼저 오는 경우**(강제 퇴장)를 막는다 — 안 그러면 `from` 트윈이 Hero를 숨긴 채 굳힌다.
+- **SplitText는 `background-clip: text`를 깨뜨린다.** chars에 transform이 걸리면 부모의 클립 마스크가 그 글자를 놓쳐 **줄이 통째로 사라진다**(투명 글자 + 배경 없음). `.text-gradient-accent > *`가 그라디언트를 물려받아 스스로 클립하게 한다.
+- **핀과 scale은 같은 요소에 겹치면 안 된다** — 둘 다 `transform`을 쓴다. 핀은 `#hero`(section), scale·opacity는 `#hero-inner`.
+- **스크럽 타임라인은 진입이 끝난 뒤에 만든다**(`intro.onComplete`). 진입 중에 걸면 스크럽이 날아가는 chars의 중간값을 시작값으로 굳힌다.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
 - 콘텐츠는 `src/data/*.ts` 정적. CMS·API·폼 백엔드 없음.
@@ -50,10 +55,12 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 src/
   app/         layout.tsx(폰트 3종) page.tsx(메인 최종 골격) globals.css(토큰+타입스케일)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero, Projects(목록), ProjectDetail(상세), Contact
-               SmoothScroll.tsx(스무더 기동, 렌더 결과 없음) ← Preloader는 Phase 3
+  components/  Hero(진입+관통+커서광원), Projects(목록), ProjectDetail(상세), Contact
+               SmoothScroll.tsx(스무더 기동, 렌더 결과 없음)
+               Preloader.tsx(진행률·커튼·잠금, wrapper 바깥 z-50)
   data/        profile.ts, projects.ts (값은 자리표시자)
-  lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기 쿼리)
+  lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer 쿼리)
+               handoff.ts(프리로더 → Hero 타임라인 인계)
 public/projects/placeholder.webp
 docs/          history.md(작업 기록)
 ```
