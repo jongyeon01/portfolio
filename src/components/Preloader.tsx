@@ -64,10 +64,8 @@ export default function Preloader() {
         ScrollTrigger.refresh();
       };
 
-      // 카운터와 진행 라인은 같은 값을 따른다. 실제 진행률은 즉시 뛰지만
-      // 표시는 preloadFill에 걸쳐 뒤따라온다 — 빠른 회선에서 로딩이 0.3초에
-      // 끝나도 숫자가 읽힌다. 재는 값은 그대로 실측이고 표시만 늦다.
-      // overwrite로 앞선 트윈을 걷어내야 두 트윈이 같은 값을 놓고 다투지 않는다
+      // 카운터와 진행 라인은 같은 값을 따른다. 갱신마다 현재값 → 목표값을
+      // 트윈해 로드가 몰려도 숫자가 튀지 않게 한다
       const shown = { value: 0 };
       const render = () => {
         countEl.textContent = String(Math.round(shown.value)).padStart(2, "0");
@@ -82,17 +80,11 @@ export default function Preloader() {
         }
         gsap.to(shown, {
           value: ratio * 100,
-          duration: DUR.preloadFill,
+          duration: DUR.base,
           ease: EASE.swift,
-          overwrite: true,
           onUpdate: render,
         });
-        gsap.to(lineEl, {
-          drawSVG: to,
-          duration: DUR.preloadFill,
-          ease: EASE.swift,
-          overwrite: true,
-        });
+        gsap.to(lineEl, { drawSVG: to, duration: DUR.base, ease: EASE.swift });
       };
 
       gsap.set(lineEl, { drawSVG: "0% 0%" });
@@ -111,7 +103,7 @@ export default function Preloader() {
       const started = performance.now();
       let exited = false;
 
-      const exit = () => {
+      const exit = (forced: boolean) => {
         if (exited) return;
         exited = true;
         hard.kill();
@@ -126,24 +118,16 @@ export default function Preloader() {
 
         const tl = gsap.timeline({ onComplete: unlock });
 
-        // 덜 찬 카운터는 100까지 채운 뒤에 커튼을 시작한다.
-        // preloadFill < preloadMin이라 정상 경로에서는 이미 100이고,
-        // 여기 걸리는 건 강제 퇴장(K11)뿐이다
-        if (shown.value < 100) {
+        // 강제 퇴장이면 카운터를 100까지 채운 뒤에 커튼을 시작한다(K11)
+        if (forced) {
           tl.to(shown, {
             value: 100,
             duration: DUR.base,
             ease: EASE.swift,
-            overwrite: true,
             onUpdate: render,
           }).to(
             lineEl,
-            {
-              drawSVG: "0% 100%",
-              duration: DUR.base,
-              ease: EASE.swift,
-              overwrite: true,
-            },
+            { drawSVG: "0% 100%", duration: DUR.base, ease: EASE.swift },
             "<",
           );
         }
@@ -167,11 +151,11 @@ export default function Preloader() {
       // 로드가 아무리 빨라도 최소 노출은 지킨다
       const ready = () => {
         const elapsed = (performance.now() - started) / 1000;
-        gsap.delayedCall(Math.max(0, DUR.preloadMin - elapsed), exit);
+        gsap.delayedCall(Math.max(0, DUR.preloadMin - elapsed), () => exit(false));
       };
 
       // 에셋이 영영 안 와도 반드시 퇴장한다(K11)
-      const hard = gsap.delayedCall(DUR.preloadTimeout, exit);
+      const hard = gsap.delayedCall(DUR.preloadTimeout, () => exit(true));
 
       // 분모는 썸네일 URL 수 + 1(document.fonts.ready). 중복 URL은 브라우저가
       // 한 번만 받으므로 한 칸으로 센다
