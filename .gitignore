@@ -40,9 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# OMC 세션 상태 — 계획서(.omc/plans)는 추적
-.omc/state/
-.omc/sessions/
+# OMC 전체 — 계획서·세션 상태·메모리 모두 로컬 전용
+.omc/
 # ralph 작업 메모 — 프로젝트 기록은 docs/history.md가 담당한다
 progress.txt
 
@@ -51,3 +50,6 @@ progress.txt
 
 # Playwright MCP 검증 산출물(콘솔 로그·스냅샷) — 재생성 가능
 .playwright-mcp/
+
+# 작업 기록 — 로컬 전용
+docs/
