@@ -51,6 +51,7 @@ export default function Hero() {
         const headline = el.querySelector<HTMLElement>("#hero-headline")!;
         const roleEl = el.querySelector<HTMLElement>("#hero-role")!;
         const hintEl = el.querySelector<HTMLElement>("#hero-hint")!;
+        const bottomRow = el.querySelector<HTMLElement>("#hero-bottom")!;
 
         let split: SplitText | undefined;
         let intro: GSAPTimeline | undefined;
@@ -114,6 +115,16 @@ export default function Hero() {
                 ease: "none",
               },
               "<",
+            )
+            // 하단 행(서브 + 힌트)은 헤드라인 시차가 끝나갈 무렵 들어온다.
+            // 같이 들어오면 디스플레이와 경쟁하고, 한 flex 행이라 함께 움직여야 한다.
+            // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
+            // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
+            .fromTo(
+              bottomRow,
+              { autoAlpha: 0, y: 16 },
+              { autoAlpha: 1, y: 0, duration: DUR.base, ease: EASE.settle },
+              `-=${DUR.base}`,
             );
 
           registerHeroIntro(intro);
@@ -163,7 +174,11 @@ export default function Hero() {
           ))}
         </h1>
 
-        <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
+        {/* Hero 서브 + 스크롤 힌트 — 한 행이라 등장도 함께(§6.1 하단 행) */}
+        <div
+          id="hero-bottom"
+          className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between"
+        >
           <p className="max-w-[52ch] text-lead text-text-muted">{profile.intro}</p>
           <span
             id="hero-hint"
