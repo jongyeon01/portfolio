@@ -88,6 +88,17 @@
   }
 }
 
+/* 스크롤바를 항상 띄워 폭을 고정한다.
+   ScrollSmoother의 paused(true)는 body에 `overflow: hidden`을 걸고(실측),
+   html이 overflow:visible이면 뷰포트 overflow가 body에서 전파돼 스크롤바가
+   사라진다 → clientWidth가 6px 늘었다가 해제 시 되돌아오며 중앙 정렬
+   콘텐츠가 3px 튄다(실측: 292ms 제거 → 2084ms 복귀, 커튼이 걷히는 순간과 겹침).
+   html에 값을 주면 전파가 끊겨 body의 hidden이 뷰포트에 닿지 않는다.
+   scrollbar-gutter로는 못 고친다 — gutter는 overflow:hidden에 예약되지 않는다 */
+html {
+  overflow-y: scroll;
+}
+
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
