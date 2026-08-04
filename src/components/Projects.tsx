@@ -13,8 +13,9 @@ import { projects } from "@/data/projects";
  * 등장 트리거·진행 게이지·위치 카운터·Flip 라우트 전환은 Phase 4 소관이다.
  */
 export default function Projects() {
+  // 중앙 축(§13.5 P18) — 섹션에서 한 번 주고 자식은 상속받는다
   return (
-    <section id="work" className="px-gutter py-section">
+    <section id="work" className="px-gutter py-section text-center">
       {/* SELECTED WORK는 n=1에서 거짓이 된다 — WORK만 쓴다(§13.6) */}
       <p className="font-mono text-meta uppercase text-text-muted">WORK</p>
 

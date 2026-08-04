@@ -22,8 +22,9 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
  * 클립보드 복사는 Phase 5 소관이라 여기서는 mailto 링크만 둔다.
  */
 export default function Contact() {
+  // 중앙 축(§13.5 P18)
   return (
-    <footer id="contact" className="px-gutter py-section">
+    <footer id="contact" className="px-gutter py-section text-center">
       <p className="font-mono text-meta uppercase text-text-muted">
         GET IN TOUCH
       </p>
@@ -39,7 +40,7 @@ export default function Contact() {
         {profile.email}
       </a>
 
-      <ul className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
+      <ul className="mt-24 flex flex-wrap justify-center gap-x-10 gap-y-6">
         {links.map((link) => {
           const Icon = linkIcons[link.label];
           return (
