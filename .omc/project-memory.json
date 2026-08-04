@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "rm -rf .next; npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled\"; echo \"=== grep 판정 ===\"; grep -rnE \"#[0-9a-fA-F]{3,6}|rgba?\\(\" src --include=\"*.tsx\" || echo \"hex/rgba 0건 ✓\"; grep -rn \"<svg\" src --include=\"*.tsx\" || echo \"svg 0건 ✓\"; grep -c \"family-name\" .next/static/chunks/*.css 2>/dev/null || echo \"죽은 CSS 0건 ✓\"\nnpm start -- -p 3120 > /tmp/claude-501/-Users-jongyeon-projects-personal-portfolio/795c6f53-ff23-4043-a0c3-86341fe4bb6e/scratchpad/srv.log 2>&1 &\nsleep 6; curl -s -o /dev/null -w \"server %{http_code}\\n\" http://localhost:3120",
+    "buildCommand": "cd /Users/jongyeon/projects/personal/portfolio\necho \"=== layout.tsx comment ===\" && grep -n \"라벨\" src/app/layout.tsx\necho \"=== .gitignore diff ===\" && git diff .gitignore\necho \"=== project-memory passes ===\" && grep -n \"\\\"passes\\\"\" .omc/project-memory.json 2>/dev/null | head -20\necho \"=== history.md 미결 (period 중복) mention ===\" && grep -n \"중복\\|미결\" docs/history.md\necho \"=== rm -rf .next then rebuild ===\" && rm -rf .next && npm run lint 2>&1 | tail -10 && npm run build 2>&1 | tail -25 && npx tsc --noEmit; echo \"tsc exit:$?\"\n",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -31,21 +31,27 @@
   "directoryMap": {},
   "hotPaths": [
     {
+      "path": "src/components/Contact.tsx",
+      "accessCount": 15,
+      "lastAccessed": 1785836077235,
+      "type": "file"
+    },
+    {
       "path": "src/app/globals.css",
       "accessCount": 14,
       "lastAccessed": 1785833052544,
       "type": "file"
     },
     {
-      "path": "src/components/Contact.tsx",
+      "path": "src/components/Projects.tsx",
       "accessCount": 14,
-      "lastAccessed": 1785833730259,
+      "lastAccessed": 1785836030346,
       "type": "file"
     },
     {
-      "path": "src/components/Projects.tsx",
-      "accessCount": 12,
-      "lastAccessed": 1785833716726,
+      "path": "CLAUDE.md",
+      "accessCount": 11,
+      "lastAccessed": 1785836507307,
       "type": "file"
     },
     {
@@ -56,26 +62,26 @@
     },
     {
       "path": "docs/history.md",
-      "accessCount": 7,
-      "lastAccessed": 1785833955706,
+      "accessCount": 9,
+      "lastAccessed": 1785836508608,
       "type": "file"
     },
     {
       "path": "src/app/layout.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1785832024027,
+      "accessCount": 8,
+      "lastAccessed": 1785836376383,
       "type": "file"
     },
     {
       "path": "src/app/page.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1785832024209,
+      "accessCount": 6,
+      "lastAccessed": 1785836032490,
       "type": "file"
     },
     {
-      "path": "CLAUDE.md",
+      "path": "src/data/projects.ts",
       "accessCount": 4,
-      "lastAccessed": 1785831629319,
+      "lastAccessed": 1785836030010,
       "type": "file"
     },
     {
@@ -91,9 +97,15 @@
       "type": "file"
     },
     {
-      "path": "src/data/projects.ts",
+      "path": "src/components/ProjectDetail.tsx",
       "accessCount": 2,
-      "lastAccessed": 1785832030250,
+      "lastAccessed": 1785836030721,
+      "type": "file"
+    },
+    {
+      "path": "src/app/projects/[slug]/page.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1785836031514,
       "type": "file"
     },
     {
