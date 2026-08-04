@@ -24,12 +24,17 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+// 상세 라우트의 OG 이미지가 상대 경로라 기준 URL이 필요하다.
+// Vercel이 프로덕션 도메인을 VERCEL_PROJECT_PRODUCTION_URL로 주입하므로
+// .env도 대시보드 설정도 필요 없고, 커스텀 도메인을 붙여도 따라간다.
+// 프리뷰 배포에서도 프로덕션 도메인이 들어와 OG 링크가 한곳을 가리킨다.
+// 로컬에는 이 변수가 없어 localhost로 떨어진다.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  // 상세 라우트의 OG 이미지가 상대 경로라 기준 URL이 필요하다.
-  // 실제 도메인은 배포 시 NEXT_PUBLIC_SITE_URL로 넣는다(Phase 6 metadata)
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(siteUrl),
   title: "Portfolio | Frontend Developer",
   description: "프론트엔드 개발자 포트폴리오",
 };
