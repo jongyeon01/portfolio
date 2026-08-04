@@ -12,7 +12,8 @@
 | # | 요구사항 | 판정 기준 |
 |---|---|---|
 | R1 | resume와 포인트/메인 컬러 완전 통일 (**최우선**) | `:root` 토큰 6종이 resume와 문자열 일치. **토큰 값을 바꿔야 할 근거가 생기면 resume 원본과 함께 바꾼다** — 일치가 기준이지 특정 값이 기준이 아니다 (2026-08-04 `--color-text-muted` `#737373`→`#757575`, WCAG AA 미달 해소) |
-| R2 | 섹션은 Hero / Project / Contact 3개만 | `page.tsx`에 3개 섹션 컴포넌트만 조립 |
+| R2 | 섹션은 Hero / Project / Contact 3개만 | **메인 페이지 기준.** `page.tsx`에 3개 섹션 컴포넌트만 조립. 프로젝트 상세는 섹션이 아니라 별도 라우트(`/projects/[slug]`)이므로 R2 밖이 아니라 R2와 무관하다 (2026-08-04 R8 추가) |
+| **R8** | **프로젝트 클릭 → 상세 페이지** | 메인 목록은 **기간·이름·대표 이미지만** 노출. 상세는 `/projects/[slug]` 라우트 |
 | R3 | GSAP만으로 역동적 스크롤 시퀀스 | 애니메이션 라이브러리 의존성이 `gsap`, `@gsap/react` 뿐 |
 | R4 | 명시된 GSAP 기능 적극 활용 | ScrollTrigger·ScrollSmoother·SplitText·ScrambleText·Flip·DrawSVG·CustomEase·Observer·matchMedia **전부 실사용**(선택 없음) |
 | R5 | 아이콘 전부 react-icons | 아이콘 목적의 직접 작성 `<svg>` 0건 |
@@ -82,17 +83,19 @@ Phase 0은 `npx create-next-app@16`으로 **메이저 고정**한다 (`@latest`�
 src/
   app/
     layout.tsx        Server — 폰트 등록, metadata
-    page.tsx          Server — 3섹션 조립
+    page.tsx          Server — 3섹션 조립 (메인)
     globals.css       resume 토큰 이식 (§2.1)
+    projects/[slug]/page.tsx   Server — 상세 (R8, §6.4)
   components/
-    Preloader.tsx     "use client" — 진입 프리로더 (R7)
+    Preloader.tsx     "use client" — 진입 프리로더 (R7, 메인 전용)
     Hero.tsx          "use client"
-    Projects.tsx      "use client"
+    Projects.tsx      "use client" — 메인 목록(기간·이름·이미지)
+    ProjectDetail.tsx "use client" — 상세 본문 + Flip 인계 (§6.4)
     Contact.tsx       "use client"
     SmoothScroll.tsx  "use client" — ScrollSmoother 기동
   data/
     profile.ts        경계 없음 — 직렬화 가능한 순수 객체
-    projects.ts       경계 없음
+    projects.ts       경계 없음 — 메인용 필드 + 상세용 필드
   lib/
     gsap.ts           "use client" — 플러그인 등록 + 모션 상수 단일 출처
 public/
@@ -110,8 +113,17 @@ CLAUDE.md
 | `lib/gsap.ts` | `"use client"` 최상단 | — |
 | 섹션 컴포넌트 전부 | `"use client"` | **`next/dynamic(..., { ssr: false })` 금지** — 프리로더가 서버 마크업에 있어야 플래시가 안 난다(K14) |
 | `data/*.ts` | 경계 없음 | 함수·클래스 export 금지 |
+| `projects/[slug]/page.tsx` | Server | `generateStaticParams`로 **전 슬러그 프리렌더** — CMS가 없으므로 정적 배포를 유지한다. 없는 슬러그는 `notFound()` |
 
-파일 11개. 커스텀 커서는 §10 미결이므로 트리에 포함하지 않는다.
+**라우트가 생기면서 정해지는 것 (R8)**
+
+| 항목 | 규칙 | 이유 |
+|---|---|---|
+| `SmoothScroll`·`Preloader`의 위치 | `layout.tsx`가 아니라 **메인 `page.tsx`에만** | 상세까지 ScrollSmoother를 물리면 라우트 전환마다 wrapper를 재생성해야 한다(§5.2 함정 5). 상세는 네이티브 스크롤로 충분하고, 그래야 Flip 인계도 단순해진다 |
+| 프리로더 발화 | **메인 진입 시에만** | 진행률 대상이 "썸네일 전체"인데(§6.0) 상세 화면과는 무관하다. 상세 URL 직접 진입에 띄우면 관계없는 에셋을 기다리는 꼴 |
+| 상세의 고정 요소 | 없음 | wrapper가 없으므로 §5.3 z-index 지도는 메인에만 적용된다 |
+
+파일 13개. 커스텀 커서는 §10 미결이므로 트리에 포함하지 않는다.
 
 ---
 
@@ -175,6 +187,7 @@ ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", 
 2. wrapper 바깥 고정 요소로 `scrollTo()`를 호출하면 클릭마다 조금씩만 이동한다. Contact 네비는 `ScrollTrigger.maxScroll(window)`로 이동.
 3. `smooth`가 크면(1.5+) 반응이 없는 것처럼 느껴진다. **1 이하**에서 시작.
 4. **`paused`는 인스턴스 메서드다.** `ScrollSmoother.paused(true)`(X) → `ScrollSmoother.get()?.paused(true)`(O).
+5. **App Router 클라이언트 네비게이션과 공존하지 않는다.** ScrollSmoother는 `body.style.height`를 직접 잡고 `#smooth-content`에 transform을 건다. 라우트가 바뀌어 content가 통째로 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. **그래서 ScrollSmoother는 메인 `page.tsx`에서만 기동한다**(§4) — 상세로 나갈 때 언마운트되며 `kill()`되고, 돌아오면 새로 만들어진다. `layout.tsx`에 두면 이 문제를 직접 떠안는다.
 
 ### 5.3 z-index 지도
 
@@ -258,13 +271,36 @@ Hero는 "사라지는" 게 아니라 **관통해 들어가는** 느낌 — scrub
 
 | 연출 | GSAP 기능 | 사양 |
 |---|---|---|
-| 카드 등장 | **ScrollTrigger** (핀 없음) | 항목별 개별 트리거, `y:48→0`, `opacity 0→1`, `settle`, `DUR.base`, `once: true` |
+**메인 목록은 기간·이름·대표 이미지만 노출한다 (R8).** 나머지(역할·스택·설명·본문)는 전부 상세 페이지(§6.4)로 간다. 표시 항목이 균일해졌으므로 **featured / 컴팩트 2단 구성은 폐기하고 균일한 세로 목록 하나만 둔다**(§13.6).
+
+| 연출 | GSAP 기능 | 사양 |
+|---|---|---|
+| 행 등장 | **ScrollTrigger** (핀 없음) | 항목별 개별 트리거, `y:48→0`, `opacity 0→1`, `settle`, `DUR.base`, `once: true` |
 | 이미지 패럴랙스 | ScrollSmoother `effects` | `data-speed="0.9"` — **핀이 없으므로 정상 동작한다**(핀 활성 중 조기 반환 문제 소멸) |
-| 제목 | **SplitText** lines + mask | featured 제목만. 컴팩트 행은 통짜 페이드 |
+| 제목 | **SplitText** lines + mask | 전 항목 동일 처리(2단 구성이 없어졌으므로 예외 없음) |
 | 진행 게이지 | **DrawSVG** | 섹션 좌측 세로 accent 라인, 섹션 스크롤 진행률 scrub |
 | 위치 카운터 | `onUpdate` + `gsap.utils.snap` | `01 / NN` — `projects.length` 파생. **n=1이면 렌더하지 않는다**(`01 / 01`은 정보가 아니다) |
 | 호버 | `gsap.quickTo` + `(hover:hover) and (pointer:fine)` 게이트 | 이미지 `opacity 0.85→1`, `DUR.quick`. **scale 미사용**(§13.7) |
-| 상세 전환 | **Flip** (확정) | featured 카드 클릭 → `Flip.fit()`으로 케이스 스터디 패널 전개. 프로젝트가 하나뿐인 지금 **깊이가 개수를 대신한다** — R4의 Flip 요건도 여기서 충족 |
+| **상세 전환** | **Flip** (R4 충족 지점) | 행 클릭 → 대표 이미지가 상세 히어로 자리로 이어진다. 구현은 아래 |
+
+**Flip 라우트 전환 — 이것이 R4의 Flip 요건을 충족하는 유일한 지점이다**
+
+라우트가 바뀌면 원본 DOM이 사라지므로 `Flip.getState()` 결과를 그대로 `Flip.from()`에 넘길 수 없다. **클론을 매개로 두 페이지를 잇는다.**
+
+```
+① 행 클릭 → 대표 이미지의 Flip.getState() 캡처
+② 같은 이미지를 wrapper 바깥 fixed 클론으로 띄운다 (원본 위에 정확히 겹침)
+③ 클론을 상세 히어로의 최종 좌표로 Flip.fit() — DUR.hero / settle
+④ 트윈과 동시에 router.push("/projects/[slug]")
+⑤ 상세 페이지의 히어로 이미지가 마운트되면 클론 제거
+```
+
+**전제 조건**
+- **메인 썸네일과 상세 히어로가 같은 `src`여야 한다.** 다르면 ⑤에서 이미지가 바뀌며 튄다. §6.0의 `unoptimized` 결정이 여기서도 값을 한다 — 같은 URL이라야 브라우저 캐시가 재요청 없이 그려낸다
+- 클론은 `#smooth-wrapper` **바깥**(§5.2 함정 1). 안에 두면 transform 기준계가 무너진다
+- `router.push` 전에 `ScrollSmoother.get()?.paused(true)` — 전환 중 스크롤이 좌표를 흔든다
+- **reduced 분기: Flip 없이 즉시 이동.** 클론도 만들지 않는다
+- **뒤로가기**는 Flip을 역재생하지 않는다. 브라우저 뒤로가기는 즉시성이 기대되고, 역방향 클론을 유지하려면 상세 이미지 좌표를 세션에 실어야 해서 비용 대비 이득이 없다
 
 ### 6.3 Contact
 
@@ -280,6 +316,25 @@ Hero는 "사라지는" 게 아니라 **관통해 들어가는** 느낌 — scrub
 | 소셜 링크 | **react-icons** (`fa6`/`si`) | resume `Footer.tsx:6-11`의 label→`IconType` 매핑 패턴 재사용 |
 | 복사 피드백 | 코어 tween | 클립보드 복사 + "COPIED" 배지 `DUR.quick` |
 
+### 6.4 프로젝트 상세 (R8)
+
+`/projects/[slug]`. **ScrollSmoother도 프리로더도 없다**(§4) — 네이티브 스크롤이다.
+
+| 영역 | 내용 | 연출 |
+|---|---|---|
+| 히어로 이미지 | 대표 이미지, 콘텐츠 전폭 16:9 | 메인에서 Flip 클론이 안착하는 자리(§6.2). 첫 페인트에 최종 위치·크기로 있어야 한다 |
+| 제목 | `display-section`, 영문 대문자 | **SplitText** lines + mask, `settle` |
+| 메타 | `기간 · 역할 · 스택` | `meta` 티어, 통짜 페이드 |
+| 개요 | `lead`, 한글, 52ch | 무엇을 만들었고 **무엇이 어려웠는지**(§13.9) |
+| 본문 | 문단 배열, `body`, 62ch | ScrollTrigger 개별 페이드, `once: true` |
+| 태그 | 스택 배지 | §2.2 규격 |
+| 외부 링크 | 라이브·저장소 | `react-icons`, §13.7 상태 |
+| 돌아가기 | `← WORK` | 메인 `#work`로. **`router.back()`이 아니라 `Link href="/#work"`** — 상세로 직접 진입한 방문자에게 `back()`은 사이트 밖으로 나간다 |
+
+**상세에서 하지 않는 것**: 프로젝트 간 이전/다음 네비게이션(개수가 적어 목록으로 돌아가는 게 빠르다), 목차, 댓글.
+
+**메타데이터**: `generateMetadata`로 슬러그별 title·description·OG 이미지(대표 이미지 재사용).
+
 ---
 
 ## 7. 구현 단계 + omc 실행 명령
@@ -291,6 +346,7 @@ Hero는 "사라지는" 게 아니라 **관통해 들어가는** 느낌 — scrub
 | — | 계획 검토 (완료) | `/oh-my-claudecode:plan --review .omc/plans/portfolio-gsap-plan.md` |
 | **0** | 스캐폴딩 + 이미지 전략 확정 | `/oh-my-claudecode:ralph .omc/plans/portfolio-gsap-plan.md Phase 0 실행` |
 | **1** | 정적 레이아웃 (애니메이션 0) | `/oh-my-claudecode:ralph .omc/plans/portfolio-gsap-plan.md Phase 1 실행` |
+| **1-R8** | 상세 라우트 + 목록 축소 (정적, 애니메이션 0) | `/oh-my-claudecode:ralph .omc/plans/portfolio-gsap-plan.md Phase 1-R8 실행` |
 | — | CLAUDE.md 갱신 | `/oh-my-claudecode:deepinit` |
 | **2** | ScrollSmoother + matchMedia 골격 | `/oh-my-claudecode:ralph .omc/plans/portfolio-gsap-plan.md Phase 2 실행` |
 | **3** | Preloader → Hero 진입 시퀀스 | `/oh-my-claudecode:ralph .omc/plans/portfolio-gsap-plan.md Phase 3 실행` → `/oh-my-claudecode:visual-verdict` |
@@ -350,6 +406,25 @@ node -e "const s=require('fs').readFileSync('src/lib/gsap.ts','utf8');
 - **375px·1920px에서 가로 오버플로 0** (`document.documentElement.scrollWidth <= clientWidth`). §13.4가 "넘겨 자르지 않는다"를 요구하므로 정적 레이아웃 단계에서 판정한다
 - 광원이 화면에 보인다 (§5.3 P15 수정 확인)
 
+### Phase 1-R8 — 상세 라우트 + 목록 축소 (정적, 애니메이션 0)
+
+R8은 Phase 1과 같은 성격(정적 레이아웃)이므로 Phase 2 착수 **전에** 끝낸다. 여기서 확정된 DOM 구조 위에 Phase 2의 ScrollSmoother와 Phase 4의 Flip이 얹힌다.
+
+13. `data/projects.ts` 스키마 확장 — `period: { start, end }`(진행 중이면 `end` 생략), 상세용 필드(`overview`, `body: string[]`, `links`). 값은 자리표시자(§10-2)
+14. `Projects.tsx` 축소 — featured / 컴팩트 2단 폐기, 균일한 세로 목록. 행 전체를 `<Link href={/projects/${slug}}>`로. 노출은 **기간·이름·대표 이미지만**(§13.6)
+15. `app/projects/[slug]/page.tsx` — Server, `generateStaticParams` + `notFound()` + `generateMetadata`
+16. `components/ProjectDetail.tsx` — §6.4 표의 영역 전부 정적 최종 상태로
+17. 메인 `page.tsx`에서 `<Contact />`는 그대로. **상세 페이지에는 wrapper·프리로더를 두지 않는다**(§4)
+
+**완료 판정**
+- `npm run build` 출력에 `/projects/[slug]`가 **`●` (SSG) 또는 `○`로 프리렌더**되고 슬러그 수만큼 생성
+- 없는 슬러그(`/projects/nope`) → 404
+- 메인 목록 행에 기간·이름·이미지 **외의 텍스트가 없다**
+- 행 클릭 → 상세 도달, 상세의 `← WORK` → `/#work` 도달 (JS 비활성에서도 동작 — 순수 `<Link>`)
+- **메인 썸네일과 상세 히어로의 `src`가 문자열 일치** (Phase 4 Flip의 전제, §6.2)
+- 375·1920 가로 오버플로 0, Lighthouse 접근성 100 (**두 라우트 모두**)
+- `.tsx` 내 hex·rgba 0건, `<svg>` 0건
+
 ### Phase 2 — 스크롤 기반
 10. `SmoothScroll.tsx` + wrapper/content 구조 + z-index 지도(§5.3) 적용
 11. `matchMedia` 3분기 골격
@@ -361,8 +436,12 @@ node -e "const s=require('fs').readFileSync('src/lib/gsap.ts','utf8');
 
 **완료 판정**: `Slow 4G` + 캐시 비움에서 진행률이 에셋 로드에 연동(계단식이 정상, 등속이면 가짜). 이미지 경로를 깨뜨린 상태에서 8초 내 반드시 퇴장. Performance 트레이스에서 프리로더 퇴장 타임라인과 Hero 타임라인 실행 구간이 **겹침**(`handoffOverlap`). 퇴장 후 `ScrollTrigger.refresh()` 반영.
 
-### Phase 4 — Project 시퀀스 (§6.2)
-**완료 판정**: 1920→1280 리사이즈 후 트랙 끝에서 `track.getBoundingClientRect().right ≈ window.innerWidth` (±2px). 분기 전환 시 Flip 전환이 점프 없이 이어짐.
+### Phase 4 — Project 시퀀스 + Flip 라우트 전환 (§6.2)
+**완료 판정**
+- 행 클릭 시 대표 이미지가 상세 히어로 자리로 **끊김 없이** 이어진다 — 클론 제거 시점에 이미지가 튀지 않음(같은 `src`이므로 재요청 0건, Network 탭으로 확인)
+- 전환 중 스크롤 잠금(`paused(true)`) 동작
+- reduced 분기에서는 Flip 없이 즉시 이동, 클론 DOM이 **생성되지 않음**
+- 뒤로가기로 메인 복귀 시 잔여 클론 0개, ScrollSmoother 재기동 후 스크롤 정상
 
 ### Phase 5 — Contact 시퀀스 (§6.3)
 **완료 판정**: reduced 분기에서 `#contact`의 computed `position`이 `static`.
@@ -458,11 +537,12 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 
 ## 11. 명시적으로 만들지 않는 것
 
-- 라우팅 / 프로젝트 상세 페이지 (R2 밖)
+- ~~라우팅 / 프로젝트 상세 페이지~~ — **2026-08-04 R8로 뒤집힘.** 상세는 `/projects/[slug]`로 만든다(§6.4)
+- 프로젝트 간 이전/다음 네비게이션 — 개수가 적어 목록으로 돌아가는 편이 빠르다
 - 다크·라이트 토글 (resume가 다크 전용)
 - CMS·API·DB — 콘텐츠는 `data/*.ts` 정적
 - 폼 백엔드 — Contact는 `mailto:` + 클립보드 복사
-- `sitemap.ts` — 단일 페이지에 불필요
+- `sitemap.ts` — ~~단일 페이지에 불필요~~ **R8로 URL이 `1 + 프로젝트 수`가 되었다. Phase 6에서 재판단한다** — 상세 페이지가 색인 대상이면 사이트맵이 노이즈가 아니게 된다
 - `ScrollToPlugin` — 사용처 없음 (§5)
 - 테스트 프레임워크 — 검증은 §9 수동 절차. 순수 연출 코드에 단위 테스트는 비용만 든다
 
@@ -520,6 +600,24 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 - Flip은 `matchMedia` 레이아웃 전환 대신 **featured 카드 → 케이스 스터디 패널 전개**로 이동. 프로젝트가 하나뿐이라 깊이가 필요하다
 - §13.6: featured + 컴팩트 행 2단 구성. `projects[0]`이 featured
 - §10 미결 2(프로젝트 개수) 해소
+
+---
+
+**2026-08-04 — R8 추가: 프로젝트 상세 페이지 (설계 누락 보완)**
+
+메인에서 프로젝트를 클릭하면 **상세 페이지**로 가고, 메인 목록은 **기간·이름·대표 이미지만** 노출한다.
+
+| 영향 | 조치 |
+|---|---|
+| §11이 "라우팅/상세 페이지 없음"으로 닫아둠 | 해당 제외 항목 철회. `/projects/[slug]` 신설(§6.4) |
+| **§6.2의 Flip이 R4의 유일한 사용처였는데 케이스 스터디 패널이 사라짐** | Flip을 **목록→상세 라우트 전환**으로 이동. 클론을 매개로 두 페이지를 잇는다(§6.2). 라우트 전환은 원본 DOM을 없애므로 `getState`→`from` 직결이 불가능하다 |
+| §13.6 featured/컴팩트 2단 구성이 근거를 잃음 | **균일한 세로 목록**으로 전면 개정. 옛 규격은 접어두고 상세 구성의 출발점으로만 참조 |
+| 연도 → 기간 | 스키마를 `period: { start, end }`로. 진행 중이면 `end` 생략 → `2025.03 – 현재` |
+| ScrollSmoother가 라우트 전환과 충돌 | §5.2 함정 5 신설. **메인 `page.tsx`에서만 기동**하고 `layout.tsx`에 올리지 않는다 |
+| 프리로더 발화 범위 | 메인 진입 시에만. 상세는 진행률 대상과 무관하다(§4) |
+| `sitemap.ts` 없음 결정 | URL이 `1 + 프로젝트 수`가 되어 Phase 6에서 재판단 |
+| R2("섹션 3개만") | 메인 페이지 기준임을 명시. 상세는 섹션이 아니라 라우트 |
+| Phase 배치 | **Phase 1-R8** 신설 — 정적 성격이라 Phase 2 **전에** 끝낸다. Flip 전환은 Phase 4 |
 
 ---
 
@@ -599,7 +697,39 @@ Hero 187px(1440px 뷰포트) 대 body 16px = **11.7:1**. 이 간극이 레퍼런
 
 **radius: 전부 0.** 유일한 예외는 태그(`rounded-[5px]`, §2.2). 카드 배경도, 보더 박스도, 그림자도 없다 — 구획은 **헤어라인과 여백만으로** 한다.
 
-### 13.6 프로젝트 구성 — 1개에서 N개로
+### 13.6 프로젝트 구성 — 균일한 세로 목록 (R8로 전면 개정)
+
+> **2026-08-04 R8**: 메인 목록이 **기간·이름·대표 이미지만** 노출하게 되면서 featured / 컴팩트 2단 구성은 근거를 잃었다(표시 항목이 같으면 크기 차이만 남는다). **균일한 세로 목록 하나**로 간다. 아래 옛 규격은 상세 페이지(§6.4) 쪽으로 옮겨 갔다.
+
+**메인 목록 행 규격**
+
+```
+──────────────────────────────────────────── 헤어라인 border-border
+┌──────────────────────────────────────────┐
+│      16:9 대표 이미지 — 콘텐츠 전폭        │  opacity 0.85 → hover 1
+└──────────────────────────────────────────┘
+2025.03 – 2025.06                            meta / muted / Plex Mono
+PROJECT TITLE                                display-item / 영문 대문자
+```
+
+| 요소 | 규격 |
+|---|---|
+| 이미지 | 16:9, `radius 0`, `object-cover`, 기본 `opacity 0.85` |
+| 기간 | `시작 – 종료`. 진행 중이면 종료를 비우고 `2025.03 – 현재`. `meta` 티어 |
+| 제목 | `display-item`, 영문 대문자 |
+| 그 외 | **없다.** 역할·스택·설명·태그·일련번호 전부 상세로 |
+| 행 전체 | `<Link>` — 행 어디를 눌러도 상세로 간다. hover 시 이미지 `opacity 1`, 제목 `text-accent` |
+
+**개수와 무관하다.** 1개면 행 하나, 20개면 행 20개. 레이아웃 분기 없음. n=1에서 위치 카운터(`01 / 01`)를 렌더하지 않는 규칙(§6.2)만 유지한다.
+
+**n=1에서 여전히 금지하는 것**: 여백을 메우려는 통계·카운터, `COMING SOON` 자리표시자 카드. 빈 공간은 채우는 게 아니라 **하나를 크게 다루는 것**으로 해결하고, 이제 그 "깊이"는 상세 페이지가 담당한다.
+
+**섹션 라벨은 `WORK`** — `SELECTED WORK`는 "여럿 중 골랐다"는 뜻이라 n=1에서 거짓이 된다.
+
+<details>
+<summary>옛 규격 (R8 이전 — featured / 컴팩트 2단). 상세 페이지 구성의 출발점으로만 참조한다</summary>
+
+### 13.6-old 프로젝트 구성 — 1개에서 N개로
 
 **현재 프로젝트는 1개.** 늘어날 것을 전제로 설계하되, 지금 없는 것을 위한 구조는 만들지 않는다.
 
@@ -675,6 +805,8 @@ PROJECT TITLE                        display-item / text
 | 설명 | `lead`, 한글 가능, muted, 최대 52ch |
 | 일련번호 | **없음** (§13.1) |
 | 카드 폭 | 수평 트랙 시 `clamp(320px, 42vw, 720px)` / 세로 스택 시 콘텐츠 전폭 |
+
+</details>
 
 ### 13.7 상태 디자인
 

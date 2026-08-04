@@ -1,5 +1,61 @@
 # 작업 기록
 
+## Phase 1-R8 — 프로젝트 상세 라우트 + 메인 목록 축소 (2026-08-04)
+
+### 무엇을
+Phase 2 착수 직전에 **빠진 설계**가 드러났다. 프로젝트를 클릭하면 상세 페이지로 이동하고, 메인 목록은 **기간·이름·대표 이미지만** 노출해야 한다(R8). 계획서를 먼저 갱신하고 정적 부분을 구현했다.
+
+### 어떻게
+
+**계획서 갱신** — R8은 계획서 여러 곳을 동시에 뒤집었다.
+- §11이 "라우팅 / 프로젝트 상세 페이지 없음"으로 닫아둔 항목을 철회, `/projects/[slug]` 신설(§6.4)
+- §6.2의 Flip을 **목록→상세 라우트 전환**으로 이동
+- §13.6을 균일한 세로 목록으로 전면 개정(옛 2단 규격은 접어서 보존)
+- §5.2에 함정 5 신설, §4에 라우트 경계 규칙 추가
+- §1 R2에 "메인 페이지 기준" 단서, R8 신설
+- §7에 Phase 1-R8 신설 — 정적 성격이라 Phase 2 **앞**에 둔다
+
+**구현**
+- `data/projects.ts` — `year` → `period: { start, end? }`. 상세 전용 `overview`·`body`·`links` 추가
+- `components/Projects.tsx` — featured/컴팩트 2단 폐기, 행 전체를 `<Link>`로
+- `components/ProjectDetail.tsx` — §6.4의 8개 영역
+- `app/projects/[slug]/page.tsx` — `generateStaticParams` + `generateMetadata` + `notFound()`
+- `layout.tsx` — `metadataBase` 추가
+
+### 왜
+
+- **Flip을 라우트 전환으로 옮긴 이유** — §6.2의 Flip은 "featured 카드 → 케이스 스터디 패널 전개"였고, **이것이 R4("명시된 GSAP 기능 전부 실사용")를 충족하는 유일한 Flip 사용처**였다. 상세 페이지가 생기면서 그 패널이 사라졌으므로 Flip이 갈 곳을 잃었다. 목록→상세 전환으로 옮기는 게 가장 자연스럽고 Flip이 원래 잘하는 일이다.
+- **클론을 매개로 두는 이유** — 라우트가 바뀌면 원본 DOM이 사라지므로 `Flip.getState()` 결과를 `Flip.from()`에 그대로 넘길 수 없다. 썸네일을 wrapper 바깥 fixed 클론으로 띄워 상세 히어로 좌표로 `fit`한 뒤, 상세가 마운트되면 클론을 걷는다. **전제는 메인 썸네일과 상세 히어로의 `src`가 문자열까지 같아야 한다는 것** — Phase 0의 `unoptimized` 결정이 여기서 다시 값을 한다.
+- **2단 구성을 폐기한 이유** — 메인이 기간·이름·이미지만 노출하면 featured와 컴팩트의 **표시 항목이 같아져 크기 차이만 남는다**. 근거 없는 위계는 두지 않는다.
+- **ScrollSmoother를 `layout.tsx`가 아니라 메인 `page.tsx`에 두는 이유** — ScrollSmoother는 `body.style.height`를 직접 잡고 `#smooth-content`에 transform을 건다. 라우트 전환으로 content가 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. 메인에서만 기동하면 상세로 나갈 때 언마운트되며 정리되고 돌아오면 새로 만들어진다.
+- **돌아가기를 `router.back()`이 아니라 `<Link href="/#work">`로** — 상세 URL로 직접 진입한 방문자에게 `back()`은 사이트 밖으로 나간다.
+- **행 전체를 `<Link>`로** — 이전 Phase 1에서 "케이스 스터디 →"를 포커스 받지 않는 텍스트로 둔 건 갈 곳이 없어서였다. 이제 목적지가 생겼으므로 진짜 컨트롤이 되었고, §13.7의 링크 상태 규격이 제대로 적용된다.
+
+### 작업 결과
+- `npm run lint` 무경고 / `npm run build` 무경고 / `npx tsc --noEmit` exit 0
+- 빌드 출력에 `● /projects/portfolio`, `● /projects/resume` — 전 슬러그 SSG 프리렌더
+- `/projects/nope` → **404**
+- 슬러그별 `<title>`·`description`·`og:*` 생성 확인
+- 상세 DOM에 `#smooth-wrapper`/`#smooth-content`/`#preloader` **0건**
+- 메인 목록 렌더 텍스트 = `WORK / 2025.03 – 현재 / PORTFOLIO / 2024.11 – 2024.12 / RESUME`
+- 메인 썸네일 `src` == 상세 히어로 `src` — Phase 4 Flip 전제 충족
+- 375·1920 가로 오버플로 **0** (두 라우트), Lighthouse 접근성·모범사례·SEO **100** (두 라우트)
+- `.tsx` 내 hex·rgba 0건, `<svg>` 0건, `src/app`·`src/components`에 gsap import 0건
+
+### 겪은 문제 — 검증 순서를 잘못 잡았다
+architect 검증을 **문서 갱신 전에** 돌려 REJECTED를 받았다. PRD US-005의 인수 기준에 `CLAUDE.md` 갱신과 `docs/history.md` 항목 추가가 들어 있었는데, 계획을 세울 때 이를 "검증 이후 단계"로 배치한 탓이다. 코드 결함은 0건이었고 지적 2건이 전부 이 누락이었다.
+
+**교훈: 인수 기준에 문서 산출물이 포함돼 있으면 그것도 검증 대상이다. 리뷰어를 부르기 전에 끝내둔다.**
+
+부수로 `CLAUDE.md`가 `--color-text-muted #737373`을 그대로 적고 있었다(Phase 1에서 `#757575`로 올렸다). 리뷰어가 짚지 않았지만 같은 성격의 부패라 함께 고쳤다.
+
+### 미결
+- **`metadataBase`가 `NEXT_PUBLIC_SITE_URL ?? localhost:3000`** — 배포 시 실제 도메인을 env로 주입해야 OG 이미지 URL이 맞는다(Phase 6)
+- **`sitemap.ts` 재판단** — URL이 `1 + 프로젝트 수`가 되어 §11의 "단일 페이지라 불필요" 근거가 사라졌다(Phase 6)
+- 기간 포맷 `${start} – ${end ?? "현재"}`이 `Projects.tsx`·`ProjectDetail.tsx` 두 곳에 있다. 한 줄짜리라 유틸로 빼지 않았다 — Phase 1 deslop에서 같은 이유로 `metaLine`을 인라인한 것과 같은 판단이다. 구분자 규칙이 바뀌면 두 곳을 함께 고친다
+
+---
+
 ## Phase 1 — 정적 레이아웃 (2026-08-04)
 
 ### 무엇을

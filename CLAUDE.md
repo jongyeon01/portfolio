@@ -3,8 +3,8 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 프로젝트 개요
-Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 1페이지 포트폴리오. 섹션은 Hero·Project·Contact 3개만. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: Phase 1 완료(정적 레이아웃, 애니메이션 0). 다음은 Phase 2 — ScrollSmoother.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
+**현재 상태: Phase 1-R8 완료(정적 레이아웃 + 상세 라우트, 애니메이션 0). 다음은 Phase 2 — ScrollSmoother.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -20,9 +20,10 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 1페이지 포트�
 Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `npm run lint`
 
 ## 핵심 원칙
+- **ScrollSmoother·프리로더는 메인 `page.tsx`에서만 기동**한다. `layout.tsx`에 올리면 안 된다 — ScrollSmoother가 `body.style.height`를 잡고 `#smooth-content`에 transform을 거는데, 라우트 전환으로 content가 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. 상세는 네이티브 스크롤.
 - **고정 요소는 ScrollSmoother wrapper 바깥**: 앰비언트 광원(`#ambient`)·프리로더·커서·Contact. `transform`이 걸린 `#smooth-content` 안에 두면 `position: fixed`의 기준계가 붕괴한다 — **의사요소도 마찬가지**.
 - **디스플레이 타이포는 `.text-fit-display`**: 글자 수(`--fit-ch`)로 크기를 역산해 거터를 채운다(§13.4). 문자열 성격이 다르면 `[--display-char-width:N]`로 조정. 계산은 소비 지점 규칙에 두고 기본값은 `var()` 폴백으로 — `:root`에 두면 치환이 굳고, 규칙 안에 두면 Tailwind 유틸을 누른다.
-- **컬러(최우선)**: resume `src/app/globals.css:3-20`의 `:root` + `@theme inline` 블록을 **복사 이식**. 재타이핑 금지(오타 = 요구사항 위반). `--color-bg #000` / `--color-bg-elevated #0a0a0a` / `--color-text #f0f0f0` / `--color-text-muted #737373` / `--color-accent #f17400` / `--color-border rgba(255,255,255,0.14)`.
+- **컬러(최우선)**: resume `src/app/globals.css:3-20`의 `:root` + `@theme inline` 블록을 **복사 이식**. 재타이핑 금지(오타 = 요구사항 위반). `--color-bg #000` / `--color-bg-elevated #0a0a0a` / `--color-text #f0f0f0` / `--color-text-muted #757575`(검정 배경 4.56:1 — `#737373`은 AA 미달이라 resume 원본과 함께 올렸다) / `--color-accent #f17400` / `--color-border rgba(255,255,255,0.14)`.
 - 색은 Tailwind 유틸(`bg-bg`, `text-accent`, `border-border`)로만 쓴다. `.tsx`에 hex·rgba 리터럴 0건.
 - accent 파생: 강조는 `.text-gradient-accent`, 태그·배지는 원색 금지(`border-accent/25` + `bg-accent/[0.07]` + `rounded-[5px]`, pill 금지).
 - 폰트는 resume와 동일 — 제목 Syne, 본문 Outfit(`next/font/google`).
@@ -43,8 +44,10 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 ```
 .omc/plans/    portfolio-gsap-plan.md(계획서 단일 출처)
 src/
-  app/         layout.tsx(폰트 3종) page.tsx(최종 골격) globals.css(토큰+타입스케일)
-  components/  Hero, Projects, Contact  ← Preloader·SmoothScroll은 Phase 2·3
+  app/         layout.tsx(폰트 3종) page.tsx(메인 최종 골격) globals.css(토큰+타입스케일)
+               projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
+  components/  Hero, Projects(목록), ProjectDetail(상세), Contact
+               ← Preloader·SmoothScroll은 Phase 2·3
   data/        profile.ts, projects.ts (값은 자리표시자)
   lib/         gsap.ts(플러그인 등록 + 모션 상수)
 public/projects/placeholder.webp
