@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* 컬러 토큰 — resume/src/app/globals.css:3-11 원본 이식 (변경 금지) */
+:root {
+  --color-bg: #000000;
+  --color-bg-elevated: #0a0a0a;
+  --color-text: #f0f0f0;
+  --color-text-muted: #737373;
+  --color-accent: #f17400;
+  /* 헤어라인 단일 토큰 — 임의값(white/10) 대신 이것만 사용 */
+  --color-border: rgba(255, 255, 255, 0.14);
+}
+
+/* Tailwind v4 유틸리티 생성 — bg-bg / text-accent / border-border */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-bg-elevated: var(--color-bg-elevated);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-border: var(--color-border);
+}
+
+/* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
+
+/* 모션 줄이기 — resume 원본 이식 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* 무한 반복 정지 */
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* 프리로더 페일세이프(Phase 3)는 예외 — ID 선택자가 * 를 이긴다 */
+  #preloader {
+    animation-duration: 10s !important;
+  }
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Ambient glow — 불투명 본문에 가려지지 않도록 content에 부착(§5.3) */
+#smooth-content::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(700px circle at 85% 8%, rgba(241, 116, 0, 0.09), transparent 65%),
+    radial-gradient(1000px circle at 8% 95%, rgba(241, 116, 0, 0.05), transparent 65%),
+    radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
+}
+
+/* Accent 텍스트 글로우 */
+.glow-accent {
+  filter: drop-shadow(0 0 18px rgba(241, 116, 0, 0.35));
+}
+
+/* Accent gradient text — 이름·강조 단어·통계에 사용 */
+.text-gradient-accent {
+  background: linear-gradient(120deg, #ffa04d 0%, #f17400 55%, #ff8c1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Selection */
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}

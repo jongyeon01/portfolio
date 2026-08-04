@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1785812543346,
+  "projectRoot": "/Users/jongyeon/projects/personal/portfolio",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "node -e \"const s=require('fs').readFileSync('src/lib/gsap.ts','utf8');['ScrollTrigger','ScrollSmoother','SplitText','ScrambleTextPlugin','DrawSVGPlugin','Flip','Observer','CustomEase'].forEach(p=>{if(!s.includes(p))throw new Error(p+' 미등록')});console.log('플러그인 등록 OK')\"\necho \"=== LINT ===\"; npm run lint 2>&1 | tail -15\necho \"=== BUILD ===\"; npm run build 2>&1 | tail -25",
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {},
+  "hotPaths": [
+    {
+      "path": "src/app/globals.css",
+      "accessCount": 2,
+      "lastAccessed": 1785812716512,
+      "type": "file"
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1785812720373,
+      "type": "file"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1785812722244,
+      "type": "file"
+    },
+    {
+      "path": "src/lib/gsap.ts",
+      "accessCount": 1,
+      "lastAccessed": 1785824844254,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 1,
+      "lastAccessed": 1785825108164,
+      "type": "file"
+    },
+    {
+      "path": "docs/history.md",
+      "accessCount": 1,
+      "lastAccessed": 1785825157939,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}
