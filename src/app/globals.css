@@ -136,6 +136,10 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  /* 중앙 축(§13.5 P18) — Hero로 인계되므로 축이 같아야 한다.
+     다르면 커튼이 걷히는 순간 정렬이 튄다 */
+  align-items: center;
+  text-align: center;
   gap: 1.5rem;
   padding: var(--spacing-gutter);
   background-color: var(--color-bg);
@@ -172,8 +176,9 @@ body {
 }
 
 /* 진행 라인 — DrawSVG가 카운터와 같은 진행률로 그린다 */
+/* 진행 라인만 전폭 — align-items:center가 다른 자식을 줄이므로 여기만 되편다 */
 #preloader-line {
-  width: 100%;
+  align-self: stretch;
   height: 2px;
   overflow: visible;
 }
