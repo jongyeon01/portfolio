@@ -32,7 +32,8 @@ Phase 1 착수 전에 계획서 정합성을 점검해 결함 11건을 고치고
 - **폰트 스택을 `@theme`으로 (P21)**: `font-[family-name:var(--font-outfit)]` 임의값 문법은 **폴백을 표현하지 못한다**. Syne·Outfit은 라틴 전용이라 이대로면 한글이 무통제 폴백된다. IBM Plex Mono는 가변폰트가 아니라 `weight` 명시가 없으면 빌드가 깨진다
 - **최종 골격 선행 조립 (P22)**: wrapper/content는 ScrollSmoother가 없어도 그냥 div라 정적 레이아웃에 영향이 0인데, 지금 짜두면 Phase 2가 `ScrollSmoother.create` 호출만 추가하면 된다. Contact를 나중에 wrapper 밖으로 옮기는 재작업이 통째로 사라진다
 - **자리표시자 2개 (P19)**: 1개면 컴팩트 행과 위치 카운터가 한 번도 렌더되지 않아 검증할 수 없다. 실제 값 확정 시 1개로 줄이면 §13.6의 n=1 규칙이 코드 변경 없이 적용된다
-- **케이스 스터디 링크 미구현**: Flip 패널이 없는 지금 렌더하면 어디로도 가지 않는 죽은 컨트롤이 된다. Phase 4에서 패널과 함께 넣는다
+- **케이스 스터디 CTA는 `<span>`으로**: Flip 패널이 없는 지금 `<button>`으로 두면 포커스는 받는데 아무 일도 안 하는 죽은 컨트롤이 된다. 시각 상태(§13.6·§13.7)는 갖추되 포커스 대상은 아닌 형태로 두고, Phase 4가 article을 Flip 트리거로 승격시킨다
+- **hover 전환 트윈 없음**: §13.7은 상태만 규정하고 전환은 §6.2의 `gsap.quickTo`(Phase 4) 소관이다. Phase 1은 애니메이션 0이라 CSS `transition`도 넣지 않았다 — duration 리터럴이 컴포넌트로 새는 것도 막는다
 
 ### 겪은 문제 — §13.4 재단이 실측에서 두 번 깨졌다
 
@@ -45,6 +46,15 @@ Phase 1 착수 전에 계획서 정합성을 점검해 결함 11건을 고치고
 2. **레이어 밖 규칙이 Tailwind 유틸을 이긴다.** 기본 글자폭을 `.text-fit-display` 안에 선언하자, 레이어 밖인 이 규칙이 `@layer utilities`의 `[--display-char-width:0.73]`을 눌러 문자열별 조정이 통째로 무시됐다(이메일 채움률 68%). 기본값은 `var(--display-char-width, 1.08)` 폴백으로 옮겨야 한다
 
 **교훈: 커스텀 프로퍼티로 계산식을 만들 때는 (a) 치환 시점과 (b) 케스케이드 레이어를 둘 다 확인한다. 둘 다 조용히 기본값으로 되돌아갈 뿐 오류를 내지 않는다.**
+
+### architect 검증에서 REJECTED — 4건 수정 후 재검증
+
+1. **§13.7 상태 디자인 누락 (높음)** — Projects에 hover 상태가 0건이었다. "애니메이션 0"을 "인터랙션 0"으로 넓게 읽은 탓인데, §13 서두가 스스로 "**이것은 정적 디자인 규격이다**"라고 못박으므로 CSS 의사클래스 상태는 Phase 1 책임이다. article에 `group`을 걸어 이미지 `opacity-85→100`, 메타 `muted→text`, CTA `muted→accent`를 부여했다. Tailwind v4의 `hover:`는 기본으로 `@media (hover:hover)`를 씌우므로 §13.7의 터치 게이트가 공짜로 충족된다(빌드 CSS로 확인)
+2. **§13.6 CTA 줄 누락 (높음)** — "케이스 스터디 →"를 추가했다(위 설계 판단 참조)
+3. **Contact press·밑줄 누락 (중간)** — `hover:underline` + `active:opacity-70` 추가
+4. **문서 산문이 죽은 CSS로 컴파일 (낮음)** — Tailwind v4 자동 스캔이 `docs/`·`.omc/`까지 훑어, 기록에 **예시로 적어둔** `font-[family-name:var(--font-outfit)]` 문자열이 실제 프로덕션 CSS 규칙으로 생성돼 있었다. `@import "tailwindcss" source("../")`로 스캔 범위를 `src/`로 한정했다. **기록이 빌드 산출물을 오염시키는 경로가 있다는 걸 몰랐다**
+
+또 하나, 지적받아 선제 대응한 것: `.text-fit-display`가 쓰는 `100vw`는 클래식 스크롤바 폭(Windows·Firefox)을 포함하므로 좁은 뷰포트에서 넘칠 수 있다. `- 1rem`을 빼 여유를 뒀다. 컨테이너 쿼리 단위(`cqw`)가 더 정확하지만 `container-type`이 layout containment를 걸어 **P15와 똑같이 `position: fixed` 자손의 기준계를 뺏으므로** 쓰지 않았다.
 
 ### 작업 결과
 - `npm run lint` 경고 0 / `npm run build` 성공
