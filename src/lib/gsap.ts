@@ -44,10 +44,15 @@ export const DUR = {
 // 시차 상수
 export const STAGGER = { char: 0.02, line: 0.08, row: 0.06 };
 
-// 3분기 미디어 쿼리 단일 출처(§5.1) — 모든 matchMedia가 이 객체를 그대로 넘긴다
+// 3분기 미디어 쿼리 단일 출처(§5.1) — 모든 matchMedia가 이 객체를 그대로 넘긴다.
+// 폭만으로 가르면 태블릿 가로(1024px 이상 터치)가 데스크톱으로 분류된다
 export const MQ = {
-  isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-  isMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+  isDesktop:
+    "(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  // 좁은 화면 '또는' 거친 포인터 = 폰·태블릿(가로 포함)·좁게 연 창.
+  // (A or B) 괄호 문법은 구형 Safari가 무시해 분기가 통째로 사라진다 — 콤마로 쓴다
+  isMobile:
+    "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (pointer: coarse)",
   reduced: "(prefers-reduced-motion: reduce)",
 };
 

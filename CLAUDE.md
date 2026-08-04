@@ -34,6 +34,8 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - GSAP 호출은 전부 `useGSAP(() => {...}, { scope })` 안에서(React 19 Strict Mode 이중 마운트 대응).
 - `position: fixed` 요소는 ScrollSmoother wrapper **바깥**에 둔다. 프리로더·커서·리빌 푸터가 해당.
 - 3분기 대응 필수 — `gsap.matchMedia()`로 desktop / mobile / `prefers-reduced-motion: reduce`. reduced에서는 pin·scrub 없이 최종 상태 즉시 표시.
+- **폭만으로 기기를 가르지 않는다.** 태블릿 가로는 1024px를 넘는 터치 기기라 `min-width`만 쓰면 데스크톱 분기에 들어간다. `isDesktop`은 `(pointer: fine)` AND, `isMobile`은 "좁은 화면 **또는** `pointer: coarse`"의 콤마 목록(`(A or B)` 괄호는 구형 Safari가 무시해 분기가 사라진다). 검증은 매 Phase **375 / 768 coarse / 1024 coarse / 1440 fine** 4종(§5.1 기기 매트릭스).
+- **반응형 CSS는 Tailwind 브레이크포인트(`sm`/`md`/`lg`)로만** 쓴다 — `.tsx`의 `@media`·`min-[900px]:` 임의값·손수 짠 미디어 쿼리 금지. `md`=768(태블릿 세로), `lg`=1024(`MQ.isDesktop`의 `min-width`와 **같은 숫자**, 한쪽 바꾸면 둘 다). 연속적으로 변하는 값은 브레이크포인트 대신 `clamp()` 토큰. **`lg:`는 "데스크톱"이 아니라 "폭 1024 이상"이라 태블릿 가로가 걸린다** — 터치 여부로 갈려야 하는 스타일은 JS 분기 클래스 토글(`#contact.is-fixed`)로 건다.
 - hover 애니메이션은 `(hover: hover) and (pointer: fine)` 게이트(터치 기기는 탭에 mouseenter가 발화).
 - 프리로더 진행률은 **실제 에셋 로딩값**. 가짜 타이머 금지. 로드 실패해도 8초 내 반드시 퇴장.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
