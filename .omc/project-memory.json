@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "cd /Users/jongyeon/projects/personal/resume && npm run build 2>&1 | tail -12",
+    "buildCommand": "rm -rf .next; npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled\"; echo \"--- 죽은 CSS 제거 확인 ---\"; grep -c \"family-name\" .next/static/chunks/*.css 2>/dev/null || echo \"0건 ✓\"; echo \"--- hover 상태 확인 ---\"; grep -o \"group-hover[^{]*{[^}]*}\" .next/static/chunks/*.css 2>/dev/null | head -4",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -32,32 +32,44 @@
   "hotPaths": [
     {
       "path": "src/app/globals.css",
-      "accessCount": 10,
-      "lastAccessed": 1785831729585,
+      "accessCount": 13,
+      "lastAccessed": 1785832710439,
       "type": "file"
     },
     {
       "path": "src/components/Contact.tsx",
-      "accessCount": 8,
-      "lastAccessed": 1785831294969,
+      "accessCount": 11,
+      "lastAccessed": 1785832750512,
       "type": "file"
     },
     {
       "path": "src/components/Hero.tsx",
+      "accessCount": 7,
+      "lastAccessed": 1785832028631,
+      "type": "file"
+    },
+    {
+      "path": "src/components/Projects.tsx",
       "accessCount": 6,
-      "lastAccessed": 1785830947285,
+      "lastAccessed": 1785832737390,
+      "type": "file"
+    },
+    {
+      "path": "docs/history.md",
+      "accessCount": 6,
+      "lastAccessed": 1785832964333,
       "type": "file"
     },
     {
       "path": "src/app/layout.tsx",
-      "accessCount": 4,
-      "lastAccessed": 1785830178307,
+      "accessCount": 5,
+      "lastAccessed": 1785832024027,
       "type": "file"
     },
     {
       "path": "src/app/page.tsx",
-      "accessCount": 4,
-      "lastAccessed": 1785830301712,
+      "accessCount": 5,
+      "lastAccessed": 1785832024209,
       "type": "file"
     },
     {
@@ -67,39 +79,27 @@
       "type": "file"
     },
     {
-      "path": "docs/history.md",
-      "accessCount": 4,
-      "lastAccessed": 1785831823720,
-      "type": "file"
-    },
-    {
       "path": "src/lib/gsap.ts",
       "accessCount": 2,
       "lastAccessed": 1785827963177,
       "type": "file"
     },
     {
-      "path": ".claude/settings.local.json",
-      "accessCount": 1,
-      "lastAccessed": 1785827705674,
-      "type": "file"
-    },
-    {
       "path": "src/data/profile.ts",
-      "accessCount": 1,
-      "lastAccessed": 1785830187748,
+      "accessCount": 2,
+      "lastAccessed": 1785832030038,
       "type": "file"
     },
     {
       "path": "src/data/projects.ts",
-      "accessCount": 1,
-      "lastAccessed": 1785830196840,
+      "accessCount": 2,
+      "lastAccessed": 1785832030250,
       "type": "file"
     },
     {
-      "path": "src/components/Projects.tsx",
+      "path": ".claude/settings.local.json",
       "accessCount": 1,
-      "lastAccessed": 1785830282082,
+      "lastAccessed": 1785827705674,
       "type": "file"
     },
     {
@@ -112,6 +112,12 @@
       "path": "p1b.png",
       "accessCount": 1,
       "lastAccessed": 1785831074843,
+      "type": "file"
+    },
+    {
+      "path": "cta.png",
+      "accessCount": 1,
+      "lastAccessed": 1785832927150,
       "type": "file"
     }
   ],

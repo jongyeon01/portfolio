@@ -32,7 +32,7 @@ export default function Contact() {
       <a
         href={`mailto:${profile.email}`}
         style={{ "--fit-ch": profile.email.length } as CSSProperties}
-        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [overflow-wrap:anywhere] hover:text-accent"
+        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
       >
         {profile.email}
       </a>
@@ -46,7 +46,7 @@ export default function Contact() {
                 href={link.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent"
+                className="flex items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
               >
                 <Icon aria-hidden />
                 {link.label}

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { FiArrowRight } from "react-icons/fi";
 import { projects } from "@/data/projects";
 
 // projects[0]이 featured, 나머지는 컴팩트 행(§13.6)
@@ -20,7 +21,10 @@ export default function Projects() {
       {/* SELECTED WORK는 n=1에서 거짓이 된다 — WORK만 쓴다(§13.6) */}
       <p className="font-mono text-meta uppercase text-text-muted">WORK</p>
 
-      <article className="mt-24">
+      {/* group hover는 Tailwind가 (hover:hover)로 게이트하므로 터치 기기에서
+          탭에 걸리지 않는다(§13.7). 전환 트윈은 Phase 4의 gsap.quickTo 소관이라
+          여기서는 상태만 준다 — Phase 1은 애니메이션 0 */}
+      <article className="group mt-24">
         <Image
           src={featured.thumbnail}
           alt={featured.title}
@@ -28,11 +32,11 @@ export default function Projects() {
           height={900}
           unoptimized
           priority
-          className="aspect-video w-full object-cover opacity-85"
+          className="aspect-video w-full object-cover opacity-85 group-hover:opacity-100"
         />
 
         <div className="mt-10 border-t border-border pt-10">
-          <p className="font-mono text-meta uppercase text-text-muted">
+          <p className="font-mono text-meta uppercase text-text-muted group-hover:text-text">
             {metaLine([featured.year, featured.role, ...featured.stack])}
           </p>
           <h2 className="mt-6 font-display text-display-item uppercase">
@@ -51,13 +55,21 @@ export default function Projects() {
               </li>
             ))}
           </ul>
+
+          {/* §13.6의 CTA 줄. Phase 4가 이 article을 Flip 전개 트리거로 만든다.
+              지금 button으로 두면 아무 데도 가지 않는 죽은 컨트롤이 되므로
+              포커스 대상이 아닌 span으로 두고 시각 상태만 갖춘다 */}
+          <p className="mt-10 flex items-center gap-2 font-mono text-meta uppercase text-text-muted group-hover:text-accent">
+            케이스 스터디
+            <FiArrowRight aria-hidden />
+          </p>
         </div>
       </article>
 
       {rest.map((project) => (
         <article
           key={project.slug}
-          className="mt-16 flex flex-col gap-6 border-t border-border pt-10 sm:flex-row sm:gap-10"
+          className="group mt-16 flex flex-col gap-6 border-t border-border pt-10 sm:flex-row sm:gap-10"
         >
           <Image
             src={project.thumbnail}
@@ -65,10 +77,10 @@ export default function Projects() {
             width={1600}
             height={900}
             unoptimized
-            className="aspect-video w-full shrink-0 object-cover opacity-85 sm:w-50"
+            className="aspect-video w-full shrink-0 object-cover opacity-85 group-hover:opacity-100 sm:w-50"
           />
           <div>
-            <p className="font-mono text-meta uppercase text-text-muted">
+            <p className="font-mono text-meta uppercase text-text-muted group-hover:text-text">
               {metaLine([project.year, project.role])}
             </p>
             <h3 className="mt-4 font-display text-display-item uppercase">
