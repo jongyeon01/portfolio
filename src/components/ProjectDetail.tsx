@@ -26,9 +26,8 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
 export default function ProjectDetail({ project }: { project: Project }) {
   const period = `${project.period.start} – ${project.period.end ?? "현재"}`;
 
-  // 중앙 축(§13.5 P18) — 폭 제한 블록은 mx-auto로 함께 가운데 온다
   return (
-    <main className="px-gutter py-section text-center">
+    <main className="px-gutter py-section">
       <Image
         src={project.thumbnail}
         alt={project.title}
@@ -46,12 +45,12 @@ export default function ProjectDetail({ project }: { project: Project }) {
         <h1 className="mt-6 font-display text-display-section uppercase">
           {project.title}
         </h1>
-        <p className="mt-10 mx-auto max-w-[52ch] text-lead text-text-muted">
+        <p className="mt-10 max-w-[52ch] text-lead text-text-muted">
           {project.overview}
         </p>
       </div>
 
-      <div className="mt-24 mx-auto max-w-[62ch]">
+      <div className="mt-24 max-w-[62ch]">
         {project.body.map((paragraph) => (
           <p key={paragraph} className="mt-10 text-body text-text-muted">
             {paragraph}
@@ -59,7 +58,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         ))}
       </div>
 
-      <ul className="mt-24 flex flex-wrap justify-center gap-2">
+      <ul className="mt-24 flex flex-wrap gap-2">
         {project.stack.map((tag) => (
           <li
             key={tag}
@@ -70,7 +69,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         ))}
       </ul>
 
-      <ul className="mt-16 flex flex-wrap justify-center gap-x-10 gap-y-6">
+      <ul className="mt-16 flex flex-wrap gap-x-10 gap-y-6">
         {project.links.map((link) => {
           const Icon = linkIcons[link.label];
           return (
@@ -93,7 +92,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
           back()은 사이트 밖으로 나간다(§6.4) */}
       <Link
         href="/#work"
-        className="mt-24 mx-auto flex w-fit items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
+        className="mt-24 flex w-fit items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
       >
         <FiArrowLeft aria-hidden />
         WORK
