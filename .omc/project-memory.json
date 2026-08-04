@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "rm -rf .next; npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled\"; echo \"--- 죽은 CSS 제거 확인 ---\"; grep -c \"family-name\" .next/static/chunks/*.css 2>/dev/null || echo \"0건 ✓\"; echo \"--- hover 상태 확인 ---\"; grep -o \"group-hover[^{]*{[^}]*}\" .next/static/chunks/*.css 2>/dev/null | head -4",
+    "buildCommand": "rm -rf .next; npm run lint 2>&1 | tail -3; npm run build 2>&1 | grep -E \"Error|error|✓ Compiled\"; echo \"=== grep 판정 ===\"; grep -rnE \"#[0-9a-fA-F]{3,6}|rgba?\\(\" src --include=\"*.tsx\" || echo \"hex/rgba 0건 ✓\"; grep -rn \"<svg\" src --include=\"*.tsx\" || echo \"svg 0건 ✓\"; grep -c \"family-name\" .next/static/chunks/*.css 2>/dev/null || echo \"죽은 CSS 0건 ✓\"\nnpm start -- -p 3120 > /tmp/claude-501/-Users-jongyeon-projects-personal-portfolio/795c6f53-ff23-4043-a0c3-86341fe4bb6e/scratchpad/srv.log 2>&1 &\nsleep 6; curl -s -o /dev/null -w \"server %{http_code}\\n\" http://localhost:3120",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -32,32 +32,32 @@
   "hotPaths": [
     {
       "path": "src/app/globals.css",
-      "accessCount": 13,
-      "lastAccessed": 1785832710439,
+      "accessCount": 14,
+      "lastAccessed": 1785833052544,
       "type": "file"
     },
     {
       "path": "src/components/Contact.tsx",
-      "accessCount": 11,
-      "lastAccessed": 1785832750512,
-      "type": "file"
-    },
-    {
-      "path": "src/components/Hero.tsx",
-      "accessCount": 7,
-      "lastAccessed": 1785832028631,
+      "accessCount": 14,
+      "lastAccessed": 1785833730259,
       "type": "file"
     },
     {
       "path": "src/components/Projects.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1785832737390,
+      "accessCount": 12,
+      "lastAccessed": 1785833716726,
+      "type": "file"
+    },
+    {
+      "path": "src/components/Hero.tsx",
+      "accessCount": 10,
+      "lastAccessed": 1785833691379,
       "type": "file"
     },
     {
       "path": "docs/history.md",
-      "accessCount": 6,
-      "lastAccessed": 1785832964333,
+      "accessCount": 7,
+      "lastAccessed": 1785833955706,
       "type": "file"
     },
     {
@@ -79,15 +79,15 @@
       "type": "file"
     },
     {
-      "path": "src/lib/gsap.ts",
-      "accessCount": 2,
-      "lastAccessed": 1785827963177,
+      "path": "src/data/profile.ts",
+      "accessCount": 3,
+      "lastAccessed": 1785833723878,
       "type": "file"
     },
     {
-      "path": "src/data/profile.ts",
+      "path": "src/lib/gsap.ts",
       "accessCount": 2,
-      "lastAccessed": 1785832030038,
+      "lastAccessed": 1785827963177,
       "type": "file"
     },
     {

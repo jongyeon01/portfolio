@@ -54,6 +54,12 @@ Phase 1 착수 전에 계획서 정합성을 점검해 결함 11건을 고치고
 3. **Contact press·밑줄 누락 (중간)** — `hover:underline` + `active:opacity-70` 추가
 4. **문서 산문이 죽은 CSS로 컴파일 (낮음)** — Tailwind v4 자동 스캔이 `docs/`·`.omc/`까지 훑어, 기록에 **예시로 적어둔** `font-[family-name:var(--font-outfit)]` 문자열이 실제 프로덕션 CSS 규칙으로 생성돼 있었다. `@import "tailwindcss" source("../")`로 스캔 범위를 `src/`로 한정했다. **기록이 빌드 산출물을 오염시키는 경로가 있다는 걸 몰랐다**
 
+### deslop 패스
+- 단일 사용 헬퍼 `fitCh`·2회 사용 `metaLine` 인라인화 — join 한 줄에 함수 래퍼는 값이 없다
+- Hero className 삼항에서 중복되던 `block text-fit-display` 제거
+- CTA 주석이 `span`이라 적혀 있는데 실제는 `<p>`였다(주석 부패) — 문구 수정
+- **아이콘 매핑 누락 시 런타임 크래시 경로 제거**: `Record<string, IconType>`은 없는 label에 `undefined`를 돌려주고 렌더에서 터진다. `links`를 `as const`로 두고 매핑 키를 label 유니온으로 묶어 **빌드 에러로 잡히게** 했다. 아이콘 없는 링크를 일부러 추가해 `TS2741`이 나는 것까지 확인했다 — 테스트 프레임워크가 없는 프로젝트(§11)에서 쓸 수 있는 행위 고정 수단이다
+
 또 하나, 지적받아 선제 대응한 것: `.text-fit-display`가 쓰는 `100vw`는 클래식 스크롤바 폭(Windows·Firefox)을 포함하므로 좁은 뷰포트에서 넘칠 수 있다. `- 1rem`을 빼 여유를 뒀다. 컨테이너 쿼리 단위(`cqw`)가 더 정확하지만 `container-type`이 layout containment를 걸어 **P15와 똑같이 `position: fixed` 자손의 기준계를 뺏으므로** 쓰지 않았다.
 
 ### 작업 결과
