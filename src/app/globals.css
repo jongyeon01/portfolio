@@ -178,9 +178,11 @@ body {
   overflow: visible;
 }
 
+/* stroke-width는 사용자 단위다 — 가로선이라 scaleY(2)만 받아 2px로 그려진다.
+   px를 쓰면 비균등 스케일 때문에 의도한 두께가 안 나온다 */
 #preloader-line line {
   stroke: var(--color-accent);
-  stroke-width: 2;
+  stroke-width: 1;
 }
 
 /* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */

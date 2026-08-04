@@ -12,6 +12,8 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - 실행: `/oh-my-claudecode:ralph` — Phase 단위. Phase가 직렬 의존이라 `/team`·`/autopilot`은 쓰지 않는다(`globals.css`·`lib/gsap.ts` 단일 출처 충돌)
 - **Phase별 실행 명령은 계획서 §7 표에 기록되어 있다.** 그 표를 따른다.
 - 연출 검증: `/oh-my-claudecode:visual-verdict` — 애니메이션은 빌드가 통과해도 어색할 수 있어 눈 검증 필수
+- **구현 후 반드시 눈으로 확인한다(§9 철칙).** 완료 판정 = 수치 측정 **AND** 실제 화면 확인. 숫자만 보고 "통과"라고 보고하지 않는다. 시각 변경은 **스크린샷을 실제로 열어본다** — 최소 2개 폭 × (애니메이션이면) 최소 2개 시점. DOM 조회·computed style·타이밍 로그는 화면이 아니다.
+  - 실제 사례(Phase 3): 진행 라인이 2~3조각으로 끊겼는데 `dasharray`·타이밍·기기 5종·콘솔을 다 재고 "전 항목 통과"로 보고했다. **수치는 전부 정상이었고** 깨진 곳은 렌더 단계라 DOM 값으로는 원리상 안 잡혔다.
 - 품질 사이클: `/oh-my-claudecode:ultraqa --build --lint` → `/oh-my-claudecode:verify`
 - 구조 문서화: `/oh-my-claudecode:deepinit`으로 CLAUDE.md 갱신(Phase 1 이후)
 - **계획서 밖 작업 금지.** 요구사항이 바뀌면 계획서를 먼저 갱신하고 착수한다.
@@ -44,6 +46,7 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **핀과 scale은 같은 요소에 겹치면 안 된다** — 둘 다 `transform`을 쓴다. 핀은 `#hero`(section), scale·opacity는 `#hero-inner`.
 - **스크럽 타임라인은 진입이 끝난 뒤에 만든다**(`intro.onComplete`). 진입 중에 걸면 스크럽이 날아가는 chars의 중간값을 시작값으로 굳힌다.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
+- **DrawSVG 대상에 `vector-effect="non-scaling-stroke"`를 붙이지 않는다.** `viewBox` 스케일이 비균등할 때(가로 막대는 항상 그렇다) 브라우저가 대시 길이를 `scaleY`로 나눠 패턴이 타일링되고 **막대가 여러 조각으로 끊긴다.** `stroke-width`는 px가 아니라 **사용자 단위**로 준다(가로선은 `scaleY`만 받는다).
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
 - 콘텐츠는 `src/data/*.ts` 정적. CMS·API·폼 백엔드 없음.
 - 경로 별칭 `@/*` → `src/*`.
