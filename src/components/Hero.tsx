@@ -63,6 +63,12 @@ export default function Hero() {
         function buildExit() {
           if (cancelled || !split) return;
 
+          // 마스크는 진입(yPercent 110→0) 전용이다. 관통까지 남겨두면
+          // 위로 날아가는 chars를 잘라 §6.1의 '흩어짐'을 가리고, 그 직사각형
+          // 단면이 accent 글로우의 입력이 되어 사각 그림자를 만든다(실측).
+          // split.revert()가 래퍼째 걷어내므로 되돌릴 필요는 없다
+          gsap.set(split.masks, { overflow: "visible" });
+
           hint = gsap.to(hintEl, {
             y: 6,
             duration: DUR.hero,
