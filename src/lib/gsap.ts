@@ -44,6 +44,13 @@ export const DUR = {
 // 시차 상수
 export const STAGGER = { char: 0.02, line: 0.08, row: 0.06 };
 
+// 3분기 미디어 쿼리 단일 출처(§5.1) — 모든 matchMedia가 이 객체를 그대로 넘긴다
+export const MQ = {
+  isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+  isMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+  reduced: "(prefers-reduced-motion: reduce)",
+};
+
 export {
   gsap,
   useGSAP,

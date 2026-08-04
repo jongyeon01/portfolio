@@ -1,6 +1,7 @@
 import Contact from "@/components/Contact";
 import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
+import SmoothScroll from "@/components/SmoothScroll";
 
 /**
  * 최종 골격으로 조립한다(§7 Phase 1-12).
@@ -12,10 +13,16 @@ export default function Home() {
   return (
     <>
       <div id="ambient" aria-hidden />
+      <SmoothScroll />
       <div id="smooth-wrapper">
         <main id="smooth-content">
-          <Hero />
-          <Projects />
+          {/* 커튼 — 뒤에 고정된 Contact를 가린다. 걷히면서 푸터가 드러난다(§6.3) */}
+          <div className="pointer-events-auto bg-bg">
+            <Hero />
+            <Projects />
+          </div>
+          {/* 커튼이 걷힐 스크롤 거리. 높이는 isDesktop 분기가 채운다(§6.3) */}
+          <div id="contact-spacer" aria-hidden />
         </main>
       </div>
       <Contact />
