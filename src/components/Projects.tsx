@@ -7,11 +7,9 @@ import { projects } from "@/data/projects";
 // projects[0]이 featured, 나머지는 컴팩트 행(§13.6)
 const [featured, ...rest] = projects;
 
-// 메타 줄 — `연도 · 역할 · 스택` 플레인 라벨. 일련번호는 두지 않는다(§13.1)
-const metaLine = (parts: string[]) => parts.join(" · ");
-
 /**
  * Projects — 세로 스택 하나. 수평 트랙 없음.
+ * 메타 줄은 `연도 · 역할 · 스택` 플레인 라벨이고 일련번호는 두지 않는다(§13.1).
  * Phase 1은 애니메이션 0이라 이미지 opacity·hover 상태를 CSS로만 준다.
  * 케이스 스터디 전개(Flip)와 진행 게이지·위치 카운터는 Phase 4 소관이다.
  */
@@ -37,7 +35,7 @@ export default function Projects() {
 
         <div className="mt-10 border-t border-border pt-10">
           <p className="font-mono text-meta uppercase text-text-muted group-hover:text-text">
-            {metaLine([featured.year, featured.role, ...featured.stack])}
+            {[featured.year, featured.role, ...featured.stack].join(" · ")}
           </p>
           <h2 className="mt-6 font-display text-display-item uppercase">
             {featured.title}
@@ -58,7 +56,7 @@ export default function Projects() {
 
           {/* §13.6의 CTA 줄. Phase 4가 이 article을 Flip 전개 트리거로 만든다.
               지금 button으로 두면 아무 데도 가지 않는 죽은 컨트롤이 되므로
-              포커스 대상이 아닌 span으로 두고 시각 상태만 갖춘다 */}
+              포커스를 받지 않는 텍스트로 두고 시각 상태만 갖춘다 */}
           <p className="mt-10 flex items-center gap-2 font-mono text-meta uppercase text-text-muted group-hover:text-accent">
             케이스 스터디
             <FiArrowRight aria-hidden />
@@ -81,7 +79,7 @@ export default function Projects() {
           />
           <div>
             <p className="font-mono text-meta uppercase text-text-muted group-hover:text-text">
-              {metaLine([project.year, project.role])}
+              {[project.year, project.role].join(" · ")}
             </p>
             <h3 className="mt-4 font-display text-display-item uppercase">
               {project.title}

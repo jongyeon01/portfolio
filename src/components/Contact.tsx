@@ -6,8 +6,10 @@ import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
 import { links, profile } from "@/data/profile";
 
-// label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용)
-const linkIcons: Record<string, IconType> = {
+// label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
+// 키를 links의 label 유니온으로 묶어 누락 시 빌드가 깨지게 한다 —
+// Record<string, IconType>이면 없는 label이 undefined로 나와 렌더에서 터진다
+const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   Blog: SiVelog,
