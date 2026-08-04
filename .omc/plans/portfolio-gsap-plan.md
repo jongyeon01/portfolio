@@ -166,14 +166,45 @@ export const STAGGER = { char: 0.02, line: 0.08, row: 0.06 };
 ```ts
 const mm = gsap.matchMedia();
 mm.add({
-  isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-  isMobile:  "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+  // 폭만으로는 기기를 못 가른다 — 포인터 정밀도를 함께 본다
+  isDesktop: "(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  // 좁은 화면 '또는' 거친 포인터 = 폰·태블릿(가로 포함)·좁게 연 데스크톱 창
+  isMobile:  "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (pointer: coarse)",
   reduced:   "(prefers-reduced-motion: reduce)",
 }, (ctx) => { /* 분기별 타임라인 */ });
 ```
 
 - **reduced**: pin·scrub·수평 스크롤 미적용, 요소는 최종 상태로 즉시 표시. **레이아웃 성격의 `position: fixed`도 해제한다**(§6.3 Contact) — `clearProps`는 GSAP가 설정한 인라인 스타일만 되돌리므로 CSS의 fixed는 클래스 토글로 직접 꺼야 한다.
 - **isMobile**: 수평 핀 → 세로 스택. 커서·마그네틱·패럴랙스 비활성. **ScrollSmoother도 기동하지 않는다**(§5.2 함정 6) — 터치는 기본값 `smoothTouch: 0`이라 스무딩 이득이 없는데 wrapper의 `fixed`만 떠안는다.
+
+**기기 매트릭스 — 폰·태블릿·데스크톱을 모두 커버한다 (필수)**
+
+| 기기 | 대표 폭 | 포인터 | 분기 | 스무더 | 수평 핀 | hover 연출 |
+|---|---|---|---|---|---|---|
+| 폰 세로 | 375–430 | coarse | `isMobile` | X | 세로 스택 | X |
+| 폰 가로 | 667–932 | coarse | `isMobile` | X | 세로 스택 | X |
+| **태블릿 세로** | 768–834 | coarse | `isMobile` | X | 세로 스택 | X |
+| **태블릿 가로** | **1024–1366** | **coarse** | **`isMobile`** | **X** | 세로 스택 | X |
+| 데스크톱 | ≥1024 | fine | `isDesktop` | O | 수평 핀 | O |
+| 좁게 연 창 | <1024 | fine | `isMobile` | X | 세로 스택 | X |
+| 모션 최소화 | 전부 | 전부 | `reduced` | X | X (최종 상태) | X |
+
+**폭만으로 가르면 안 되는 이유**: 태블릿 가로는 **1024px를 넘는 터치 기기**다. 폭 기준 `min-width: 1024px`만 쓰면 이 기기가 데스크톱 분기로 들어가 ScrollSmoother·커서·마그네틱을 전부 받는다 — 스무딩 이득은 `smoothTouch: 0`이라 0인데 `fixed` wrapper의 부작용(§5.2 함정 6)만 떠안고, 커서 연출은 터치에서 발화 지점이 없다. 그래서 `isDesktop`에 **`(pointer: fine)`을 AND로** 걸고, `isMobile`은 "좁은 화면 **또는** 거친 포인터"의 **OR(콤마 목록)**로 정의해 두 분기 사이에 빈 구간이 생기지 않게 한다.
+
+> 콤마 목록을 쓰는 이유: CSS Level 4의 `(A or B)` 괄호 문법은 Safari 16.4 미만에서 무시된다. 무시되면 그 기기는 **어느 분기에도 안 걸려 애니메이션이 통째로 사라진다**. 콤마는 전 브라우저가 이해한다.
+
+**CSS 반응형 구현 규칙 — Tailwind 브레이크포인트만 쓴다**
+
+| 상황 | 쓰는 것 | 쓰지 않는 것 |
+|---|---|---|
+| 기기별 레이아웃 분기 | `sm:` / `md:` / `lg:` 접두사 | `.tsx`의 `@media`, `min-[900px]:` 같은 임의값, `globals.css`의 손수 짠 미디어 쿼리 |
+| 폭에 따라 **연속적으로** 변하는 값 | `clamp()` 토큰(`--spacing-gutter`, 타입 스케일, `.text-fit-display`) | 브레이크포인트마다 크기를 계단식으로 재지정 |
+| **JS 분기에 종속된** 스타일 | `matchMedia` 분기가 붙이는 클래스(`#contact.is-fixed`) | `lg:fixed` — 아래 경고 참조 |
+
+기기 매트릭스 ↔ Tailwind 기본 브레이크포인트 대응: `sm` 640 / `md` **768 = 태블릿 세로** / `lg` **1024 = 태블릿 가로·데스크톱 경계** / `xl` 1280.
+
+- **`lg:` 경계(1024px)와 `MQ.isDesktop`의 `min-width`는 같은 숫자다.** 한쪽을 바꾸면 반드시 다른 쪽도 바꾼다 — 어긋나면 CSS 레이아웃과 애니메이션 분기가 서로 다른 기기에서 켜진다.
+- **⚠ `lg:`는 "데스크톱"이 아니라 "폭 1024 이상"이다.** 태블릿 가로가 여기 걸린다. CSS만으로는 포인터 정밀도를 레이아웃 유틸에 반영할 수 없으므로, **터치 여부에 따라 갈려야 하는 스타일은 `lg:`가 아니라 JS 분기의 클래스 토글로 건다**(§6.3 `#contact`가 그 예). 폭만으로 충분한 것(단 열 → 두 열, 여백 증가 등)만 `lg:`를 쓴다.
 - 모든 GSAP 호출은 `useGSAP(() => {...}, { scope: ref })` 안에서만 (React 19 Strict Mode 이중 마운트 자동 정리).
 
 ### 5.2 ScrollSmoother
@@ -531,7 +562,9 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 
 **모션 3분기**
 - 각 분기별로 §6 표의 **행 하나당 스크린샷 1장** + `/oh-my-claudecode:visual-verdict` 판정. 통과 = 표의 모든 행에 판정 존재
-- 모바일 375px: 가로 오버플로 0
+- **기기 매트릭스(§5.1) 전 행을 매 Phase마다 확인한다.** 최소 조합 4개 — 375(폰) / 768 coarse(태블릿 세로) / **1024 coarse(태블릿 가로)** / 1440 fine(데스크톱). 태블릿 가로는 `pointer: coarse` 에뮬레이션을 반드시 켠다 — 폭만 1024로 맞추면 데스크톱 분기가 잡혀 검증이 무의미해진다
+- 각 폭에서 가로 오버플로 0 (`scrollWidth <= clientWidth`)
+- 태블릿 가로(1024 coarse)에서 `#smooth-wrapper`의 computed `position`이 `relative` = 스무더 미기동
 - reduced: `#contact` computed `position` = `static`, 전 콘텐츠 즉시 가시
 - 1920→1280 리사이즈 후 트랙 끝 `right ≈ innerWidth` (±2px)
 
@@ -604,6 +637,17 @@ GSAP가 정상 퇴장시키면 인라인 스타일이 이기고, 10초 넘게 �
 | 커튼을 `#smooth-content`에 주면 스페이서 구간까지 덮어 푸터가 안 드러난다 | 커튼을 **콘텐츠 섹션을 감싼 div**로 한정 |
 | 뷰포트를 덮은 `fixed` wrapper가 드러난 푸터의 **클릭을 가로챈다** | wrapper·content `pointer-events: none`, 커튼 div만 `auto` |
 | 모바일에서 스무더는 `smoothTouch: 0`이라 이득 없이 `fixed` 부작용만 남는다 | ScrollSmoother를 **`isDesktop` 분기 전용**으로 한정(§5.1) |
+
+**2026-08-04 — 태블릿 커버리지 (요구사항 추가)**
+
+폭만으로 분기하던 §5.1이 **태블릿 가로(1024px 이상 터치)를 데스크톱으로 오분류**하고 있었다. 폰·태블릿·데스크톱을 모두 고려한다는 요구를 명시적 규칙으로 고정한다.
+
+| 조치 | 내용 |
+|---|---|
+| `isDesktop`에 `(pointer: fine)` AND 추가 | 1024px 넘는 터치 기기가 스무더·커서·마그네틱을 받지 않는다 |
+| `isMobile`을 **OR(콤마 목록)**로 재정의 | "좁은 화면 또는 거친 포인터" — 두 분기 사이 빈 구간 제거. `(A or B)` 괄호 문법은 구형 Safari에서 무시돼 분기 실종을 부르므로 쓰지 않는다 |
+| §5.1 **기기 매트릭스** 표 신설 | 폰 세로·가로, 태블릿 세로·가로, 데스크톱, 좁게 연 창, reduced 7행 |
+| §9 검증에 폭 4종 고정 | 375 / 768 coarse / **1024 coarse** / 1440 fine — **매 Phase마다** 확인 |
 
 **2026-08-04 — Phase 1 착수 전 정합성 점검(sequential-thinking) 반영**
 

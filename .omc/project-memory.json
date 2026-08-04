@@ -9,7 +9,7 @@
     "runtime": null
   },
   "build": {
-    "buildCommand": "npm run lint && npm run build 2>&1 | tail -15",
+    "buildCommand": "npm run lint && npm run build 2>&1 | tail -8",
     "testCommand": null,
     "lintCommand": null,
     "devCommand": null,
@@ -37,15 +37,15 @@
       "type": "file"
     },
     {
-      "path": "src/components/Contact.tsx",
-      "accessCount": 16,
-      "lastAccessed": 1785838207396,
+      "path": "CLAUDE.md",
+      "accessCount": 17,
+      "lastAccessed": 1785844172712,
       "type": "file"
     },
     {
-      "path": "CLAUDE.md",
-      "accessCount": 15,
-      "lastAccessed": 1785839523727,
+      "path": "src/components/Contact.tsx",
+      "accessCount": 16,
+      "lastAccessed": 1785838207396,
       "type": "file"
     },
     {
@@ -62,8 +62,8 @@
     },
     {
       "path": "docs/history.md",
-      "accessCount": 11,
-      "lastAccessed": 1785839492776,
+      "accessCount": 12,
+      "lastAccessed": 1785844112488,
       "type": "file"
     },
     {
@@ -79,15 +79,15 @@
       "type": "file"
     },
     {
-      "path": "src/data/projects.ts",
-      "accessCount": 4,
-      "lastAccessed": 1785836030010,
+      "path": "src/lib/gsap.ts",
+      "accessCount": 5,
+      "lastAccessed": 1785844005106,
       "type": "file"
     },
     {
-      "path": "src/lib/gsap.ts",
+      "path": "src/data/projects.ts",
       "accessCount": 4,
-      "lastAccessed": 1785838402058,
+      "lastAccessed": 1785836030010,
       "type": "file"
     },
     {
