@@ -15,8 +15,17 @@ const CLONE_ID = "flip-clone";
 // 3초 안에 다시 눌렀을 때 비행 중인 새 클론을 걷어 화면에서 팝한다
 let failsafe: GSAPTween | undefined;
 
+// 비행 중 표식. 상세 히어로는 같은 src라 캐시에서 **즉시 최종 자리에** 그려지므로,
+// 감추지 않으면 클론이 날아오는 DUR.hero 동안 같은 이미지가 두 장 겹친다
+// (실측 1440×900: 클론 top 389 / 목적지 top 126 — 263px 어긋난 채 동시에 보였다).
+// 감추는 일은 globals.css가 하고 여기서는 표식만 켠다
+const FLIPPING = "flipping";
+
 function removeClone() {
   document.getElementById(CLONE_ID)?.remove();
+  // 성공 경로(onComplete)와 강제 제거(failsafe)가 모두 이 함수를 지난다 —
+  // 표식 해제를 여기 두어야 트윈이 죽어도 히어로가 영영 숨지 않는다
+  delete document.documentElement.dataset[FLIPPING];
 }
 
 /**
@@ -69,6 +78,9 @@ export function flipToDetail(frame: HTMLElement) {
     height: from.height,
     opacity: fromOpacity,
   });
+  // 목적지를 감추는 시점은 클론을 붙이기 직전이다 — 상세가 마운트되기 전에
+  // 켜 두어야 첫 페인트부터 가려진다(라우트 전환이 이 함수 뒤에 일어난다)
+  document.documentElement.dataset[FLIPPING] = "";
   document.body.appendChild(clone);
 
   const state = Flip.getState(clone);
