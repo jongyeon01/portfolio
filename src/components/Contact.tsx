@@ -14,7 +14,7 @@ import {
   EASE,
   STAGGER,
 } from "@/lib/gsap";
-import AccentLink, { wireUnderlines } from "@/components/AccentLink";
+import AccentLink, { Underline, wireUnderlines } from "@/components/AccentLink";
 import { links, profile } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
@@ -221,15 +221,22 @@ export default function Contact() {
       </a>
 
       {/* 복사 피드백(§6.3). mailto가 열리지 않는 환경에서도 주소를 가져갈 수 있다.
-          aria-live로 라벨 교체를 스크린리더에도 알린다 */}
+          aria-live로 라벨 교체를 스크린리더에도 알린다.
+
+          밑줄을 링크와 공유하는 이유: 이 규격(mono·meta·muted)은 위 eyebrow와
+          같아서, 밑줄이 없으면 정지 상태에서 라벨과 구분되지 않는다. 데스크톱은
+          마그네틱 추종이 어포던스를 대신하지만 터치에는 그 신호가 없다.
+          accent 채움이 아니라 밑줄이라 §13.8을 위반하지 않는다 */}
       <button
         ref={copyButton}
         type="button"
         onClick={copyEmail}
         aria-live="polite"
-        className="mt-10 font-mono text-meta uppercase text-text-muted hover:text-accent active:opacity-70"
+        data-underline-link
+        className="relative mt-10 inline-block font-mono text-meta uppercase text-text hover:text-accent active:opacity-70"
       >
         {copied ? "COPIED" : "COPY"}
+        <Underline />
       </button>
 
       <ul className="mt-24 flex flex-wrap justify-center gap-x-10 gap-y-6">
