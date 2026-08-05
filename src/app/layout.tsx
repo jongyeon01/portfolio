@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Syne, Outfit, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE } from "@/lib/site";
 
 // 디스플레이 — resume와 동일 서체로 통일. 가변폰트라 weight 생략
 const syne = Syne({
@@ -35,8 +36,25 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Portfolio | Frontend Developer",
-  description: "프론트엔드 개발자 포트폴리오",
+  title: SITE.name,
+  description: SITE.description,
+  // images를 적지 않는다 — app/opengraph-image.tsx가 og:image를 자동으로 채운다.
+  // 여기서 또 지정하면 파일 규약이 만든 항목과 둘 다 나가 크롤러가 어느 쪽을
+  // 고를지 알 수 없다. 상세 라우트는 자기 generateMetadata가 덮어쓴다
+  openGraph: {
+    type: "website",
+    locale: SITE.locale,
+    siteName: SITE.name,
+    url: "/",
+    title: SITE.name,
+    description: SITE.description,
+  },
+  // summary_large_image — OG가 1200x630이라 작은 정사각 썸네일로 잘리면 안 된다
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.name,
+    description: SITE.description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

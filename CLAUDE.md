@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: Phase 5 완료(Contact 시퀀스 + 상세 페이지 연출). 다음은 Phase 6 — 마감(이미지 `width`/`height`·metadata·OG·성능 측정).** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG, Live 링크가 `example.com`, LinkedIn·Blog가 서비스 최상위 주소다. 실데이터 투입 후 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -59,6 +59,9 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **hover로만 보이는 SVG는 CSS가 기본을 잡는다**(`[data-underline]`의 `stroke-dashoffset`). JS가 초기화하기 전(하이드레이션 이전)과 GSAP가 아예 안 도는 reduced 분기에서 그어진 채 남는다.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
 - **DrawSVG 대상에 `vector-effect="non-scaling-stroke"`를 붙이지 않는다.** `viewBox` 스케일이 비균등할 때(가로 막대는 항상 그렇다) 브라우저가 대시 길이를 `scaleY`로 나눠 패턴이 타일링되고 **막대가 여러 조각으로 끊긴다.** `stroke-width`는 px가 아니라 **사용자 단위**로 준다(가로선은 `scaleY`만 받는다).
+- **OG 색만 `lib/og.ts`에 hex로 산다** — satori는 CSS 변수도 Tailwind 유틸도 못 읽고 인라인 리터럴만 이해한다. `.ts`에 격리해 §9의 `--include=*.tsx` hex 검사가 실제 UI 파일에 대해 유효하게 남긴다. **값의 단일 출처는 여전히 `globals.css`** — 한쪽을 바꾸면 둘 다 바꾼다. **OG 빌드에서 폰트를 네트워크로 받지 않는다**(빌드가 네트워크에 의존하면 오프라인 배포가 깨진다).
+- **성능 측정 시 CPU 스로틀링이 실제로 걸렸는지 확인한다.** 고정 연산 루프를 1x/4x에서 재서 비율로 검증한다(실측 17ms vs 69ms = 4.06배). 검증 없이 잰 FPS는 무의미하다. **Next 16 Turbopack 빌드는 라우트별 JS 크기를 출력하지 않는다** — `performance.getEntriesByType('resource')`의 `encodedBodySize` 합으로 잰다.
+- **`ProjectImage`는 `fill`이라 `width`/`height`를 주지 않는다**(상호 배타). CLS 방어는 프레임의 `aspect-video`가 맡는다. `priority`는 **상세 히어로에만** — 목록 이미지는 접힘 밖이라 lazy가 맞고, 붙이면 LCP 요소(Hero 타이포)와 대역폭을 다툰다.
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
 - 콘텐츠는 `src/data/*.ts` 정적. CMS·API·폼 백엔드 없음.
 - 경로 별칭 `@/*` → `src/*`.
@@ -68,7 +71,9 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 ```
 .omc/plans/    portfolio-gsap-plan.md(계획서 단일 출처)
 src/
-  app/         layout.tsx(폰트 3종) page.tsx(메인 최종 골격) globals.css(토큰+타입스케일)
+  app/         layout.tsx(폰트 3종 + metadata/OG/twitter) page.tsx(메인 최종 골격)
+               globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
+               opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입)
                ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
@@ -81,6 +86,7 @@ src/
   lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer·canHover 쿼리)
                handoff.ts(프리로더 → Hero 타임라인 인계)
                flip-route.ts(목록 → 상세 Flip 클론 전환, body 직속 z-30)
+               og.ts(OG 카드 전용 색·치수 — hex가 사는 유일한 JS 모듈)
 public/projects/placeholder.webp
 docs/          history.md(작업 기록)
 ```
