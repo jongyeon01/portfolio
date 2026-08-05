@@ -2,11 +2,7 @@
 // Hero에는 이미지가 없다 — 타이포그래피 전용(§6.1)
 
 // Hero 스테이트먼트: 한 줄이 한 요소. accent는 정확히 하나만(§13.8)
-export const statement = [
-  { text: "I BUILD" },
-  { text: "INTERFACES", accent: true },
-  { text: "THAT MOVE" },
-];
+export const statement = [{ text: "I BUILD" }, { text: "INTERFACES", accent: true }, { text: "THAT MOVE" }];
 
 export const profile = {
   name: "JONGYEON",
@@ -22,6 +18,6 @@ export const profile = {
 // 런타임 크래시가 아니라 빌드 에러로 잡히게 한다
 export const links = [
   { label: "GitHub", href: "https://github.com/kjjyyy01" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/" },
-  { label: "Blog", href: "https://velog.io/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327/" },
+  { label: "Blog", href: "https://velog.io/@kjjyyy01" },
 ] as const;

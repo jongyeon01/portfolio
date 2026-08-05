@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG, Live 링크가 `example.com`, LinkedIn·Blog가 서비스 최상위 주소다. 실데이터 투입 후 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG(`projects.ts:31,50`), Live 링크가 `example.com`(`:40,56`)이다. 실데이터 투입 후 §9 성능을 재측정하고 미참조 `placeholder.webp`를 정리한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -74,6 +74,7 @@ src/
   app/         layout.tsx(폰트 3종 + metadata/OG/twitter) page.tsx(메인 최종 골격)
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
+               icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입)
                ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
