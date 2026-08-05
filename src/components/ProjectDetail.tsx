@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
+import ProjectImage from "@/components/ProjectImage";
 import type { Project } from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
@@ -28,15 +28,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
   return (
     <main className="px-gutter py-section">
-      <Image
-        src={project.thumbnail}
-        alt={project.title}
-        width={1600}
-        height={900}
-        unoptimized
-        priority
-        className="aspect-video w-full object-cover"
-      />
+      {/* 메인 목록과 같은 프레임을 써야 Flip 클론이 걷히는 순간 크롭이
+          어긋나지 않는다(§6.2). 패럴랙스는 없다 — 여긴 스무더가 없다 */}
+      <ProjectImage project={project} priority />
 
       <div className="mt-10 border-t border-border pt-10">
         <p className="font-mono text-meta uppercase text-text-muted">

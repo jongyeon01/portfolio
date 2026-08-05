@@ -1,0 +1,96 @@
+import { gsap, Flip, ScrollSmoother, DUR, EASE, MQ } from "@/lib/gsap";
+
+/**
+ * Flip 라우트 전환 (§6.2 — R4의 Flip 요건을 충족하는 유일한 지점).
+ *
+ * 라우트가 바뀌면 원본 DOM이 사라져 Flip.getState() 결과를 그대로 넘길 수 없다.
+ * fixed 클론을 매개로 두 페이지를 잇는다. 클론은 #smooth-wrapper 바깥(body)에
+ * 둔다 — 안에 두면 #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
+ */
+
+// 클론은 React 밖에 살아 언마운트로 사라지지 않는다 — id로 찾아 걷는다
+const CLONE_ID = "flip-clone";
+
+// 강제 제거 예약은 하나만 살려 둔다. 이전 전환의 타이머가 남아 있으면
+// 3초 안에 다시 눌렀을 때 비행 중인 새 클론을 걷어 화면에서 팝한다
+let failsafe: GSAPTween | undefined;
+
+function removeClone() {
+  document.getElementById(CLONE_ID)?.remove();
+}
+
+/**
+ * 대표 이미지 프레임을 상세 히어로 자리로 띄워 보낸다.
+ * 이미지가 아니라 프레임을 옮기는 이유: 패럴랙스 여유분 때문에 이미지 rect는
+ * 프레임보다 크고, 크롭까지 같이 가야 착지 순간에 튀지 않는다(ProjectImage).
+ * reduced에서는 아무것도 하지 않는다 — 클론 없이 즉시 이동한다(§6.2).
+ */
+export function flipToDetail(frame: HTMLElement) {
+  if (window.matchMedia(MQ.reduced).matches) return;
+
+  const section = frame.closest("section");
+  if (!section) return;
+
+  // 전환 중 재클릭 방어 — 이전 클론과 그 강제 제거 예약을 함께 걷는다
+  failsafe?.kill();
+  removeClone();
+
+  // 목적지 — 상세 히어로도 같은 px-gutter 컨테이너 안의 aspect-video w-full이라
+  // 콘텐츠 폭은 그대로고 상단만 py-section 자리로 간다. 토큰을 다시 파싱하지 않고
+  // 지금 화면의 섹션에서 실측한다(두 페이지가 같은 토큰을 쓴다)
+  const box = section.getBoundingClientRect();
+  const style = getComputedStyle(section);
+  const padLeft = parseFloat(style.paddingLeft);
+  const destLeft = box.left + padLeft;
+  const destWidth = box.width - padLeft - parseFloat(style.paddingRight);
+  const destTop = parseFloat(style.paddingTop);
+
+  const from = frame.getBoundingClientRect();
+  // 목록은 0.85로 가라앉아 있고(§13.6) 호버 중이면 1이다. 상세 히어로는 항상 1이라
+  // 그 차이를 비행 중에 메우지 않으면 클론을 걷는 순간 이미지가 밝아지며 튄다.
+  // 클래스가 아니라 지금 값을 읽는 이유: 아래에서 인라인 style을 통째로 지우므로
+  // 호버로 올라간 값이 사라져 출발 순간에 거꾸로 어두워진다
+  const fromOpacity = getComputedStyle(frame).opacity;
+  const clone = frame.cloneNode(true) as HTMLElement;
+  clone.id = CLONE_ID;
+  clone.removeAttribute("style");
+  // 오버스캔 박스의 인라인 style에는 ScrollSmoother가 패럴랙스로 건 transform이
+  // 복사돼 있다. 지우지 않으면 프레임 좌표 위에 그 이동량이 한 번 더 얹힌다.
+  // (안쪽 이미지의 인라인 style은 next/image의 fill 배치라 건드리면 안 된다)
+  const overscan = clone.querySelector("[data-speed]");
+  overscan?.removeAttribute("style");
+  overscan?.removeAttribute("data-speed");
+
+  // 배치·레이어는 globals.css의 #flip-clone이 갖는다. 여기서는 좌표만 준다
+  gsap.set(clone, {
+    top: from.top,
+    left: from.left,
+    width: from.width,
+    height: from.height,
+    opacity: fromOpacity,
+  });
+  document.body.appendChild(clone);
+
+  const state = Flip.getState(clone);
+  gsap.set(clone, {
+    top: destTop,
+    left: destLeft,
+    width: destWidth,
+    height: (destWidth * 9) / 16, // 16:9 대표 이미지(§13.6)
+  });
+
+  Flip.from(state, {
+    duration: DUR.hero,
+    ease: EASE.settle,
+    // 상세 히어로는 같은 src라 캐시에서 즉시 그려지고, 클론은 그 위에 정확히
+    // 안착한 뒤 사라진다 — 제거 시점에 이미지가 바뀌지 않는다(§6.2 전제)
+    onComplete: removeClone,
+  });
+  // 상세 히어로의 밝기(1)로 맞춰 착지시킨다 — Flip은 위치·크기만 다룬다
+  gsap.to(clone, { opacity: 1, duration: DUR.hero, ease: EASE.settle });
+  // 트윈이 죽어도(라우트 실패·즉시 뒤로가기) 잔여 클론이 남지 않는다
+  failsafe = gsap.delayedCall(DUR.cloneFailsafe, removeClone);
+
+  // 전환 중 스크롤이 좌표를 흔든다(§6.2)
+  ScrollSmoother.get()?.paused(true);
+}

@@ -1,4 +1,5 @@
-// 값은 전부 자리표시자(§10-2). 썸네일은 단일 placeholder.webp로 대체한다.
+// 값은 전부 자리표시자(§10-2). 썸네일은 연출 검증용 테스트 이미지다 —
+// 실제 콘텐츠 확정 시 webp로 사전 최적화해 교체한다(§6.0: unoptimized라 원본이 그대로 나간다).
 // 자리표시자를 2개 두는 이유: 1개면 위치 카운터(Phase 4)가 한 번도 렌더되지
 // 않아 검증할 수 없다(§13.6). 실제 값 확정 시 배열을 줄이면 된다.
 //
@@ -27,7 +28,7 @@ export const projects: Project[] = [
     period: { start: "2025.03" },
     role: "SOLO",
     stack: ["NEXT.JS", "GSAP", "TYPESCRIPT"],
-    thumbnail: "/projects/placeholder.webp",
+    thumbnail: "/projects/project-test-image1.jpg",
     overview:
       "스크롤 전체를 하나의 타임라인으로 다룬 포트폴리오. 가장 어려웠던 건 연출이 아니라, 모션을 껐을 때도 같은 정보가 남게 만드는 일이었습니다.",
     body: [
@@ -46,7 +47,7 @@ export const projects: Project[] = [
     period: { start: "2024.11", end: "2024.12" },
     role: "SOLO",
     stack: ["NEXT.JS", "TAILWIND"],
-    thumbnail: "/projects/placeholder.webp",
+    thumbnail: "/projects/project-test-image2.jpg",
     overview: "읽는 순서를 강제하지 않는 단일 페이지 이력서.",
     body: [
       "이력서는 위에서 아래로 읽히지 않습니다. 채용 담당자는 관심 있는 항목으로 바로 뜁니다. 그래서 섹션마다 독립적으로 완결되게 만들고, 앞을 읽어야 이해되는 문장을 없앴습니다.",

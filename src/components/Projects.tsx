@@ -1,45 +1,235 @@
 "use client";
 
-import Image from "next/image";
+import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import { flipToDetail } from "@/lib/flip-route";
+import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
 /**
- * Projects — 균일한 세로 목록 하나. featured / 컴팩트 2단 구성은 R8로 폐기됐다:
- * 메인이 기간·이름·대표 이미지만 노출하면 표시 항목이 같아져 크기 차이만 남는다(§13.6).
- * 나머지 정보는 전부 상세 페이지(§6.4)로 간다.
+ * Projects (§6.2) — 균일한 세로 목록 하나. 수평 핀 트랙은 채택하지 않는다.
+ * 세로로 가면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·트랙 x 미갱신(K15)이 소멸하고
+ * 프로젝트가 1개든 20개든 같은 레이아웃이 늘어나기만 한다.
  *
- * Phase 1-R8은 애니메이션 0이라 hover 상태를 CSS로만 준다.
- * 등장 트리거·진행 게이지·위치 카운터·Flip 라우트 전환은 Phase 4 소관이다.
+ * 행 클릭은 Flip으로 상세 히어로까지 이어 붙인다 — R4의 Flip 요건을 충족하는
+ * 유일한 지점이고, 전환 구현은 lib/flip-route.ts가 갖는다.
  */
 export default function Projects() {
+  const root = useRef<HTMLElement>(null);
+  const router = useRouter();
+  const total = projects.length;
+
+  // 행 클릭 — 대표 이미지를 상세 자리로 띄우면서 동시에 라우트를 민다(§6.2 ④).
+  // modifier·중클릭은 가로채지 않는다. 새 탭으로 열려야 한다
+  function openDetail(event: MouseEvent<HTMLAnchorElement>, slug: string) {
+    // 좌클릭 외(중클릭 = 새 탭)와 modifier는 가로채지 않는다. next/link도
+    // which===2를 따로 거르는데, 우리가 먼저 preventDefault 하면 그 방어에 닿지 못한다
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const frame = event.currentTarget.querySelector<HTMLElement>("[data-frame]");
+    if (!frame) return;
+
+    event.preventDefault();
+    flipToDetail(frame); // reduced면 클론 없이 통과한다
+    router.push(`/projects/${slug}`);
+  }
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MQ, (ctx) => {
+        const el = root.current;
+        // reduced — 마크업이 이미 최종 상태다(K10). 스크럽도 핀도 걸지 않는다
+        if (!el || ctx.conditions?.reduced) return;
+
+        const rows = gsap.utils.toArray<HTMLElement>("[data-row]", el);
+        // 호버 리스너는 signal 하나로 한꺼번에 뗀다 — 해제 함수를 모아 둘 필요가 없다
+        const listeners = new AbortController();
+
+        // 진행 게이지 + 위치 카운터. ScrollSmoother는 콘텐츠를 transform으로
+        // 옮겨 position:sticky가 붙을 스크롤 자체가 없다 — 고정은 핀이 맡는다.
+        // 레일 표시 여부는 MQ.wide로 가른다(= Tailwind lg와 같은 1024).
+        // 회전으로 폭이 바뀌면 이 조건이 바뀌어 matchMedia가 다시 돈다
+        const rail = el.querySelector<HTMLElement>("[data-rail]");
+        const gauge = el.querySelector<SVGLineElement>("[data-gauge]");
+        const counter = el.querySelector<HTMLElement>("[data-index]");
+        if (ctx.conditions?.wide && rail && gauge && counter) {
+          // 섹션 진행률로 스냅하면 화면과 어긋난다 — 범위가 `bottom bottom`까지라
+          // 마지막 한 화면만큼 계산이 앞당겨져, 1번 행을 보는 중에 02가 뜬다(실측).
+          // 뷰포트 중앙을 지난 마지막 행이 곧 '지금 보고 있는 항목'이다
+          const currentRow = () => {
+            const mid = window.innerHeight / 2;
+            let at = 1;
+            rows.forEach((row, i) => {
+              if (row.getBoundingClientRect().top <= mid) at = i + 1;
+            });
+            return at;
+          };
+
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: el,
+                start: "top top",
+                end: "bottom bottom",
+                pin: rail,
+                pinSpacing: false,
+                scrub: true,
+                onUpdate: () => {
+                  counter.textContent = String(currentRow()).padStart(2, "0");
+                },
+              },
+            })
+            .fromTo(gauge, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", ease: "none" });
+        }
+
+        // 호버 — 밝기만 바뀐다. scale은 쓰지 않는다(§13.7)
+        if (ctx.conditions?.canHover) {
+          rows.forEach((row) => {
+            const frame = row.querySelector<HTMLElement>("[data-frame]");
+            if (!frame) return;
+
+            // 기본 불투명도는 클래스가 단일 출처다 — 값을 여기 다시 적지 않는다
+            const base = gsap.getProperty(frame, "opacity") as number;
+            const fade = gsap.quickTo(frame, "opacity", {
+              duration: DUR.quick,
+              ease: EASE.swift,
+            });
+            const signal = listeners.signal;
+            row.addEventListener("pointerenter", () => fade(1), { signal });
+            row.addEventListener("pointerleave", () => fade(base), { signal });
+          });
+        }
+
+        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
+        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
+        let cancelled = false;
+        const splits: SplitText[] = [];
+        const entrances: GSAPTimeline[] = [];
+
+        document.fonts.ready.then(() => {
+          if (cancelled) return;
+
+          rows.forEach((row) => {
+            const title = row.querySelector<HTMLElement>("[data-title]");
+            if (!title) return;
+
+            const split = SplitText.create(title, { type: "lines", mask: "lines" });
+            splits.push(split);
+
+            // once — 되감기면 목록을 오르내릴 때마다 글자가 다시 뛴다.
+            // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
+            entrances.push(
+              gsap
+                .timeline({
+                  scrollTrigger: { trigger: row, start: "top 85%", once: true },
+                })
+                .fromTo(
+                  row,
+                  { y: 48, autoAlpha: 0 },
+                  { y: 0, autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
+                )
+                .fromTo(
+                  split.lines,
+                  { yPercent: 100 },
+                  {
+                    yPercent: 0,
+                    duration: DUR.base,
+                    ease: EASE.settle,
+                    stagger: STAGGER.line,
+                  },
+                  "<",
+                ),
+            );
+          });
+        });
+
+        return () => {
+          cancelled = true;
+          listeners.abort();
+          entrances.forEach((tl) => {
+            tl.scrollTrigger?.kill();
+            tl.kill();
+          });
+          splits.forEach((split) => split.revert());
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section id="work" className="px-gutter py-section">
+    <section id="work" ref={root} className="relative px-gutter py-section">
       {/* SELECTED WORK는 n=1에서 거짓이 된다 — WORK만 쓴다(§13.6) */}
       <p className="font-mono text-meta uppercase text-text-muted">WORK</p>
 
+      {/* 진행 게이지 — 좌측 거터의 레일(§6.2). 카운터를 라인 위아래로 나눠
+          싣는 이유: lg 거터가 51~96px이라 `01 / 02` 한 줄이 물리적으로 안 들어간다.
+          lg 미만은 거터가 20~51px이라 레일 자체를 두지 않는다(순수 폭 판정이라
+          브레이크포인트가 맞는 도구다). n=1이면 `01 / 01`은 정보가 아니다(§6.2).
+          items-start가 없으면 stretch 기본값이 레일을 섹션 높이만큼 늘려
+          핀 대상이 화면보다 커진다 — 고정될 것이 없어진다(실측 1884px) */}
+      {total > 1 && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-gutter items-start justify-center py-section lg:flex"
+        >
+          <div data-rail className="flex flex-col items-center gap-4">
+            <span data-index className="font-mono text-micro tabular-nums text-text-muted">
+              01
+            </span>
+            {/* viewBox와 렌더 크기를 1:1로 맞춘다 — 비균등 스케일에서는 브라우저가
+                대시 길이를 나눠 선이 여러 조각으로 끊긴다(Phase 3 실패 사례).
+                stroke-width도 px가 아니라 사용자 단위다 */}
+            <svg width="2" height="96" viewBox="0 0 2 96">
+              <line x1="1" y1="0" x2="1" y2="96" strokeWidth="2" className="stroke-border" />
+              <line
+                data-gauge
+                x1="1"
+                y1="0"
+                x2="1"
+                y2="96"
+                strokeWidth="2"
+                className="stroke-accent"
+              />
+            </svg>
+            <span className="font-mono text-micro tabular-nums text-text-muted">
+              {String(total).padStart(2, "0")}
+            </span>
+          </div>
+        </div>
+      )}
+
       <ul className="mt-24">
         {projects.map((project) => (
-          <li key={project.slug}>
-            {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
-                Tailwind의 hover:는 (hover:hover)로 게이트되므로 터치 기기에서
-                탭에 걸리지 않는다(§13.7) */}
+          <li key={project.slug} data-row>
+            {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6) */}
             <Link
               href={`/projects/${project.slug}`}
+              onClick={(event) => openDetail(event, project.slug)}
               className="group mt-16 block border-t border-border pt-10 first:mt-0"
             >
-              <Image
-                src={project.thumbnail}
-                alt={project.title}
-                width={1600}
-                height={900}
-                unoptimized
-                className="aspect-video w-full object-cover opacity-85 group-hover:opacity-100"
-              />
+              {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 패럴랙스 transform
+                  대상이라 호버 트윈과 같은 요소에 겹치면 안 된다 */}
+              <ProjectImage project={project} speed="0.9" className="opacity-85" />
               <p className="mt-10 font-mono text-meta uppercase text-text-muted group-hover:text-text">
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
-              <h2 className="mt-4 font-display text-display-item uppercase group-hover:text-accent">
+              <h2
+                data-title
+                className="mt-4 font-display text-display-item uppercase group-hover:text-accent"
+              >
                 {project.title}
               </h2>
             </Link>
