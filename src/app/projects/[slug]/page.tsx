@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import ProjectDetail from "@/components/ProjectDetail";
 import { projects } from "@/data/projects";
+import { SITE } from "@/lib/site";
 
 // CMS가 없으므로 전 슬러그를 프리렌더해 정적 배포를 유지한다(§4)
 export function generateStaticParams() {
@@ -17,7 +18,22 @@ export async function generateMetadata({
   return {
     title: `${project.title} | Portfolio`,
     description: project.overview,
+    // siteName·locale을 다시 적는 이유: Next의 중첩 metadata는 openGraph를
+    // 필드 단위로 병합하지 않고 **통째로 교체**한다. 여기서 openGraph를
+    // 선언하는 순간 루트의 두 값이 함께 사라진다(빌드 HTML 실측으로 확인).
+    // 값 재타이핑을 피하려고 lib/site.ts가 단일 출처를 갖는다
     openGraph: {
+      type: "article",
+      siteName: SITE.name,
+      locale: SITE.locale,
+      title: project.title,
+      description: project.overview,
+      url: `/projects/${slug}`,
+      images: [project.thumbnail],
+    },
+    // twitter도 같은 이유로 다시 준다 — 안 적으면 상세가 루트 문구로 공유된다
+    twitter: {
+      card: "summary_large_image",
       title: project.title,
       description: project.overview,
       images: [project.thumbnail],
