@@ -47,6 +47,8 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **스크럽 타임라인은 진입이 끝난 뒤에 만든다**(`intro.onComplete`). 진입 중에 걸면 스크럽이 날아가는 chars의 중간값을 시작값으로 굳힌다.
 - **ScrollTrigger에 붙는 트윈은 `from`이 아니라 `fromTo`.** `from`은 현재값을 목적지로 기록하는데, 프리로더 해제(K13)와 `ResizeObserver`가 부르는 `ScrollTrigger.refresh()`가 트윈을 재렌더하면 **그때의 중간값이 종착점으로 굳는다**(실측 opacity 0.26).
 - **Hero 핀은 뒤 섹션의 좌표를 밀어낸다(P27).** 진입 뒤 생기며 문서를 120vh 늘리므로 ① 생성 직후 `requestAnimationFrame`으로 `ScrollTrigger.refresh()`(같은 프레임이면 핀 스페이서가 아직 레이아웃에 없다) ② Hero 핀에 `refreshPriority: 1`(전역 refresh는 모든 핀을 되돌린 상태에서 잰다). 데스크톱은 Contact의 `ResizeObserver`가 우연히 겸했을 뿐 터치 분기엔 없었다.
+- **Flip 비행 중에는 목적지를 감춘다(P29).** 상세 히어로는 같은 `src`라 캐시에서 **첫 페인트부터 최종 자리에** 그려지는데 클론은 `DUR.hero` 동안 날아온다 — 감추지 않으면 그 0.9초 내내 같은 이미지가 두 장 겹친다(실측 194px 어긋남). `flip-route.ts`가 `dataset.flipping`을 켜고 `globals.css`가 `[data-flipping] main > [data-frame]`를 `visibility:hidden`으로 감춘다. **자식 선택자여야 한다** — `#smooth-content`가 `<main>`이라 후손 선택자면 떠나는 목록 행까지 사라진다. 해제는 `removeClone()` 한 곳(성공·페일세이프 양쪽이 지난다).
+- **연출 검증에 시간이 모자라면 GSAP 시계를 늦춘다.** 티커는 `Date.now`를 쓰므로(`gsap-core.js:1269`) **페이지 스크립트보다 먼저** 갈아끼우면 임의 시점을 촬영할 수 있다. 모듈 로드 때 참조를 잡아 로드 후 패치는 듣지 않는다. 0.9초 트랜지션은 스크린샷 지연보다 짧아 이 방법 없이는 화면에 안 잡힌다.
 - **Flip 라우트 전환은 `lib/flip-route.ts`**(§6.2). 대표 이미지 마크업은 목록·상세가 **`ProjectImage` 공용 컴포넌트**를 쓴다 — 같은 `src`만으로는 부족하고 **프레임·크롭까지 같아야** 클론을 걷는 순간 튀지 않는다. 목적지는 지금 화면의 `#work`에서 실측해 예측한다(두 페이지가 같은 `px-gutter`/`py-section` 토큰).
 - **패럴랙스는 이미지가 아니라 프레임 안쪽 오버스캔 박스**(`top:-12% / height:124%`)에 건다. 이미지에 CSS로 높이만 주면 `next/image`가 종횡비 붕괴로 경고하고, 오버스캔이 없으면 `data-speed`가 흘린 만큼 프레임 위아래에 빈 띠가 생긴다.
 - **ScrollSmoother 안에서 `position: sticky`는 죽는다** — 콘텐츠를 transform으로 옮겨 붙을 스크롤이 없다. 고정은 ScrollTrigger 핀으로 한다.
