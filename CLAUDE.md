@@ -74,7 +74,6 @@ src/
   app/         layout.tsx(폰트 3종 + metadata/OG/twitter) page.tsx(메인 최종 골격)
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
-               icon.tsx(파비콘 — accent 바탕 + profile.name 첫 자, favicon.ico 없음)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입)
                ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
