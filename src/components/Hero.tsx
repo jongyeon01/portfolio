@@ -101,13 +101,27 @@ export default function Hero() {
                 refreshPriority: 1,
               },
             })
+            // 두 트윈의 길이를 맞춘다 — scrub은 타임라인 전체를 핀 거리에
+            // 매핑하는데, chars는 stagger만큼 길어지고(hero+scatter) inner가
+            // 그보다 짧으면 화면이 핀 끝보다 먼저 비어 그 차이만큼 검정이 남는다
+            // (실측: 기본값끼리는 0.5 대 0.8이라 핀 966px 중 362px이 빈 화면)
             .to(split.chars, {
               yPercent: () => gsap.utils.random(-320, -140),
               autoAlpha: 0,
+              duration: DUR.hero,
               ease: "none",
               stagger: { amount: STAGGER.scatter, from: "random" },
             })
-            .to(inner, { scale: 1.35, autoAlpha: 0, ease: "none" }, "<");
+            .to(
+              inner,
+              {
+                scale: 1.35,
+                autoAlpha: 0,
+                duration: DUR.hero + STAGGER.scatter,
+                ease: "none",
+              },
+              "<",
+            );
 
           // 이 핀이 문서를 120vh 늘린다. 먼저 만들어진 트리거(Projects)는
           // 그만큼 낡은 좌표를 들고 있으므로 다시 재운다 — 데스크톱은 Contact의
