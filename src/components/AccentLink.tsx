@@ -12,18 +12,24 @@ import { gsap, DUR, EASE } from "@/lib/gsap";
  * 링크마다 useGSAP를 두면 한 화면에 matchMedia가 링크 수만큼 뜬다.
  */
 
-// hover 상태 규격은 §13.7이 단일 출처다. 밑줄은 CSS가 아니라 SVG가 그리므로
-// text-decoration 유틸을 쓰지 않는다. press는 opacity 0.7, transform 없음
+// 상태 규격은 §13.7이 단일 출처다 — **기본은 text-muted가 아니라 text-text**.
+// 메타(라벨)만 muted이고 링크는 한 티어 밝게 쉰다. 둘을 같은 muted로 깔면
+// 정지 상태에서 라벨과 컨트롤이 구분되지 않는다(터치엔 hover 신호가 없다).
+// 밑줄은 CSS가 아니라 SVG가 그리므로 text-decoration 유틸을 쓰지 않는다.
+// press는 opacity 0.7, transform 없음
 const LINK_CLASS =
-  "relative inline-flex w-fit items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent active:opacity-70";
+  "relative inline-flex w-fit items-center gap-2 font-mono text-meta uppercase text-text hover:text-accent active:opacity-70";
 
 /**
- * 밑줄 SVG. viewBox 폭 100이 곧 DrawSVG의 사용자 단위 경로 길이다.
+ * 밑줄 SVG. 링크가 아닌 상호작용 요소(Contact의 COPY 버튼)도 같은 어포던스를
+ * 쓰도록 내보낸다 — 부모에 `relative`와 `data-underline-link`만 붙이면 된다.
+ *
+ * viewBox 폭 100이 곧 DrawSVG의 사용자 단위 경로 길이다.
  * vector-effect="non-scaling-stroke"는 붙이지 않는다 — 가로 막대는 viewBox
  * 스케일이 항상 비균등이라 브라우저가 대시를 나눠 선이 조각난다(Phase 3 실패 사례).
  * strokeWidth 2도 px가 아니라 사용자 단위이고, 높이는 1:1이라 그대로 2px로 그려진다.
  */
-function Underline() {
+export function Underline() {
   return (
     <svg
       aria-hidden
