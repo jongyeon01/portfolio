@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: Phase 3 완료(Preloader → Hero 진입 시퀀스 + 관통 스크럽 + 커서 광원). 다음은 Phase 4 — Project 시퀀스 + Flip 라우트 전환.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: Phase 4 완료(Project 목록 시퀀스 + 진행 게이지 + Flip 라우트 전환). 다음은 Phase 5 — Contact 시퀀스 + 상세 페이지 연출(§6.4).** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -45,6 +45,13 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **SplitText는 `background-clip: text`를 깨뜨린다.** chars에 transform이 걸리면 부모의 클립 마스크가 그 글자를 놓쳐 **줄이 통째로 사라진다**(투명 글자 + 배경 없음). `.text-gradient-accent > *`가 그라디언트를 물려받아 스스로 클립하게 한다.
 - **핀과 scale은 같은 요소에 겹치면 안 된다** — 둘 다 `transform`을 쓴다. 핀은 `#hero`(section), scale·opacity는 `#hero-inner`.
 - **스크럽 타임라인은 진입이 끝난 뒤에 만든다**(`intro.onComplete`). 진입 중에 걸면 스크럽이 날아가는 chars의 중간값을 시작값으로 굳힌다.
+- **ScrollTrigger에 붙는 트윈은 `from`이 아니라 `fromTo`.** `from`은 현재값을 목적지로 기록하는데, 프리로더 해제(K13)와 `ResizeObserver`가 부르는 `ScrollTrigger.refresh()`가 트윈을 재렌더하면 **그때의 중간값이 종착점으로 굳는다**(실측 opacity 0.26).
+- **Hero 핀은 뒤 섹션의 좌표를 밀어낸다(P27).** 진입 뒤 생기며 문서를 120vh 늘리므로 ① 생성 직후 `requestAnimationFrame`으로 `ScrollTrigger.refresh()`(같은 프레임이면 핀 스페이서가 아직 레이아웃에 없다) ② Hero 핀에 `refreshPriority: 1`(전역 refresh는 모든 핀을 되돌린 상태에서 잰다). 데스크톱은 Contact의 `ResizeObserver`가 우연히 겸했을 뿐 터치 분기엔 없었다.
+- **Flip 라우트 전환은 `lib/flip-route.ts`**(§6.2). 대표 이미지 마크업은 목록·상세가 **`ProjectImage` 공용 컴포넌트**를 쓴다 — 같은 `src`만으로는 부족하고 **프레임·크롭까지 같아야** 클론을 걷는 순간 튀지 않는다. 목적지는 지금 화면의 `#work`에서 실측해 예측한다(두 페이지가 같은 `px-gutter`/`py-section` 토큰).
+- **패럴랙스는 이미지가 아니라 프레임 안쪽 오버스캔 박스**(`top:-12% / height:124%`)에 건다. 이미지에 CSS로 높이만 주면 `next/image`가 종횡비 붕괴로 경고하고, 오버스캔이 없으면 `data-speed`가 흘린 만큼 프레임 위아래에 빈 띠가 생긴다.
+- **ScrollSmoother 안에서 `position: sticky`는 죽는다** — 콘텐츠를 transform으로 옮겨 붙을 스크롤이 없다. 고정은 ScrollTrigger 핀으로 한다.
+- **요소가 보이는지를 `offsetHeight`로 재서 분기하지 않는다.** 태블릿 세로↔가로 회전은 MQ 3분기 중 **한 조건도 바꾸지 않아** `matchMedia`가 재실행되지 않는데 CSS의 `lg`는 바뀐다 — 측정 시점의 값이 굳는다. 폭으로 갈리는 JS 분기는 `MQ.wide`(= Tailwind `lg`와 **같은 1024**)를 쓴다.
+- **링크를 가로채는 `onClick`은 `event.button !== 0`도 본다.** modifier 4종만 보면 중클릭이 같은 탭 이동으로 퇴화한다 — `next/link`가 `which===2`를 따로 거르는데, 먼저 `preventDefault` 하면 그 방어에 닿지 못한다.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
 - **DrawSVG 대상에 `vector-effect="non-scaling-stroke"`를 붙이지 않는다.** `viewBox` 스케일이 비균등할 때(가로 막대는 항상 그렇다) 브라우저가 대시 길이를 `scaleY`로 나눠 패턴이 타일링되고 **막대가 여러 조각으로 끊긴다.** `stroke-width`는 px가 아니라 **사용자 단위**로 준다(가로선은 `scaleY`만 받는다).
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
@@ -58,12 +65,14 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 src/
   app/         layout.tsx(폰트 3종) page.tsx(메인 최종 골격) globals.css(토큰+타입스케일)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero(진입+관통+커서광원), Projects(목록), ProjectDetail(상세), Contact
+  components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입), ProjectDetail(상세), Contact
+               ProjectImage.tsx(대표 이미지 프레임 — 목록·상세 공용, Flip 전제)
                SmoothScroll.tsx(스무더 기동, 렌더 결과 없음)
                Preloader.tsx(진행률·커튼·잠금, wrapper 바깥 z-50)
   data/        profile.ts, projects.ts (값은 자리표시자)
-  lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer 쿼리)
+  lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer·canHover 쿼리)
                handoff.ts(프리로더 → Hero 타임라인 인계)
+               flip-route.ts(목록 → 상세 Flip 클론 전환, body 직속 z-30)
 public/projects/placeholder.webp
 docs/          history.md(작업 기록)
 ```

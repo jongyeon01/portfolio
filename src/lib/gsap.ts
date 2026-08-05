@@ -43,6 +43,9 @@ export const DUR = {
   // 0.6이면 커튼 33% 지점에 인계돼 절반 이상 덮인 채로 글자가 올라온다.
   // 상한은 퇴장 타임라인 길이(1.18s) — 0.9 근처면 등장이 커튼 뒤에서 소모된다
   handoffOverlap: 0.6,
+  // Flip 클론 강제 제거(§6.2) — 트윈이 죽어도 잔여 클론이 남지 않게 한다.
+  // hero(0.9)보다 넉넉히 뒤라 정상 경로에서는 onComplete가 먼저 걷는다
+  cloneFailsafe: 3,
 };
 
 // 시차 상수 — scatter는 Hero 관통에서 chars가 흩어지는 총 확산 시간
@@ -61,6 +64,13 @@ export const MQ = {
   // 포인터 정밀도 게이트(§6.1 커서 추적 광원) — 위 3분기와 직교한다.
   // 터치에는 따라갈 커서가 없어 광원이 마지막 탭 위치에 굳는다
   finePointer: "(pointer: fine)",
+  // hover 게이트(§6.2 목록 호버) — 터치 기기는 탭에 mouseenter가 발화한다
+  canHover: "(hover: hover) and (pointer: fine)",
+  // 목록 게이지 레일 게이트(§6.2) — Tailwind `lg`와 **같은 1024다. 한쪽을 바꾸면 둘 다.**
+  // 렌더 여부를 offsetHeight로 재면 안 된다: 태블릿을 세로↔가로로 돌려도
+  // 위 3분기는 한 조건도 안 바뀌어 matchMedia가 재실행되지 않는데, CSS의 lg는
+  // 바뀐다 → 레일만 나타나고 트리거가 없어 게이지가 100%로 굳는다
+  wide: "(min-width: 1024px)",
 };
 
 export {

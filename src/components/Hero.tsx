@@ -2,7 +2,16 @@
 
 import { useRef, type CSSProperties } from "react";
 import { FiArrowDown } from "react-icons/fi";
-import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import {
+  gsap,
+  useGSAP,
+  SplitText,
+  ScrollTrigger,
+  MQ,
+  DUR,
+  EASE,
+  STAGGER,
+} from "@/lib/gsap";
 import { profile, statement } from "@/data/profile";
 import { registerHeroIntro } from "@/lib/handoff";
 
@@ -86,6 +95,10 @@ export default function Hero() {
                 end: "+=120%",
                 pin: true,
                 scrub: true,
+                // 이 핀이 뒤 섹션의 좌표를 통째로 밀어낸다. refresh는 모든 핀을
+                // 되돌린 상태에서 측정하므로, 우선순위를 주지 않으면 Projects가
+                // 핀 없는 문서를 재고 좌표가 120vh 어긋난 채 굳는다(실측)
+                refreshPriority: 1,
               },
             })
             .to(split.chars, {
@@ -95,6 +108,14 @@ export default function Hero() {
               stagger: { amount: STAGGER.scatter, from: "random" },
             })
             .to(inner, { scale: 1.35, autoAlpha: 0, ease: "none" }, "<");
+
+          // 이 핀이 문서를 120vh 늘린다. 먼저 만들어진 트리거(Projects)는
+          // 그만큼 낡은 좌표를 들고 있으므로 다시 재운다 — 데스크톱은 Contact의
+          // ResizeObserver가 우연히 겸했지만 터치 분기엔 그게 없어 목록 게이지가
+          // 처음부터 100%로 굳었다(실측 1024 coarse: 트리거 start 768, 실제 1690).
+          // 여기는 onComplete 안이라 티커가 도는 중이다 — 같은 프레임에 부르면
+          // 핀 스페이서가 아직 레이아웃에 반영되지 않아 같은 값이 다시 나온다
+          requestAnimationFrame(() => ScrollTrigger.refresh());
         }
 
         // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
