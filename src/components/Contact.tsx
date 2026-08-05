@@ -1,9 +1,20 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
+import {
+  gsap,
+  useGSAP,
+  SplitText,
+  Observer,
+  MQ,
+  DUR,
+  EASE,
+  STAGGER,
+} from "@/lib/gsap";
+import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import { links, profile } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
@@ -15,24 +26,193 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   Blog: SiVelog,
 };
 
+// 마그네틱 사양(§6.3) — 반경 안에서만 따라가고 반경 끝에서 최대 12px 밀린다.
+// 거리는 시간이 아니라 공간 상수라 lib/gsap.ts의 DUR에 두지 않는다
+const MAGNET_RADIUS = 120;
+const MAGNET_PULL = 12;
+
 /**
- * Contact — ScrollSmoother wrapper 바깥의 리빌 푸터(§5.3).
- * position: fixed는 Phase 5의 isDesktop 분기가 클래스로 부여한다.
- * Phase 1 기본값은 static이라 문서 흐름에 그대로 놓인다(§6.3).
- * 클립보드 복사는 Phase 5 소관이라 여기서는 mailto 링크만 둔다.
+ * Contact — ScrollSmoother wrapper 바깥의 리빌 푸터(§5.3, §6.3).
+ * position: fixed는 SmoothScroll의 isDesktop 분기가 클래스로 부여한다.
+ * CSS 기본값은 static이라 모바일·reduced에서는 문서 흐름에 그대로 놓인다.
  */
 export default function Contact() {
+  const root = useRef<HTMLElement>(null);
+  const email = useRef<HTMLAnchorElement>(null);
+  const copyButton = useRef<HTMLButtonElement>(null);
+  // 배지 되돌림 예약. 연타하면 앞선 예약이 새 배지를 조기에 걷는다
+  const badgeReset = useRef<GSAPTween | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  function copyEmail() {
+    navigator.clipboard.writeText(profile.email).then(
+      () => {
+        setCopied(true);
+        badgeReset.current?.kill();
+        badgeReset.current = gsap.delayedCall(DUR.copyFeedback, () =>
+          setCopied(false),
+        );
+      },
+      // 비보안 컨텍스트·권한 거부로 실패하면 배지를 띄우지 않는다 —
+      // 이메일은 화면에 그대로 있어 직접 선택하거나 mailto로 갈 수 있다
+      () => {},
+    );
+  }
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MQ, (ctx) => {
+        const el = root.current;
+        // reduced — 마크업이 이미 최종 상태다(K10). 밑줄도 CSS 기본값(미표시)로 남는다
+        if (!el || ctx.conditions?.reduced) return;
+
+        const listeners = new AbortController();
+        wireUnderlines(el, listeners.signal);
+
+        // 데스크톱만 푸터가 fixed고, 커튼이 걷히는 구간이 곧 스페이서다(§6.3).
+        // 모바일은 문서 흐름이라 푸터 자신이 트리거다 — 스페이서는 높이가 0이다
+        const spacer = ctx.conditions?.isDesktop
+          ? document.querySelector<HTMLElement>("#contact-spacer")
+          : null;
+        const trigger = spacer ?? el;
+
+        if (spacer) {
+          // 드리프트 — 고정 요소가 완전히 정지해 보이면 "멈춘 것"으로 읽힌다.
+          // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
+          gsap.fromTo(
+            el,
+            { y: 64 },
+            {
+              y: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: spacer,
+                start: "top bottom",
+                end: "bottom bottom",
+                scrub: true,
+              },
+            },
+          );
+        }
+
+        // 마그네틱 버튼 — 따라갈 커서가 있는 기기 전용(§6.3)
+        let magnet: Observer | undefined;
+        const button = copyButton.current;
+        if (ctx.conditions?.finePointer && button) {
+          const moveX = gsap.quickTo(button, "x", {
+            duration: DUR.base,
+            ease: EASE.settle,
+          });
+          const moveY = gsap.quickTo(button, "y", {
+            duration: DUR.base,
+            ease: EASE.settle,
+          });
+
+          magnet = Observer.create({
+            target: window,
+            type: "pointer",
+            onMove: (self) => {
+              const box = button.getBoundingClientRect();
+              // 지금 걸린 변위를 빼고 잰다 — rect는 transform을 포함하므로
+              // 그대로 쓰면 버튼이 자기 이동량을 되먹어 커서에서 계속 달아난다
+              const restX =
+                box.left +
+                box.width / 2 -
+                (gsap.getProperty(button, "x") as number);
+              const restY =
+                box.top +
+                box.height / 2 -
+                (gsap.getProperty(button, "y") as number);
+              const dx = (self.x ?? 0) - restX;
+              const dy = (self.y ?? 0) - restY;
+
+              if (Math.hypot(dx, dy) > MAGNET_RADIUS) {
+                moveX(0);
+                moveY(0);
+                return;
+              }
+              // 반경 끝에서 정확히 MAGNET_PULL만큼 밀린다
+              moveX((dx * MAGNET_PULL) / MAGNET_RADIUS);
+              moveY((dy * MAGNET_PULL) / MAGNET_RADIUS);
+            },
+          });
+        }
+
+        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
+        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
+        let cancelled = false;
+        let split: SplitText | undefined;
+        let intro: GSAPTimeline | undefined;
+
+        document.fonts.ready.then(() => {
+          if (cancelled || !email.current) return;
+
+          // 이메일에는 공백이 없어 words가 하나다 — 통짜 마스크 리빌로 떨어진다.
+          // 문구가 여러 단어로 바뀌면 STAGGER.line이 그대로 시차를 낸다
+          split = SplitText.create(email.current, {
+            type: "words",
+            mask: "words",
+          });
+
+          intro = gsap
+            .timeline({
+              scrollTrigger: {
+                trigger,
+                // 고정 푸터는 커튼 뒤에서 위부터 드러난다 — 스페이서가 뷰포트
+                // 70%에 닿을 때면 이메일 줄이 막 나올 참이라 연출이 헛돌지 않는다.
+                // 문서 흐름인 모바일은 평소 진입선을 쓴다
+                start: spacer ? "top 70%" : "top 85%",
+                once: true,
+              },
+            })
+            .fromTo(
+              split.words,
+              { yPercent: 100 },
+              {
+                yPercent: 0,
+                duration: DUR.base,
+                ease: EASE.settle,
+                stagger: STAGGER.line,
+              },
+            );
+        });
+
+        return () => {
+          cancelled = true;
+          listeners.abort();
+          magnet?.kill();
+          intro?.scrollTrigger?.kill();
+          intro?.kill();
+          split?.revert();
+        };
+      });
+
+      // 배지 예약은 useGSAP 스코프 밖(클릭 핸들러)에서 걸려 mm이 모른다 —
+      // COPY 직후 Flip으로 이탈하면 언마운트된 뒤에 setCopied가 돈다
+      return () => {
+        badgeReset.current?.kill();
+        mm.revert();
+      };
+    },
+    { scope: root },
+  );
+
   // 중앙 축(§13.5 P18)
   return (
-    <footer id="contact" className="px-gutter py-section text-center">
+    <footer id="contact" ref={root} className="px-gutter py-section text-center">
       <p className="font-mono text-meta uppercase text-text-muted">
         GET IN TOUCH
       </p>
 
       {/* 이메일 자체가 디스플레이 타입 — 권유 문구를 두지 않는다(§13.9).
           --display-char-width 0.73은 이 문자열의 실측 평균 글자폭(em).
-          숫자·I·1이 많아 대문자 단어(1.08)보다 좁다 — §13.4의 문자열별 튜닝 */}
+          숫자·I·1이 많아 대문자 단어(1.08)보다 좁다 — §13.4의 문자열별 튜닝.
+          밑줄은 AccentLink의 2px SVG가 아니라 글자 크기에 비례하는
+          text-decoration이 맞다 — 15rem 텍스트에 2px 실선은 티가 나지 않는다 */}
       <a
+        ref={email}
         href={`mailto:${profile.email}`}
         style={{ "--fit-ch": profile.email.length } as CSSProperties}
         className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
@@ -40,20 +220,27 @@ export default function Contact() {
         {profile.email}
       </a>
 
+      {/* 복사 피드백(§6.3). mailto가 열리지 않는 환경에서도 주소를 가져갈 수 있다.
+          aria-live로 라벨 교체를 스크린리더에도 알린다 */}
+      <button
+        ref={copyButton}
+        type="button"
+        onClick={copyEmail}
+        aria-live="polite"
+        className="mt-10 font-mono text-meta uppercase text-text-muted hover:text-accent active:opacity-70"
+      >
+        {copied ? "COPIED" : "COPY"}
+      </button>
+
       <ul className="mt-24 flex flex-wrap justify-center gap-x-10 gap-y-6">
         {links.map((link) => {
           const Icon = linkIcons[link.label];
           return (
             <li key={link.label}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
-              >
+              <AccentLink href={link.href} external>
                 <Icon aria-hidden />
                 {link.label}
-              </a>
+              </AccentLink>
             </li>
           );
         })}

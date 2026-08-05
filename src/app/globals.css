@@ -224,6 +224,15 @@ body {
   }
 }
 
+/* AccentLink 밑줄(§6.3) — 기본은 그려지지 않은 상태다. DrawSVG가 hover에
+   인라인 대시를 덮어쓰고, 그 전(하이드레이션 이전)과 reduced 분기에서는
+   이 규칙이 남아 accent 밑줄이 영영 그어진 채 보이지 않게 한다.
+   viewBox 폭이 100이라 경로 길이도 100 사용자 단위다 */
+[data-underline] {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
 /* Flip 라우트 전환 클론(§6.2) — body 직속 fixed. wrapper 안에 두면
    #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
    좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다.

@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { useRef } from "react";
 import type { IconType } from "react-icons";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
+import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import type { Project } from "@/data/projects";
 
@@ -20,33 +22,139 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
  * wrapper를 재생성해야 하고(§5.2 함정 5), 프리로더의 진행률 대상(썸네일 전체)은
  * 이 화면과 무관하다(§4).
  *
- * 히어로 이미지는 Phase 4에서 메인 Flip 클론이 안착하는 자리라
- * 첫 페인트에 최종 위치·크기로 있어야 한다(§6.2).
+ * 스무더가 없으므로 data-speed 패럴랙스도 핀도 쓰지 않는다 — 네이티브 스크롤 위의
+ * fonts.ready 게이트(K6)와 3분기만 적용한다(Phase 5).
+ * 히어로 이미지는 메인 Flip 클론이 안착하는 자리라 어떤 트윈도 걸지 않는다:
+ * 첫 페인트에 최종 위치·크기로 있어야 클론을 걷는 순간 튀지 않는다(§6.2).
  */
 export default function ProjectDetail({ project }: { project: Project }) {
+  const root = useRef<HTMLElement>(null);
   const period = `${project.period.start} – ${project.period.end ?? "현재"}`;
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MQ, (ctx) => {
+        const el = root.current;
+        // reduced — 마크업이 이미 최종 상태다(K10). 아무것도 숨기지 않는다
+        if (!el || ctx.conditions?.reduced) return;
+
+        const listeners = new AbortController();
+        wireUnderlines(el, listeners.signal);
+
+        // 개요·본문 개별 페이드. once — 되감기면 오르내릴 때마다 문단이 다시 뛴다.
+        // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
+        const paragraphs = gsap.utils.toArray<HTMLElement>("[data-para]", el);
+        const fades = paragraphs.map((paragraph) =>
+          gsap.fromTo(
+            paragraph,
+            { y: 24, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: DUR.base,
+              ease: EASE.settle,
+              scrollTrigger: {
+                trigger: paragraph,
+                start: "top 85%",
+                once: true,
+              },
+            },
+          ),
+        );
+
+        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
+        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
+        let cancelled = false;
+        let split: SplitText | undefined;
+        let intro: GSAPTimeline | undefined;
+
+        document.fonts.ready.then(() => {
+          if (cancelled) return;
+
+          const title = el.querySelector<HTMLElement>("[data-title]");
+          const meta = el.querySelector<HTMLElement>("[data-meta]");
+          if (!title || !meta) return;
+
+          split = SplitText.create(title, { type: "lines", mask: "lines" });
+
+          // 메타는 통짜 페이드, 제목은 줄 마스크(§6.4). 히어로 이미지 바로 아래라
+          // Flip으로 들어오면 이미지는 제자리에 선 채 이 둘만 뒤따른다.
+          //
+          // 본문(85%)과 달리 진입선이 "top bottom"인 이유: 전폭 16:9 히어로가
+          // 첫 화면을 거의 다 먹어 제목은 늘 접힘 언저리에 선다. 85%로 재면
+          // 1440x1080에서 제목이 그 선보다 42px 아래라(실측) 착지 직후 이미지
+          // 밑이 텅 빈 채 남는다 — 스크롤 연출이 아니라 진입 연출이므로
+          // 화면에 걸리는 순간 재생한다
+          intro = gsap
+            .timeline({
+              scrollTrigger: { trigger: meta, start: "top bottom", once: true },
+            })
+            .fromTo(
+              meta,
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
+            )
+            .fromTo(
+              split.lines,
+              { yPercent: 100 },
+              {
+                yPercent: 0,
+                duration: DUR.base,
+                ease: EASE.settle,
+                stagger: STAGGER.line,
+              },
+              "<",
+            );
+        });
+
+        return () => {
+          cancelled = true;
+          listeners.abort();
+          fades.forEach((fade) => {
+            fade.scrollTrigger?.kill();
+            fade.kill();
+          });
+          intro?.scrollTrigger?.kill();
+          intro?.kill();
+          split?.revert();
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <main className="px-gutter py-section">
+    <main ref={root} className="px-gutter py-section">
       {/* 메인 목록과 같은 프레임을 써야 Flip 클론이 걷히는 순간 크롭이
           어긋나지 않는다(§6.2). 패럴랙스는 없다 — 여긴 스무더가 없다 */}
       <ProjectImage project={project} priority />
 
       <div className="mt-10 border-t border-border pt-10">
-        <p className="font-mono text-meta uppercase text-text-muted">
+        <p data-meta className="font-mono text-meta uppercase text-text-muted">
           {[period, project.role, ...project.stack].join(" · ")}
         </p>
-        <h1 className="mt-6 font-display text-display-section uppercase">
+        <h1
+          data-title
+          className="mt-6 font-display text-display-section uppercase"
+        >
           {project.title}
         </h1>
-        <p className="mt-10 max-w-[52ch] text-lead text-text-muted">
+        <p data-para className="mt-10 max-w-[52ch] text-lead text-text-muted">
           {project.overview}
         </p>
       </div>
 
       <div className="mt-24 max-w-[62ch]">
         {project.body.map((paragraph) => (
-          <p key={paragraph} className="mt-10 text-body text-text-muted">
+          <p
+            key={paragraph}
+            data-para
+            className="mt-10 text-body text-text-muted"
+          >
             {paragraph}
           </p>
         ))}
@@ -68,15 +176,10 @@ export default function ProjectDetail({ project }: { project: Project }) {
           const Icon = linkIcons[link.label];
           return (
             <li key={link.label}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
-              >
+              <AccentLink href={link.href} external>
                 <Icon aria-hidden />
                 {link.label}
-              </a>
+              </AccentLink>
             </li>
           );
         })}
@@ -84,13 +187,12 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
       {/* router.back()이 아니라 링크 — 상세로 직접 진입한 방문자에게
           back()은 사이트 밖으로 나간다(§6.4) */}
-      <Link
-        href="/#work"
-        className="mt-24 flex w-fit items-center gap-2 font-mono text-meta uppercase text-text-muted hover:text-accent hover:underline hover:underline-offset-4 active:opacity-70"
-      >
-        <FiArrowLeft aria-hidden />
-        WORK
-      </Link>
+      <div className="mt-24">
+        <AccentLink href="/#work">
+          <FiArrowLeft aria-hidden />
+          WORK
+        </AccentLink>
+      </div>
     </main>
   );
 }

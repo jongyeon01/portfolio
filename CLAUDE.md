@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: Phase 4 완료(Project 목록 시퀀스 + 진행 게이지 + Flip 라우트 전환). 다음은 Phase 5 — Contact 시퀀스 + 상세 페이지 연출(§6.4).** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: Phase 5 완료(Contact 시퀀스 + 상세 페이지 연출). 다음은 Phase 6 — 마감(이미지 `width`/`height`·metadata·OG·성능 측정).** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
@@ -52,6 +52,9 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **ScrollSmoother 안에서 `position: sticky`는 죽는다** — 콘텐츠를 transform으로 옮겨 붙을 스크롤이 없다. 고정은 ScrollTrigger 핀으로 한다.
 - **요소가 보이는지를 `offsetHeight`로 재서 분기하지 않는다.** 태블릿 세로↔가로 회전은 MQ 3분기 중 **한 조건도 바꾸지 않아** `matchMedia`가 재실행되지 않는데 CSS의 `lg`는 바뀐다 — 측정 시점의 값이 굳는다. 폭으로 갈리는 JS 분기는 `MQ.wide`(= Tailwind `lg`와 **같은 1024**)를 쓴다.
 - **링크를 가로채는 `onClick`은 `event.button !== 0`도 본다.** modifier 4종만 보면 중클릭이 같은 탭 이동으로 퇴화한다 — `next/link`가 `which===2`를 따로 거르는데, 먼저 `preventDefault` 하면 그 방어에 닿지 못한다.
+- **진입 연출과 스크롤 연출은 진입선이 다르다.** 상세 제목은 전폭 16:9 히어로 밑에 있어 어느 데스크톱 높이에서도 접힘 언저리에 선다 — `top 85%`로 재면 1440×1080에서 42px 차이로 안 걸려 착지 직후 화면이 텅 빈다. **진입 연출은 `top bottom`**(화면에 걸리는 순간), 본문 같은 스크롤 콘텐츠만 `85%`.
+- **마그네틱은 `getBoundingClientRect()`를 그대로 쓰면 안 된다** — rect는 걸려 있는 transform을 포함해서, 그 중심으로 거리를 재면 요소가 자기 이동량을 되먹어 커서에서 계속 달아난다. 현재 `x`/`y`를 빼서 정지 좌표를 복원한 뒤 잰다.
+- **hover로만 보이는 SVG는 CSS가 기본을 잡는다**(`[data-underline]`의 `stroke-dashoffset`). JS가 초기화하기 전(하이드레이션 이전)과 GSAP가 아예 안 도는 reduced 분기에서 그어진 채 남는다.
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
 - **DrawSVG 대상에 `vector-effect="non-scaling-stroke"`를 붙이지 않는다.** `viewBox` 스케일이 비균등할 때(가로 막대는 항상 그렇다) 브라우저가 대시 길이를 `scaleY`로 나눠 패턴이 타일링되고 **막대가 여러 조각으로 끊긴다.** `stroke-width`는 px가 아니라 **사용자 단위**로 준다(가로선은 `scaleY`만 받는다).
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
@@ -65,7 +68,10 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 src/
   app/         layout.tsx(폰트 3종) page.tsx(메인 최종 골격) globals.css(토큰+타입스케일)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입), ProjectDetail(상세), Contact
+  components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입)
+               ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
+               Contact.tsx(리빌 드리프트+이메일 SplitText+마그네틱 COPY 버튼)
+               AccentLink.tsx(메타 링크 + DrawSVG 밑줄 — Contact·상세 공용, wireUnderlines 동봉)
                ProjectImage.tsx(대표 이미지 프레임 — 목록·상세 공용, Flip 전제)
                SmoothScroll.tsx(스무더 기동, 렌더 결과 없음)
                Preloader.tsx(진행률·커튼·잠금, wrapper 바깥 z-50)
