@@ -7,7 +7,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 **현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG(`projects.ts:31,50`), Live 링크가 `example.com`(`:40,56`)이다. 실데이터 투입 후 §9 성능을 재측정하고 미참조 `placeholder.webp`를 정리한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
-- **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지.
+- **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지 — **Phase 0~6 완료로 해제됨(맨 아래 항목 참조)**. 아래 Phase별 명령은 이제 이력이다.
 - 계획: `/oh-my-claudecode:plan` — 계획서 `.omc/plans/portfolio-gsap-plan.md`가 **단일 출처**
 - 실행: `/oh-my-claudecode:ralph` — Phase 단위. Phase가 직렬 의존이라 `/team`·`/autopilot`은 쓰지 않는다(`globals.css`·`lib/gsap.ts` 단일 출처 충돌)
 - **Phase별 실행 명령은 계획서 §7 표에 기록되어 있다.** 그 표를 따른다.
@@ -16,7 +16,9 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
   - 실제 사례(Phase 3): 진행 라인이 2~3조각으로 끊겼는데 `dasharray`·타이밍·기기 5종·콘솔을 다 재고 "전 항목 통과"로 보고했다. **수치는 전부 정상이었고** 깨진 곳은 렌더 단계라 DOM 값으로는 원리상 안 잡혔다.
 - 품질 사이클: `/oh-my-claudecode:ultraqa --build --lint` → `/oh-my-claudecode:verify`
 - 구조 문서화: `/oh-my-claudecode:deepinit`으로 CLAUDE.md 갱신(Phase 1 이후)
-- **계획서 밖 작업 금지.** 요구사항이 바뀌면 계획서를 먼저 갱신하고 착수한다.
+- **계획서 밖 작업 금지 — 단, Phase 0~6이 전부 끝난 지금은 해제된다(2026-08-05).** 전 Phase 완료 후의 개별 수정(연출 튜닝·버그·콘텐츠 교체)은 계획서 갱신 없이 바로 착수한다. `ralph`로 Phase를 다시 돌 필요도 없다. 계획서는 **완료된 설계 기록**으로 남기고, 지금부터의 변경은 `docs/history.md`에 적는다. 미완 Phase가 남은 작업이라면 종전대로 계획서를 먼저 갱신한다.
+  - 해제 후에도 유지되는 것: **§9 눈 검증 철칙**, 아래 핵심 원칙 전부, `npm run lint && npm run build` 무경고 통과.
+  - 구조를 바꾸는 변경(섹션 추가·스크롤 아키텍처 교체)은 여전히 계획서를 먼저 고친다. 해제 대상은 기존 골격 안에서의 수정이다.
 
 ## 개발 명령어
 Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `npm run lint`
