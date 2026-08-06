@@ -102,12 +102,21 @@ export default function Hero() {
         // reduced — 마크업이 이미 최종 상태다. 인계도 등록하지 않는다
         if (ctx.conditions?.reduced) return stopCursor;
 
-        const inner = el.querySelector<HTMLElement>("#hero-inner")!;
-        const headline = el.querySelector<HTMLElement>("#hero-headline")!;
-        const roleEl = el.querySelector<HTMLElement>("#hero-role")!;
-        const hintEl = el.querySelector<HTMLElement>("#hero-hint")!;
-        const subEl = el.querySelector<HTMLElement>("#hero-sub")!;
-        const ctaEl = el.querySelector<HTMLElement>("#hero-cta")!;
+        // 마크업에서 id가 사라지면 여기서 멈춘다. `!`로 단언하면 컴파일은
+        // 통과하고 null에 트윈이 걸려 Hero가 통째로 죽는다 — 연출만 건너뛰고
+        // 페이지는 살려 두는 쪽이 안전하다(진입 인계는 아래에서 해제한다)
+        const q = <T extends HTMLElement>(id: string) => el.querySelector<T>(id);
+        const inner = q("#hero-inner");
+        const headline = q("#hero-headline");
+        const roleEl = q("#hero-role");
+        const hintEl = q("#hero-hint");
+        const subEl = q("#hero-sub");
+        const ctaEl = q("#hero-cta");
+        // 등록을 건너뛰어도 프리로더는 멈추지 않는다 — releaseHeroIntro는
+        // intro가 null이면 그냥 빠져나온다(handoff.ts:37)
+        if (!inner || !headline || !roleEl || !hintEl || !subEl || !ctaEl) {
+          return stopCursor;
+        }
 
         let split: SplitText | undefined;
         let intro: GSAPTimeline | undefined;

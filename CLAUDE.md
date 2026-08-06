@@ -21,7 +21,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
   - 구조를 바꾸는 변경(섹션 추가·스크롤 아키텍처 교체)은 여전히 계획서를 먼저 고친다. 해제 대상은 기존 골격 안에서의 수정이다.
 
 ## 개발 명령어
-Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `npm run lint`
+`npm run dev` / `npm run build` / `npm start` / `npm run lint` / `npm test`(Vitest, 순수 로직만) / `npm run test:watch`. CI(`.github/workflows/ci.yml`)가 push·PR에서 lint → test → build를 같은 순서로 돌린다.
 
 ## 핵심 원칙
 - **ScrollSmoother·프리로더는 메인 `page.tsx`에서만 기동**한다. `layout.tsx`에 올리면 안 된다 — ScrollSmoother가 `body.style.height`를 잡고 `#smooth-content`에 transform을 거는데, 라우트 전환으로 content가 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. 상세는 네이티브 스크롤.
@@ -44,6 +44,9 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **Hero 앵커 버튼은 `href`를 남기고 `jump()`가 가로챈다(§6.1).** ScrollSmoother가 `body.style.height`를 잡는 순간 **네이티브 해시 앵커가 죽는다** — 역방향 Flip에서 이미 실측한 문제다(해시가 있어도 `scrollTop 0`). 스무더가 있으면 `smoother.scrollTo`, 없으면(모바일·reduced) `window.scrollTo`. **Contact의 목적지는 `#contact`가 아니라 `ScrollTrigger.maxScroll(window)`다** — 데스크톱에서 Contact는 wrapper 바깥 `fixed`라 문서 좌표가 없고, 커튼이 다 걷히는 지점이 곧 문서 끝이다. `href`를 지우면 안 된다(JS 없는 환경의 유일한 경로). 중클릭·modifier는 그대로 브라우저에 넘긴다.
 - **Hero에 요소를 추가하면 진입 타임라인에도 넣는다.** 타임라인 밖에 남으면 마크업 그대로라 **커튼이 걷히는 순간 그것만 먼저 보인다**(앵커 버튼에서 실측). 서브·힌트와 같은 `fromTo([subEl, ctaEl, hintEl])`에 얹는다 — 별도 트윈을 만들면 duration·ease가 갈라져 한 흐름으로 안 읽힌다.
 - **OG에 한글이 있으면 폰트 파일을 반드시 동봉한다.** `next/og`가 번들하는 건 `Geist-Regular.ttf`(라틴 전용) **하나뿐**이다. OG는 **빌드 머신에서 굽는 정적 PNG**라 로컬 macOS에서는 시스템 한글 폰트로 폴백해 멀쩡히 보이지만 **Vercel(리눅스) 배포본만 두부가 된다.** `src/app/og-display-kr.subset.ttf`(Black Han Sans 서브셋, 975KB→9.4KB)를 `fonts`로 넘긴다 — **`fonts`를 주면 satori 기본 폰트가 대체되므로 라틴 글자까지 같은 폰트에 넣어야** 이름·역할 줄이 살아남는다. 재생성 명령은 `docs/history.md`.
+- **`querySelector(...)!`를 쓰지 않는다.** `!`는 `strict`를 그 지점에서만 끈다 — 마크업에서 id를 지우면 **컴파일은 통과하고 null에 트윈이 걸려 연출이 통째로 죽는다**(프리로더에서는 커튼이 안 걷혀 K16 페일세이프 10초를 기다려야 화면이 나온다). 요소를 모아 잡고 하나라도 없으면 연출만 건너뛴다(`Hero.tsx`·`Preloader.tsx`의 널 가드). ESLint `@typescript-eslint/no-non-null-assertion`으로 못 박으려 했으나 `eslint.config.mjs`가 훅으로 보호돼 있어 **아직 규칙은 없다 — 사람이 지킨다.**
+- **테스트는 순수 로직만**(`src/**/*.test.ts`, Vitest). DOM·GSAP 연출은 §9 눈 검증이 맡는다 — jsdom으로 흉내 내면 통과해도 화면이 깨진 걸 못 잡는다. 현재 대상은 `cn()`의 토큰 병합(실제로 두 번 깨졌던 조합)과 `projects` 데이터 무결성(슬러그 유일성·썸네일 실재)이다.
+- **에러 화면은 `error.tsx`/`global-error.tsx`/`not-found.tsx` 3종.** Next 16의 에러 경계 prop은 `reset`이 아니라 **`retry`**다(구버전 문서와 다르다 — `node_modules/next/dist/docs/01-app/01-getting-started/10-error-handling.md`). `global-error.tsx`는 루트 layout을 **대체**하므로 자체 `<html>`/`<body>`가 필수고 layout이 주던 폰트 변수가 없다 — 그래서 거기서만 디스플레이 서체를 쓰지 않고 `globals.css`를 직접 import한다.
 - 애니메이션은 **GSAP만**. framer-motion·Lenis·three.js 등 추가 금지(스크롤은 ScrollSmoother).
 - 모션 상수는 `lib/gsap.ts` 단일 출처(`EASE`/`DUR`/`STAGGER`). 컴포넌트에 duration 리터럴 금지. UI 반응은 300ms 이하.
 - GSAP 호출은 전부 `useGSAP(() => {...}, { scope })` 안에서(React 19 Strict Mode 이중 마운트 대응).
@@ -95,8 +98,12 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 ## 프로젝트 트리
 ```
 .omc/plans/    portfolio-gsap-plan.md(계획서 단일 출처)
+.github/workflows/ci.yml(lint → test → build, 시크릿 없음)
+vitest.config.mts(@/ 별칭만, include는 src/**/*.test.ts)
 src/
   app/         layout.tsx(폰트 3종 + metadata/OG/twitter) page.tsx(메인 최종 골격)
+               error.tsx(라우트 에러 경계 — prop은 retry) global-error.tsx(layout 대체, html/body 자체 보유)
+               not-found.tsx(404 — notFound()와 없는 경로 공용)
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
@@ -112,12 +119,14 @@ src/
                Preloader.tsx(진행률·커튼·잠금, wrapper 바깥 z-50)
                ui/button.tsx(cva — accent/outline/bare × md/sm/none)
                ui/badge.tsx(cva — 데이터 표식, variant는 §13.8이 정한 하나뿐)
-  data/        profile.ts, projects.ts (값은 자리표시자)
+  data/        profile.ts, projects.ts (링크 3곳·썸네일 2장만 자리표시자, 나머지는 실데이터)
+               projects.test.ts(슬러그 유일성·썸네일 실재·링크 URL)
   lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer·canHover 쿼리)
                handoff.ts(프리로더 → Hero 타임라인 인계)
                flip-route.ts(목록 → 상세 Flip 클론 전환, body 직속 z-30)
                og.ts(OG 카드 전용 색·치수 — hex가 사는 유일한 JS 모듈)
                utils.ts(cn() — extendTailwindMerge로 커스텀 토큰 그룹 학습)
+               utils.test.ts(cn() 토큰 병합 — 실제로 깨졌던 조합만)
 public/projects/placeholder.webp
 docs/          history.md(작업 기록)
 ```

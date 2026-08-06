@@ -1,0 +1,24 @@
+# lint → test → build. 지금까지 이 순서를 매번 손으로 돌려 왔다.
+# 배포는 하지 않는다(Vercel이 별도로 가져간다) — 시크릿도 쓰지 않는다.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # OG 카드는 빌드 머신에서 구워진다 — 리눅스에서 한글 폰트가
+      # 깨지지 않는지 여기서 걸러진다(로컬 macOS에서는 폴백이 가려 준다)
+      - run: npm run build
