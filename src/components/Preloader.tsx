@@ -13,7 +13,7 @@ import {
 } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { releaseHeroIntro } from "@/lib/handoff";
+import { releaseHeroIntro, whenHeroPinned } from "@/lib/handoff";
 import { isReturning } from "@/lib/flip-route";
 
 /**
@@ -70,6 +70,29 @@ export default function Preloader() {
         ScrollTrigger.refresh();
       };
 
+      // 관통 핀이 설 때까지 잠금을 붙든다(P30). 커튼이 걷히는 즉시 열면
+      // 핀 없는 683ms 동안 스크롤할 수 있고, 그 뒤 핀이 생기며 문서가
+      // 120vh 늘어 화면이 위로 튄다 — 새로고침해야만 보이는 그 증상이다.
+      // 이 구간은 어차피 진입 애니메이션이 도는 중이라 볼 시간이지
+      // 스크롤할 시간이 아니다.
+      //
+      // **타이머가 반드시 있어야 한다**: 폰트 로드가 실패하면(K11 강제 퇴장)
+      // SplitText도 진입도 없어 핀 신호가 영영 오지 않는다. 그때 잠금이
+      // 남으면 페이지가 통째로 얼어붙는다 — 튐보다 훨씬 나쁘다
+      let unlocked = false;
+      const openScroll = () => {
+        if (unlocked) return;
+        unlocked = true;
+        unlock();
+      };
+      const unlockWhenPinned = () => {
+        const bail = gsap.delayedCall(DUR.hero * 2, openScroll);
+        whenHeroPinned(() => {
+          bail.kill();
+          openScroll();
+        });
+      };
+
       // 카운터와 진행 라인은 같은 값을 따른다. 갱신마다 현재값 → 목표값을
       // 트윈해 로드가 몰려도 숫자가 튀지 않게 한다
       const shown = { value: 0 };
@@ -119,14 +142,16 @@ export default function Preloader() {
         // reduced와 복귀 — 커튼도 카운터 트윈도 없이 즉시 걷는다.
         // 복귀는 Hero 진입도 건너뛴다(skip): 핀이 진입 완료 뒤에 생기는데,
         // 재생을 기다리면 그 0.9초 동안 되돌아갈 행의 좌표가 확정되지 않는다
+        // 이 둘은 핀을 기다리지 않는다. reduced엔 핀 자체가 없고(Hero가
+        // 조기 반환), 복귀는 landOnList의 스크롤 복원이 잠금 해제를 전제한다
         if (reduced || returning) {
           gsap.set(el, { autoAlpha: 0, display: "none" });
           releaseHeroIntro(returning);
-          unlock();
+          openScroll();
           return;
         }
 
-        const tl = gsap.timeline({ onComplete: unlock });
+        const tl = gsap.timeline({ onComplete: unlockWhenPinned });
 
         // 강제 퇴장이면 카운터를 100까지 채운 뒤에 커튼을 시작한다(K11)
         if (forced) {
