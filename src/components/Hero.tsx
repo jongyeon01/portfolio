@@ -211,8 +211,12 @@ export default function Hero() {
           // = 글자 크기의 4.4%. 클립 박스를 **위로만** 넓혀 여유를 준다 —
           // 아래 경계는 그대로라 chars가 아래에서 올라오는 마스킹은 살아 있고,
           // 음수 마진이 넓힌 만큼 되돌려 레이아웃은 그대로다.
-          // em은 h1 기준(1440에서 187px)이라 0.08em = 15px > 6.1px
-          gsap.set(split.masks, { paddingTop: "0.08em", marginTop: "-0.08em" });
+          // em은 h1이 아니라 **줄**의 크기를 따라야 하는데 마스크는 h1의
+          // font-size를 물려받는다 — lg 미만(--display-fill 0.85) 분기에서는
+          // 줄이 h1보다 1.4배 커서 0.08em으로는 모자랐다(500px 실측 여유 0.6px,
+          // 반올림 한 번에 잘릴 값). 최악 조합(공백 낀 2번째 줄, 잉크 0.069em)에
+          // 1.4배를 곱한 0.096em이 하한이라 0.12em으로 올린다
+          gsap.set(split.masks, { paddingTop: "0.12em", marginTop: "-0.12em" });
 
           // 핀은 진입을 기다리지 않는다(P30). 핀이 문서를 120vh 늘리므로,
           // 늦게 서면 프리로더가 스크롤을 연 뒤 핀이 설 때까지 좌표가 확정되지
@@ -310,11 +314,13 @@ export default function Hero() {
         {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
             간격 40px은 §13.5 간격 스케일 값 */}
         <div className="my-auto flex flex-col gap-10">
-          {/* role·헤드라인·서브는 한 덩어리로 읽히게 8px 등간격이다.
+          {/* role·헤드라인·서브는 한 덩어리로 읽히게 20px 등간격이다.
               gap 하나로 세 사이를 다 잡으려면 셋이 같은 부모여야 한다 —
               CTA만 바깥에 남아 40px(§13.5 간격 스케일)을 유지한다.
-              `gap-2`는 2px이 아니라 2 × 0.25rem = **8px**이다 */}
-          <div className="flex flex-col gap-2">
+              `gap-5`는 5px이 아니라 5 × 0.25rem = **20px**이다.
+              이 값이 눈에 그대로 보이는 건 아래 스팬의 잉크 트림 덕이다 —
+              트림이 없으면 line box와 잉크가 어긋나 위만 좁아 보인다 */}
+          <div className="flex flex-col gap-5">
             {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
             <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
               {roleLine}
@@ -335,7 +341,7 @@ export default function Hero() {
               id="hero-headline"
               className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.44]"
             >
-              {statement.map((line) => (
+              {statement.map((line, i) => (
                 <span
                   key={line.text}
                   style={
@@ -344,7 +350,22 @@ export default function Hero() {
                       "--display-char-width": line.charWidth,
                     } as CSSProperties
                   }
-                  className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""}`}
+                  className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""} ${
+                    // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
+                    // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.047em
+                    // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
+                    // 레이아웃 gap이 8px여도 눈에는 위 2.2px / 아래 25px로 보였다.
+                    // 행간을 키우는 건 해법이 아니다 — half-leading이 위아래에
+                    // 똑같이 붙어 두 gap이 나란히 커질 뿐 차이는 그대로다(실측 22.8px).
+                    // em은 **그 줄의** font-size 기준이라 줄마다 크기가 다른
+                    // .text-fit-display에 직접 걸어야 맞는다(h1은 크기가 다르다).
+                    // 줄 사이는 건드리지 않는다 — 그 밀착이 디스플레이 인상이다
+                    i === 0 ? "mt-[0.047em]" : ""
+                  } ${
+                    // 0.137em이 아니라 0.13em — 진입 중 마스크가 overflow:clip일 때
+                    // 딱 잉크 경계까지 깎으면 서브픽셀에 마지막 줄 밑동이 스친다
+                    i === statement.length - 1 ? "mb-[-0.13em]" : ""
+                  }`}
                 >
                   {line.text}
                 </span>
