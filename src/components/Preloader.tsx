@@ -201,7 +201,7 @@ export default function Preloader() {
       </span>
       {/* DrawSVG 전용 장식 라인 — src에서 직접 작성한 유일한 SVG다.
           non-scaling-stroke를 붙이면 안 된다: viewBox 스케일이 비균등이라
-          (scaleX 12.96 / scaleY 2) 브라우저가 대시 길이를 y 스케일로 나눠
+          (1440에서 scaleX 2.88 / scaleY 2) 브라우저가 대시 길이를 y 스케일로 나눠
           패턴이 타일링되고 막대가 여러 조각으로 끊긴다 */}
       <svg id="preloader-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden>
         <line x1="0" y1="0.5" x2="100" y2="0.5" />

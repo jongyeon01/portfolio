@@ -84,6 +84,7 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - 아이콘은 전부 `react-icons`. 직접 작성 SVG는 DrawSVG 장식 라인 전용.
 - **DrawSVG 대상에 `vector-effect="non-scaling-stroke"`를 붙이지 않는다.** `viewBox` 스케일이 비균등할 때(가로 막대는 항상 그렇다) 브라우저가 대시 길이를 `scaleY`로 나눠 패턴이 타일링되고 **막대가 여러 조각으로 끊긴다.** `stroke-width`는 px가 아니라 **사용자 단위**로 준다(가로선은 `scaleY`만 받는다).
 - **OG 색만 `lib/og.ts`에 hex로 산다** — satori는 CSS 변수도 Tailwind 유틸도 못 읽고 인라인 리터럴만 이해한다. `.ts`에 격리해 §9의 `--include=*.tsx` hex 검사가 실제 UI 파일에 대해 유효하게 남긴다. **값의 단일 출처는 여전히 `globals.css`** — 한쪽을 바꾸면 둘 다 바꾼다. **OG 빌드에서 폰트를 네트워크로 받지 않는다**(빌드가 네트워크에 의존하면 오프라인 배포가 깨진다).
+- **프리로더 카운터 크기를 건드리면 LCP 요소가 바뀐다.** 계획서 K12는 카운터를 LCP 요소로 삼아 지표를 프리로더 첫 프레임(67ms)에 고정했는데, 크기를 줄이면 그 자리가 커튼 뒤에 있는 `#hero-sub`으로 넘어가 **LCP가 2212ms가 된다**(실측, 기준 2.5s에 마진 288ms). 카운터가 LCP를 되찾는 하한은 95px다. 크기를 더 줄일 때는 §9 LCP를 반드시 다시 잰다.
 - **성능 측정 시 CPU 스로틀링이 실제로 걸렸는지 확인한다.** 고정 연산 루프를 1x/4x에서 재서 비율로 검증한다(실측 17ms vs 69ms = 4.06배). 검증 없이 잰 FPS는 무의미하다. **Next 16 Turbopack 빌드는 라우트별 JS 크기를 출력하지 않는다** — `performance.getEntriesByType('resource')`의 `encodedBodySize` 합으로 잰다.
 - **`ProjectImage`는 `fill`이라 `width`/`height`를 주지 않는다**(상호 배타). CLS 방어는 프레임의 `aspect-video`가 맡는다. `priority`는 **상세 히어로에만** — 목록 이미지는 접힘 밖이라 lazy가 맞고, 붙이면 LCP 요소(Hero 타이포)와 대역폭을 다툰다.
 - **이미지: `next/image` + `unoptimized`, `public/projects/*.webp`는 사전 최적화.** 프리로더가 재는 URL과 실제 렌더 URL이 같아야 진행률이 화면과 일치한다 — `/_next/image?url=...` 경유 시 같은 이미지를 두 번 받고 진행률이 무의미해진다.
