@@ -62,8 +62,11 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
  * Hero (§6.1) — 풀뷰포트, 타이포그래피 전용(이미지 없음).
  * 등장 트리거는 마운트가 아니라 프리로더 퇴장이다. 타임라인을 paused로
  * 만들어 handoff에 등록하고, 프리로더가 커튼 도중에 재생시킨다.
- * 관통(pin+scrub)은 진입이 끝난 뒤에 만든다 — 진입 중에 걸면 스크럽이
- * 날아가는 chars의 중간값을 시작값으로 굳힌다.
+ * 관통은 핀과 스크럽을 **떼어서** 건다(P30). 핀은 폰트 정착 직후 즉시 —
+ * 문서 높이(+120vh)를 처음부터 확정해야 스크롤이 흘러도 좌표가 재해석되지
+ * 않는다. 스크럽만 진입 뒤로 미룬다 — 진입 중에 걸면 날아가는 chars의
+ * 중간값을 시작값으로 굳히기 때문이다. 진입 도중 스크롤이 들어오면
+ * takeOver()가 진입을 즉시 끝내고 스크럽에 넘긴다.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -108,12 +111,14 @@ export default function Hero() {
         let split: SplitText | undefined;
         let intro: GSAPTimeline | undefined;
         let exit: GSAPTimeline | undefined;
+        let pin: ScrollTrigger | undefined;
         let hint: GSAPTween | undefined;
         let cancelled = false;
 
-        // 진입이 끝난 뒤 — 힌트 왕복과 관통을 건다
+        // 진입이 끝났거나(정상) 진입 도중 스크롤이 들어왔을 때(인계) 관통을 건다.
+        // 두 경로가 다 지나므로 멱등이어야 한다 — exit이 이미 있으면 즉시 반환
         function buildExit() {
-          if (cancelled || !split) return;
+          if (cancelled || exit || !split) return;
 
           // 마스크는 진입(yPercent 110→0) 전용이다. 관통까지 남겨두면
           // 위로 날아가는 chars를 잘라 §6.1의 '흩어짐'을 가리고, 그 직사각형
@@ -129,21 +134,18 @@ export default function Hero() {
             yoyo: true,
           });
 
-          // 사라지는 게 아니라 관통해 들어간다 — scrub이라 속도는 사용자 것이다
+          // 사라지는 게 아니라 관통해 들어간다 — scrub이라 속도는 사용자 것이다.
+          // **핀은 여기 없다(P30).** 핀은 위에서 이미 세웠다 — 핀이 문서를
+          // 120vh 늘리는데 그게 늦게 서면 그 사이 스크롤이 핀 없는 좌표로 흐르다가
+          // 핀이 서는 순간 스크럽 진행률로 재해석돼 글자가 위로 튄다.
+          // 같은 trigger·start·end에 ScrollTrigger 둘을 거는 건 정상이다 —
+          // 핀과 스크럽은 서로 독립이다
+          // ScrollTrigger를 새로 만들지 않고 **핀의 진행률로 직접 돌린다**.
+          // 같은 요소에 두 번째 트리거를 걸면 `top top`이 영영 안 걸린다 —
+          // 핀이 이미 요소를 화면 top에 붙박아 두기 때문이다(실측: scale 1 고정).
+          // paused 타임라인 + progress 대입은 scrub: true와 같다(지연 0)
           exit = gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "+=120%",
-                pin: true,
-                scrub: true,
-                // 이 핀이 뒤 섹션의 좌표를 통째로 밀어낸다. refresh는 모든 핀을
-                // 되돌린 상태에서 측정하므로, 우선순위를 주지 않으면 Projects가
-                // 핀 없는 문서를 재고 좌표가 120vh 어긋난 채 굳는다(실측)
-                refreshPriority: 1,
-              },
-            })
+            .timeline({ paused: true })
             // 두 트윈의 길이를 맞춘다 — scrub은 타임라인 전체를 핀 거리에
             // 매핑하는데, chars는 stagger만큼 길어지고(hero+scatter) inner가
             // 그보다 짧으면 화면이 핀 끝보다 먼저 비어 그 차이만큼 검정이 남는다
@@ -166,13 +168,18 @@ export default function Hero() {
               "<",
             );
 
-          // 이 핀이 문서를 120vh 늘린다. 먼저 만들어진 트리거(Projects)는
-          // 그만큼 낡은 좌표를 들고 있으므로 다시 재운다 — 데스크톱은 Contact의
-          // ResizeObserver가 우연히 겸했지만 터치 분기엔 그게 없어 목록 게이지가
-          // 처음부터 100%로 굳었다(실측 1024 coarse: 트리거 start 768, 실제 1690).
-          // 여기는 onComplete 안이라 티커가 도는 중이다 — 같은 프레임에 부르면
-          // 핀 스페이서가 아직 레이아웃에 반영되지 않아 같은 값이 다시 나온다
-          requestAnimationFrame(() => ScrollTrigger.refresh());
+        }
+
+        /**
+         * 진입 도중에 스크롤이 들어오면 진입을 즉시 끝내고 스크럽에 넘긴다(P30).
+         * 기다리면 그동안 쌓인 진행률이 스크럽 생성 순간 한 프레임에 반영돼
+         * 글자가 튄다. progress(1)은 onComplete를 부르지 않으므로 직접 잇는다
+         * (handoff.ts의 finish()와 같은 이유).
+         */
+        function takeOver() {
+          if (cancelled || exit || !intro) return;
+          intro.progress(1);
+          buildExit();
         }
 
         // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
@@ -182,6 +189,31 @@ export default function Hero() {
           if (cancelled) return;
 
           split = SplitText.create(headline, { type: "lines,chars", mask: "lines" });
+
+          // 핀은 진입을 기다리지 않는다(P30). 핀이 문서를 120vh 늘리므로,
+          // 늦게 서면 프리로더가 스크롤을 연 뒤 핀이 설 때까지 좌표가 확정되지
+          // 않는다(실측 구멍 666ms) — 그 사이 스크롤은 핀 없는 문서를 타고
+          // 흐르다가 핀이 서는 순간 스크럽 진행률로 재해석돼 글자가 위로 튄다.
+          // 스크럽만 진입 뒤로 미룬다 — 그건 '중간값이 시작값으로 굳는' 별개 문제다
+          pin = ScrollTrigger.create({
+            trigger: el,
+            start: "top top",
+            end: "+=120%",
+            pin: true,
+            // 이 핀이 뒤 섹션의 좌표를 통째로 밀어낸다. refresh는 모든 핀을
+            // 되돌린 상태에서 측정하므로, 우선순위를 주지 않으면 Projects가
+            // 핀 없는 문서를 재고 좌표가 120vh 어긋난 채 굳는다(실측)
+            refreshPriority: 1,
+            onUpdate: (self) => {
+              takeOver();
+              exit?.progress(self.progress);
+            },
+          });
+
+          // 같은 프레임에 부르면 핀 스페이서가 아직 레이아웃에 반영되지 않아
+          // 같은 값이 다시 나온다. 데스크톱은 Contact의 ResizeObserver가 우연히
+          // 겸했지만 터치 분기엔 그게 없어 목록 게이지가 100%로 굳었다(실측)
+          requestAnimationFrame(() => ScrollTrigger.refresh());
 
           intro = gsap
             .timeline({ paused: true, onComplete: buildExit })
@@ -224,6 +256,7 @@ export default function Hero() {
           cancelled = true;
           stopCursor?.();
           registerHeroIntro(null);
+          pin?.kill();
           exit?.scrollTrigger?.kill();
           exit?.kill();
           intro?.kill();
