@@ -1,17 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  gsap,
-  useGSAP,
-  ScrollSmoother,
-  ScrollTrigger,
-  SplitText,
-  DUR,
-  EASE,
-  STAGGER,
-} from "@/lib/gsap";
-import { profile } from "@/data/profile";
+import { gsap, useGSAP, ScrollSmoother, ScrollTrigger, DUR, EASE } from "@/lib/gsap";
 import { projects } from "@/data/projects";
 import { releaseHeroIntro } from "@/lib/handoff";
 import { isReturning } from "@/lib/flip-route";
@@ -31,7 +21,6 @@ export default function Preloader() {
       const el = root.current;
       if (!el) return;
 
-      const labelEl = el.querySelector<HTMLElement>("#preloader-label")!;
       const countEl = el.querySelector<HTMLElement>("#preloader-count")!;
       const lineEl = el.querySelector<SVGLineElement>("#preloader-line line")!;
       const wrapper = document.querySelector<HTMLElement>("#smooth-wrapper");
@@ -95,19 +84,6 @@ export default function Preloader() {
 
       gsap.set(lineEl, { drawSVG: "0% 0%" });
 
-      if (!reduced) {
-        // 세로 이동 없이 시차 페이드만 — 등폭 서체에서 글자별 y 오프셋은
-        // baseline을 무너뜨려 라벨이 계단처럼 물결친다(visual-verdict 지적).
-        // 모노 라벨은 정렬 자체가 정보다
-        const labelSplit = SplitText.create(labelEl, { type: "chars" });
-        gsap.from(labelSplit.chars, {
-          autoAlpha: 0,
-          duration: DUR.base,
-          ease: EASE.settle,
-          stagger: STAGGER.char,
-        });
-      }
-
       const started = performance.now();
       let exited = false;
 
@@ -142,7 +118,7 @@ export default function Preloader() {
           );
         }
 
-        tl.to([labelEl, countEl], {
+        tl.to(countEl, {
           y: -40,
           autoAlpha: 0,
           duration: DUR.base,
@@ -220,9 +196,6 @@ export default function Preloader() {
 
   return (
     <div id="preloader" ref={root}>
-      <p id="preloader-label" className="font-mono text-meta uppercase text-text-muted">
-        {profile.name} — {profile.role}
-      </p>
       <span id="preloader-count" className="font-display" role="status" aria-live="polite">
         00
       </span>
