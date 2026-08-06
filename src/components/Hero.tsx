@@ -14,7 +14,7 @@ import {
   STAGGER,
 } from "@/lib/gsap";
 import { profile, statement } from "@/data/profile";
-import { registerHeroIntro, notifyHeroPinned } from "@/lib/handoff";
+import { registerHeroIntro } from "@/lib/handoff";
 import { buttonVariants } from "@/components/ui/button";
 
 /**
@@ -172,12 +172,7 @@ export default function Hero() {
           // 처음부터 100%로 굳었다(실측 1024 coarse: 트리거 start 768, 실제 1690).
           // 여기는 onComplete 안이라 티커가 도는 중이다 — 같은 프레임에 부르면
           // 핀 스페이서가 아직 레이아웃에 반영되지 않아 같은 값이 다시 나온다
-          // refresh까지 끝난 '뒤'에 신호한다 — 프리로더가 이 신호로 스크롤을
-          // 여는데, 좌표가 확정되기 전에 열면 막으려던 튐이 그대로 남는다(P30)
-          requestAnimationFrame(() => {
-            ScrollTrigger.refresh();
-            notifyHeroPinned();
-          });
+          requestAnimationFrame(() => ScrollTrigger.refresh());
         }
 
         // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
