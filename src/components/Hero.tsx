@@ -22,6 +22,35 @@ import { buttonVariants } from "@/components/ui/button";
 const roleLine = `${profile.nameKo} — ${profile.role}`;
 
 /**
+ * role 라벨 양옆 장식 라인 — DrawSVG 전용이라 직접 작성한 SVG다(아이콘은
+ * react-icons 규칙의 예외 조항).
+ *
+ * `non-scaling-stroke`를 붙이면 안 된다: `preserveAspectRatio="none"`이라
+ * 스케일이 비균등한데(가로선은 늘 그렇다) 브라우저가 대시 길이를 세로
+ * 스케일로 나눠 패턴이 타일링되고 막대가 여러 조각으로 끊긴다(프리로더
+ * 진행 라인에서 실측한 함정).
+ * `strokeWidth`는 px가 아니라 **사용자 단위**다 — viewBox 높이 1이 렌더
+ * 높이 1px(`h-px`)에 대응해 1이 곧 1px이다.
+ *
+ * CSS 기본은 실선이다. 초기값을 여기서 `gsap.set`으로 감추면 하이드레이션
+ * 이전과 GSAP이 아예 안 도는 reduced 분기에서 선이 영영 안 보인다 —
+ * 감추는 일은 진입 타임라인의 `fromTo`가 그 안에서만 한다.
+ */
+function RoleLine({ side }: { side: "left" | "right" }) {
+  return (
+    <svg
+      data-role-line={side}
+      className="h-px max-w-12 flex-1 stroke-accent"
+      viewBox="0 0 100 1"
+      preserveAspectRatio="none"
+      aria-hidden
+    >
+      <line x1="0" y1="0.5" x2="100" y2="0.5" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/**
  * Hero 앵커 버튼의 스크롤(§6.1). href는 마크업에 남겨 JS 없이도 동작하게 두고,
  * 여기서는 가로채서 직접 옮긴다 — ScrollSmoother가 body.style.height를 잡는
  * 순간 **네이티브 해시 앵커가 죽는다**(역방향 Flip에서 실측: 해시가 있어도
@@ -113,6 +142,12 @@ export default function Hero() {
         const inner = q("#hero-inner");
         const headline = q("#hero-headline");
         const roleEl = q("#hero-role");
+        // 장식이라 없어도 Hero는 살아야 한다 — 아래 필수 가드에 넣지 않고
+        // 진입 타임라인에서 둘 다 있을 때만 트윈을 얹는다.
+        // q()는 HTMLElement로 제약돼 있어 SVG는 따로 잡는다
+        const [lineL, lineR] = el.querySelectorAll<SVGLineElement>(
+          "[data-role-line] line",
+        );
         const hintEl = q("#hero-hint");
         const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
@@ -277,6 +312,19 @@ export default function Hero() {
               `-=${DUR.base}`,
             );
 
+          // 장식 라인은 role 스크램블과 같은 시점(0)에 **가운데에서 바깥으로**
+          // 그어진다. 체이닝 밖에 두는 건 조건부라서다 — 절대 위치 0을 주면
+          // "<"와 같은 자리에 붙는다.
+          // 왼쪽은 끝(100%)에서 시작해 0%까지 되감고, 오른쪽은 0%에서 100%로
+          // 뻗는다. 그래서 둘이 텍스트에서 멀어지는 한 동작으로 읽힌다.
+          // set이 아니라 fromTo인 이유는 RoleLine 주석 참조 — 초기값이 트윈
+          // 안에만 있어야 GSAP이 안 도는 분기에서 선이 남는다
+          if (lineL && lineR) {
+            const draw = { duration: DUR.hero, ease: EASE.settle };
+            intro.fromTo(lineL, { drawSVG: "100% 100%" }, { drawSVG: "0% 100%", ...draw }, 0);
+            intro.fromTo(lineR, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", ...draw }, 0);
+          }
+
           registerHeroIntro(intro);
         });
 
@@ -321,10 +369,23 @@ export default function Hero() {
               이 값이 눈에 그대로 보이는 건 아래 스팬의 잉크 트림 덕이다 —
               트림이 없으면 line box와 잉크가 어긋나 위만 좁아 보인다 */}
           <div className="flex flex-col gap-5">
-            {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
-            <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
-              {roleLine}
-            </p>
+            {/* role 라벨 — 양옆으로 accent 장식 라인이 뻗는다.
+                진입에서 ScrambleText가 이 문자열로 정착하므로 텍스트를
+                **직접 담는 요소**가 #hero-role이어야 한다(래퍼에 id를 옮기면
+                스크램블이 선까지 통째로 갈아치운다).
+                선은 flex-1이라 남는 폭을 먹되 max-w-12에서 멈춘다 — 375처럼
+                좁은 화면에서는 알아서 줄어들어 텍스트(실측 251px)를 밀지 않는다.
+                텍스트에 shrink-0을 줘 선이 먼저 양보하게 한다 */}
+            <div className="flex items-center justify-center gap-3">
+              <RoleLine side="left" />
+              <p
+                id="hero-role"
+                className="shrink-0 font-mono text-meta uppercase text-accent"
+              >
+                {roleLine}
+              </p>
+              <RoleLine side="right" />
+            </div>
             {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
                 넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
                 글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.

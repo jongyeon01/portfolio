@@ -43,6 +43,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **Hero의 `--display-fill`은 `lg`로 갈린다 — 폭이 아니라 세로 예산 때문이다.** 한글 3줄은 라틴보다 훨씬 높아 1440×900에서 0.85면 헤드라인이 525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침). 좁은 화면은 3줄이 작아 세로가 남으므로 0.85 그대로 — `lg`에서는 폭의 37%만 쓴다. **기준 뷰포트는 900이 아니라 720이다.** 앵커 버튼(83px)이 들어온 뒤 1280×720에서 `lg:0.48`은 예산을 정확히 0으로 만든다(실측 heroH 720 = vh 720, role 바로 밑에 헤드라인이 붙는다). `lg:0.44`라야 720에서 13px, 900에서 55px이 남는다.
 - **Hero 세로 배치에 `justify-between`을 쓰지 않는다.** 남는 세로를 role↔헤드라인과 CTA↔SCROLL에 통째로 나눠 넣기 때문에 **뷰포트가 높을수록 라벨이 헤드라인에서 멀어진다**(1440×1200에서 150px 이상 — 사용자 제보). 텍스트 3종(role·헤드라인·서브)을 한 부모에 넣어 `gap-5`(20px) 등간격으로 묶고, 그 묶음에 `my-auto`를 걸어 남는 세로를 **묶음 바깥**으로 몬다(SCROLL은 그래도 바닥에 선다). CTA만 바깥에 남아 40px(§13.5 간격 스케일)을 유지한다. **하한은 1280×720이다** — gap 20/20/40일 때 CTA↔SCROLL이 18.6px 남는다(8/8/40이던 시절엔 35.3px, 24/40/40이던 시절엔 7px이었다). 여기서 더 벌리면 SCROLL이 하단 패딩을 먹고 밀려난다.
 - **헤드라인 gap은 잉크 기준으로 트림해야 눈에 보인다(P31).** `line-height: 0.85`는 line box를 잉크와 어긋나게 만든다 — 실측(1280) 잉크가 박스 위로 0.047em 넘치고, 디센더 없는 한글이라 아래로는 0.137em이 빈 공간이다. 그래서 레이아웃 gap이 위아래 똑같이 8px이어도 **눈에는 위 2.2px / 아래 25px**로 보였다(사용자 제보). **행간을 키우는 건 해법이 아니다** — half-leading이 위아래에 똑같이 붙어 두 gap이 나란히 커질 뿐 차이 22.8px는 그대로고, 헤드라인이 51.7px 높아져 720에서 `--display-fill`까지 줄여야 한다. 대신 **바깥 두 모서리만** 마진으로 상쇄한다: 첫 줄 `mt-[0.047em]`, 마지막 줄 `mb-[-0.13em]`(0.137이 아닌 건 진입 중 `overflow: clip`에 밑동이 스치지 않게 남긴 여유). **`em`은 h1이 아니라 그 줄의 `.text-fit-display`에 걸어야 한다** — 줄마다 font-size가 다르고 h1은 또 다른 값이라 기준이 어긋난다. 줄 사이는 건드리지 않는다(그 밀착이 디스플레이 인상이다). **문구·행간을 바꾸면 `measureText`로 다시 잰다.**
+- **Hero role 라벨은 배지가 아니라 양옆 DrawSVG 라인이다.** 레퍼런스(k3studios.ae)를 그대로 옮기면 §13.8 배지 규격과 형태가 겹쳐 인상이 남의 것이 된다 — 대신 이 레포에 이미 있는 언어(프리로더 진행 라인·`AccentLink` 밑줄의 DrawSVG)를 재사용한다. 선은 `flex-1 max-w-12`라 남는 폭을 먹되 48px에서 멈추고 좁은 화면에서는 알아서 줄어든다(텍스트는 `shrink-0`, 실측 폭 217px). 진입에서 **가운데에서 바깥으로** 그어진다 — 왼쪽은 `100% 100%` → `0% 100%`, 오른쪽은 `0% 0%` → `0% 100%`. 글자·선 모두 accent.
 - **Hero role 라벨의 한글 이름은 `profile.nameKo`, OG는 `profile.name`(라틴).** 같은 값으로 합치면 안 된다 — OG 서브셋 TTF에는 한글이 statement 문구 글자만 들어 있어 `김종연`이 **리눅스 빌드에서만 두부**가 된다. 라벨 문자열은 마크업과 ScrambleText 목표가 **같은 상수**(`roleLine`)여야 한다 — 갈라 두면 스크램블이 끝난 뒤 다른 문자열로 굳는다.
 - **Hero 앵커 버튼은 `href`를 남기고 `jump()`가 가로챈다(§6.1).** ScrollSmoother가 `body.style.height`를 잡는 순간 **네이티브 해시 앵커가 죽는다** — 역방향 Flip에서 이미 실측한 문제다(해시가 있어도 `scrollTop 0`). 스무더가 있으면 `smoother.scrollTo`, 없으면(모바일·reduced) `window.scrollTo`. **Contact의 목적지는 `#contact`가 아니라 `ScrollTrigger.maxScroll(window)`다** — 데스크톱에서 Contact는 wrapper 바깥 `fixed`라 문서 좌표가 없고, 커튼이 다 걷히는 지점이 곧 문서 끝이다. `href`를 지우면 안 된다(JS 없는 환경의 유일한 경로). 중클릭·modifier는 그대로 브라우저에 넘긴다.
 - **Hero에 요소를 추가하면 진입 타임라인에도 넣는다.** 타임라인 밖에 남으면 마크업 그대로라 **커튼이 걷히는 순간 그것만 먼저 보인다**(앵커 버튼에서 실측). 서브·힌트와 같은 `fromTo([subEl, ctaEl, hintEl])`에 얹는다 — 별도 트윈을 만들면 duration·ease가 갈라져 한 흐름으로 안 읽힌다.
@@ -116,7 +117,7 @@ src/
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼)
+  components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉)
                Projects(목록 시퀀스+게이지+Flip 진입)
                ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
                Contact.tsx(리빌 드리프트+이메일 SplitText+마그네틱 COPY 버튼)
