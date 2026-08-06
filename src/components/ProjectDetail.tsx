@@ -9,6 +9,7 @@ import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { flipToList } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
+import { Badge } from "@/components/ui/badge";
 import type { Project } from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
@@ -188,13 +189,15 @@ export default function ProjectDetail({ project }: { project: Project }) {
         ))}
       </div>
 
+      {/* 목록 의미는 <li>가, 표식 규격은 Badge가 갖는다 — 배지가 <li>를
+          겸하면 스택이 목록이라는 정보가 마크업에서 사라진다(§13.8).
+          <li>의 flex는 장식이 아니다: 배지가 inline-block이라 <li> 안에서
+          베이스라인에 앉고 디센더 공간이 2px 남는다(실측 li 27 대 배지 25).
+          변환 전에는 <li> 자신이 배지라 없던 틈이다 */}
       <ul className="mt-24 flex flex-wrap gap-2">
         {project.stack.map((tag) => (
-          <li
-            key={tag}
-            className="rounded-[5px] border border-accent/25 bg-accent/[0.07] px-2 py-1 font-mono text-micro uppercase"
-          >
-            {tag}
+          <li key={tag} className="flex">
+            <Badge>{tag}</Badge>
           </li>
         ))}
       </ul>

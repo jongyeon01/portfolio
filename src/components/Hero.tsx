@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { FiArrowDown } from "react-icons/fi";
 import {
   gsap,
   useGSAP,
   SplitText,
   ScrollTrigger,
+  ScrollSmoother,
   MQ,
   DUR,
   EASE,
@@ -14,6 +15,48 @@ import {
 } from "@/lib/gsap";
 import { profile, statement } from "@/data/profile";
 import { registerHeroIntro } from "@/lib/handoff";
+import { buttonVariants } from "@/components/ui/button";
+
+/**
+ * Hero 앵커 버튼의 스크롤(§6.1). href는 마크업에 남겨 JS 없이도 동작하게 두고,
+ * 여기서는 가로채서 직접 옮긴다 — ScrollSmoother가 body.style.height를 잡는
+ * 순간 **네이티브 해시 앵커가 죽는다**(역방향 Flip에서 실측: 해시가 있어도
+ * scrollTop 0). 스무더가 없으면(모바일·reduced) 네이티브 스크롤이 맞다.
+ */
+function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
+  // 중클릭·modifier는 브라우저에 넘긴다 — 먼저 preventDefault 하면
+  // 새 탭 열기가 같은 탭 이동으로 퇴화한다
+  if (
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  event.preventDefault();
+
+  // Contact는 데스크톱에서 wrapper 바깥 fixed라 **문서 좌표가 없다**(§5.3).
+  // 커튼이 다 걷힌 지점 = 문서 끝이 곧 목적지다. 모바일은 흐름상 마지막
+  // 요소라 어차피 같은 값이 나온다
+  const toEnd = target === "#contact";
+  const smoother = ScrollSmoother.get();
+
+  if (smoother) {
+    smoother.scrollTo(toEnd ? ScrollTrigger.maxScroll(window) : target, true);
+    return;
+  }
+
+  const el = document.querySelector<HTMLElement>(target);
+  const top = toEnd
+    ? ScrollTrigger.maxScroll(window)
+    : (el?.getBoundingClientRect().top ?? 0) + window.scrollY;
+  // reduced는 즉시 이동 — CSS의 scroll-behavior:auto는 이 인자를 못 덮는다
+  window.scrollTo({
+    top,
+    behavior: window.matchMedia(MQ.reduced).matches ? "auto" : "smooth",
+  });
+}
 
 /**
  * Hero (§6.1) — 풀뷰포트, 타이포그래피 전용(이미지 없음).
@@ -218,12 +261,15 @@ export default function Hero() {
               채움(--display-fill)이 폭에 따라 갈리는 건 **세로 예산** 때문이다:
               한글 3줄은 라틴보다 훨씬 높아, 1440×900에서 0.85면 헤드라인이
               525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침).
-              0.58이면 435px로 내려와 위아래 45px씩 남는다. 좁은 화면은 3줄이
-              작아 세로가 남으므로 0.85 그대로 — 0.58이면 폭의 49%만 쓴다.
+              0.44면 331px로 내려와 위아래 55px씩 남는다. 좁은 화면은 3줄이
+              작아 세로가 남으므로 0.85 그대로 — 0.44면 폭의 37%만 쓴다.
+              **기준 높이는 900이 아니라 720이다.** 앵커 버튼이 83px을 먹어
+              1280×720에서 0.48은 예산을 정확히 0으로 만든다(실측 heroH 720 =
+              vh 720, role 바로 밑에 헤드라인이 붙는다). 0.44라야 13px 남는다.
               accent 그라디언트는 정확히 한 줄(§13.8) */}
           <h1
             id="hero-headline"
-            className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.58]"
+            className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.44]"
           >
             {statement.map((line) => (
               <span
@@ -249,6 +295,28 @@ export default function Hero() {
           >
             {profile.intro}
           </p>
+
+          {/* 두 목적지로 바로 가는 앵커(§13.9). href를 그대로 남겨 JS가 죽어도
+              동작하고, jump()가 스무더 유무에 따라 가로챈다.
+              <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
+              건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
+              accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
+          <div className="flex flex-wrap justify-center gap-4">
+            <a
+              href="#work"
+              onClick={(event) => jump(event, "#work")}
+              className={buttonVariants()}
+            >
+              PROJECT
+            </a>
+            <a
+              href="#contact"
+              onClick={(event) => jump(event, "#contact")}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              CONTACT
+            </a>
+          </div>
         </div>
 
         {/* 힌트만 중앙 — 좌측 축은 콘텐츠 전용이다(§13.5 P18).
