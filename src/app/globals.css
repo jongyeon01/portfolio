@@ -371,6 +371,27 @@ body {
   background-clip: text;
 }
 
+/* background-clip:text의 **배경은 border box까지만** 칠해진다. Hero 헤드라인은
+   line-height 0.85라 잉크가 line box 위로 0.047em(1280 실측 5.8px) 넘치는데,
+   그 밴드에는 칠할 배경이 없고 color가 transparent라 대체 색도 없다 →
+   **글자 윗면이 잘린 채 렌더된다**(3배 확대 대조 실측: ㅇ의 둥근 머리가
+   직선으로 잘렸다가 패딩을 주자 복원). 흰 줄은 color로 칠해져 멀쩡하고
+   accent 줄만 이 경로를 타서 한 줄만 잘려 보인다(사용자 제보).
+   배경 박스를 위로만 넓히고 음수 마진이 레이아웃을 되돌린다.
+   **분할 전(span)과 분할 후(char) 둘 다 필요하다** — 배경은 요소마다
+   자기 박스로 칠하므로 실제로 글자를 그리는 쪽에 있어야 한다.
+   em이 자기 font-size라 기준이 정확하다(마스크 패딩은 h1 크기를 물려받아
+   1.4배 어긋났던 것과 다르다). 아래쪽은 잉크가 박스 안 0.137em이라 남아돈다.
+   #hero-headline 한정 — 이 문제는 line-height 1 미만 티어에서만 생기고
+   .text-gradient-accent는 Contact 이메일·통계에도 쓰인다.
+   accent가 **첫 줄**이 되면 Hero.tsx의 mt-[0.047em](@layer utilities)과
+   여기 margin-top이 충돌하고 레이어 밖인 이쪽이 이긴다 — 문구를 바꿀 때 확인 */
+#hero-headline .text-gradient-accent,
+#hero-headline .text-gradient-accent > * {
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
