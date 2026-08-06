@@ -107,6 +107,7 @@ export default function Hero() {
         const roleEl = el.querySelector<HTMLElement>("#hero-role")!;
         const hintEl = el.querySelector<HTMLElement>("#hero-hint")!;
         const subEl = el.querySelector<HTMLElement>("#hero-sub")!;
+        const ctaEl = el.querySelector<HTMLElement>("#hero-cta")!;
 
         let split: SplitText | undefined;
         let intro: GSAPTimeline | undefined;
@@ -237,7 +238,7 @@ export default function Hero() {
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
             .fromTo(
-              [subEl, hintEl],
+              [subEl, ctaEl, hintEl],
               { autoAlpha: 0, y: 16 },
               {
                 autoAlpha: 1,
@@ -334,7 +335,9 @@ export default function Hero() {
               <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
               건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
               accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
-          <div className="flex flex-wrap justify-center gap-4">
+          {/* 진입에서 서브·힌트와 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
+              마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
+          <div id="hero-cta" className="flex flex-wrap justify-center gap-4">
             <a
               href="#work"
               onClick={(event) => jump(event, "#work")}
