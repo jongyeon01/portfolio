@@ -199,9 +199,13 @@ export default function Contact() {
     { scope: root },
   );
 
-  // 중앙 축(§13.5 P18)
+  // 좌측 축 — Hero와 Contact가 둘 다 중앙이면 페이지 전체가 대칭으로 굳는다.
+  // Projects와 축을 맞춰 중앙 정렬은 Hero 하나만 남긴다. 이메일은 거터를
+  // 가득 채우는 전폭이라 정렬의 영향을 받지 않는다.
+  // max-w-content를 걸지 않는다 — 이메일이 100vw로 크기를 역산하므로
+  // 컨테이너를 씌우면 글자가 컨테이너를 넘는다
   return (
-    <footer id="contact" ref={root} className="px-gutter py-section text-center">
+    <footer id="contact" ref={root} className="px-gutter pt-section pb-section-end">
       <p className="font-mono text-meta uppercase text-text-muted">
         GET IN TOUCH
       </p>
@@ -215,7 +219,7 @@ export default function Contact() {
         ref={email}
         href={`mailto:${profile.email}`}
         style={{ "--fit-ch": profile.email.length } as CSSProperties}
-        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
+        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
       >
         {profile.email}
       </a>
@@ -239,7 +243,7 @@ export default function Contact() {
         <Underline />
       </button>
 
-      <ul className="mt-24 flex flex-wrap justify-center gap-x-10 gap-y-6">
+      <ul className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
         {links.map((link) => {
           const Icon = linkIcons[link.label];
           return (

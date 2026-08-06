@@ -169,8 +169,15 @@ export default function Projects() {
     { scope: root },
   );
 
+  // max-w-content: 거터만으로는 초광폭에서 이미지가 무한정 커진다(실측 2560에서
+  // 2362×1329 — 1440 높이 뷰포트보다 크다). 상세도 같은 값을 써야 Flip이 맞는다.
+  // pb가 pt보다 15% 큰 건 광학 보정 — 수치상 대칭은 눈에 아래가 좁아 보인다
   return (
-    <section id="work" ref={root} className="relative px-gutter py-section">
+    <section
+      id="work"
+      ref={root}
+      className="relative mx-auto max-w-content px-gutter pt-section pb-section-end"
+    >
       {/* SELECTED WORK는 n=1에서 거짓이 된다 — WORK만 쓴다(§13.6) */}
       <p className="font-mono text-meta uppercase text-text-muted">WORK</p>
 
@@ -183,7 +190,7 @@ export default function Projects() {
       {total > 1 && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-gutter items-start justify-center py-section lg:flex"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-gutter items-start justify-center pt-section lg:flex"
         >
           <div data-rail className="flex flex-col items-center gap-4">
             <span data-index className="font-mono text-micro tabular-nums text-text-muted">
@@ -211,19 +218,24 @@ export default function Projects() {
         </div>
       )}
 
+      {/* 행 간격은 li가 갖는다 — a에 first:mt-0을 걸면 a가 늘 li의 유일한
+          자식이라 :first-child가 모든 행에 참이 되어 mt-16이 통째로 죽는다.
+          그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측) */}
       <ul className="mt-24">
         {projects.map((project) => (
-          <li key={project.slug} data-row>
+          <li key={project.slug} data-row className="mt-16 first:mt-0">
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6) */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={(event) => openDetail(event, project.slug)}
-              className="group mt-16 block border-t border-border pt-10 first:mt-0"
+              className="group block border-t border-border pt-10"
             >
               {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 패럴랙스 transform
                   대상이라 호버 트윈과 같은 요소에 겹치면 안 된다 */}
               <ProjectImage project={project} speed="0.9" className="opacity-85" />
-              <p className="mt-10 font-mono text-meta uppercase text-text-muted group-hover:text-text">
+              {/* uppercase를 걸지 않는다 — 이 문자열은 숫자와 한글('현재')뿐이라
+                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
+              <p className="mt-10 font-mono text-meta text-text-muted group-hover:text-text">
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
               <h2

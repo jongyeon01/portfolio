@@ -28,7 +28,7 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **고정 요소는 ScrollSmoother wrapper 바깥**: 앰비언트 광원(`#ambient`)·프리로더·커서·Contact. `transform`이 걸린 `#smooth-content` 안에 두면 `position: fixed`의 기준계가 붕괴한다 — **의사요소도 마찬가지**.
 - **ScrollSmoother는 `isDesktop` 분기에서만 기동**한다(`SmoothScroll.tsx`). 켜지는 순간 wrapper가 `fixed`가 되어 흐름에서 빠지므로 **wrapper 바깥의 `static` 요소는 문서 최상단에 깔려 사라진다** — 그래서 같은 분기가 `#contact`를 `is-fixed`로 만들고 `#contact-spacer` 높이를 Contact 실측값(`ResizeObserver`)으로 채운다. 모바일·reduced는 네이티브 스크롤.
 - **레이어 순서(§5.3)**: 광원 `z-20`(콘텐츠 **위** 오버레이) > wrapper `z-10` > `#contact` `z-1`. 불투명 커튼은 `page.tsx`의 섹션 묶음 div(`bg-bg`)가 맡고, `#smooth-wrapper`·`#smooth-content`는 `pointer-events: none`(커튼만 `auto`) — 안 그러면 fixed wrapper가 푸터 클릭을 가로챈다.
-- **디스플레이 타이포는 `.text-fit-display`**: 글자 수(`--fit-ch`)로 크기를 역산해 거터를 채운다(§13.4). 문자열 성격이 다르면 `[--display-char-width:N]`로 조정. 계산은 소비 지점 규칙에 두고 기본값은 `var()` 폴백으로 — `:root`에 두면 치환이 굳고, 규칙 안에 두면 Tailwind 유틸을 누른다.
+- **디스플레이 타이포는 `.text-fit-display`**: 글자 수(`--fit-ch`)로 크기를 역산해 거터를 채운다(§13.4). 문자열 성격이 다르면 `[--display-char-width:N]`(글자 실측폭)로, **크기 자체를 줄이려면 `[--display-fill:N]`**(거터 채움 비율, 기본 1)으로 나눠 조정한다 — 의미가 다른 두 값을 한 변수에 섞으면 문자열별 튜닝이 뭉개진다. Hero는 `0.85`. **0.75 이하는 375px에서 `clamp` 하한(1.5rem)이 계산을 눌러 거터를 넘는다.** 계산은 소비 지점 규칙에 두고 기본값은 `var()` 폴백으로 — `:root`에 두면 치환이 굳고, 규칙 안에 두면 Tailwind 유틸을 누른다.
 - **컬러(최우선)**: resume `src/app/globals.css:3-20`의 `:root` + `@theme inline` 블록을 **복사 이식**. 재타이핑 금지(오타 = 요구사항 위반). `--color-bg #000` / `--color-bg-elevated #0a0a0a` / `--color-text #f0f0f0` / `--color-text-muted #757575`(검정 배경 4.56:1 — `#737373`은 AA 미달이라 resume 원본과 함께 올렸다) / `--color-accent #f17400` / `--color-border rgba(255,255,255,0.14)`.
 - 색은 Tailwind 유틸(`bg-bg`, `text-accent`, `border-border`)로만 쓴다. `.tsx`에 hex·rgba 리터럴 0건.
 - accent 파생: 강조는 `.text-gradient-accent`, 태그·배지는 원색 금지(`border-accent/25` + `bg-accent/[0.07]` + `rounded-[5px]`, pill 금지).
@@ -39,6 +39,10 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - `position: fixed` 요소는 ScrollSmoother wrapper **바깥**에 둔다. 프리로더·커서·리빌 푸터가 해당.
 - 3분기 대응 필수 — `gsap.matchMedia()`로 desktop / mobile / `prefers-reduced-motion: reduce`. reduced에서는 pin·scrub 없이 최종 상태 즉시 표시.
 - **폭만으로 기기를 가르지 않는다.** 태블릿 가로는 1024px를 넘는 터치 기기라 `min-width`만 쓰면 데스크톱 분기에 들어간다. `isDesktop`은 `(pointer: fine)` AND, `isMobile`은 "좁은 화면 **또는** `pointer: coarse`"의 콤마 목록(`(A or B)` 괄호는 구형 Safari가 무시해 분기가 사라진다). 검증은 매 Phase **375 / 768 coarse / 1024 coarse / 1440 fine** 4종(§5.1 기기 매트릭스).
+- **`first:`/`last:`는 부모가 아니라 자기 형제를 본다.** 목록 행 간격을 `<a>`에 `mt-16 first:mt-0`으로 걸면, `<a>`가 늘 `<li>`의 **유일한 자식**이라 `:first-child`가 모든 행에 참이 되어 `mt-16`이 통째로 죽는다(실측: 다음 행의 `border-t`가 앞 행 제목에 0px로 붙어 구분선이 밑줄로 읽혔다). **간격은 반복되는 요소 자신(`<li>`)에 건다.**
+- **`max-w-content`(`--container-content` 120rem)는 `#work`·상세 `<main>`에만.** 거터만으로는 초광폭에서 이미지가 무한정 커진다(실측 2560: 2362×1329 — 1440 높이 뷰포트보다 크다). **Hero·Contact에는 걸면 안 된다** — 두 곳의 `.text-fit-display`가 `100vw`로 크기를 역산하므로 컨테이너를 씌우면 글자가 컨테이너를 넘는다. 목록과 상세는 **같은 값**을 써야 Flip 클론이 맞는다.
+- **섹션 세로 여백은 `pt-section` + `pb-section-end`**(하단이 15% 크다). 위아래가 수치상 같으면 눈에는 아래가 좁아 보인다(광학 보정). `py-section`은 쓰지 않는다.
+- **Syne의 기본 숫자는 캡 높이보다 낮다.** 대문자 사이에 숫자가 섞이는 디스플레이 문자열(이메일 등)은 `[font-variant-numeric:lining-nums]`로 올린다 — 없으면 숫자만 주저앉아 보인다.
 - **반응형 구조 분기는 Tailwind 내장 브레이크포인트로만** 쓴다 — `sm` 640 / `md` 768 / `lg` 1024 / `xl` 1280 / `2xl` 1536 **다섯 개 중 상황에 맞는 것**을 고른다. `.tsx`의 `@media`·`min-[900px]:` 임의값·손수 짠 미디어 쿼리·`@theme`에 새 브레이크포인트 추가 전부 금지. `lg` 1024는 `MQ.isDesktop`의 `min-width`와 **같은 숫자다 — 한쪽을 바꾸면 둘 다** 바꾼다. 연속적으로 변하는 값은 브레이크포인트 대신 `clamp()` 토큰. **`lg:`는 "데스크톱"이 아니라 "폭 1024 이상"이라 태블릿 가로가 걸린다** — 터치 여부로 갈려야 하는 스타일은 JS 분기 클래스 토글(`#contact.is-fixed`)로 건다.
 - hover 애니메이션은 `(hover: hover) and (pointer: fine)` 게이트(터치 기기는 탭에 mouseenter가 발화).
 - 프리로더 진행률은 **실제 에셋 로딩값**. 가짜 타이머 금지. 로드 실패해도 8초 내 반드시 퇴장.

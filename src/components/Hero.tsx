@@ -202,7 +202,7 @@ export default function Hero() {
           최소값으로만 작동해 짧은 뷰포트(≤900)에서 Hero를 1화면 밖으로 밀어낸다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col justify-between px-gutter py-section text-center"
+        className="flex min-h-dvh flex-col justify-between px-gutter pt-section pb-section-end text-center"
       >
         {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
         <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
@@ -212,9 +212,15 @@ export default function Hero() {
         {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
             간격 40px은 §13.5 간격 스케일 값 */}
         <div className="flex flex-col gap-10">
-          {/* 줄마다 글자 수를 넘겨 각 줄이 거터를 정확히 채운다(§13.4).
-              accent 그라디언트는 정확히 한 단어(§13.8) */}
-          <h1 id="hero-headline" className="font-display text-display-hero uppercase">
+          {/* 줄마다 글자 수를 넘겨 각 줄이 거터 폭의 85%를 채운다(§13.4).
+              거터에 닿는 100%는 좌우 여백이 0이라 3줄이 뷰포트의 47%를 먹었다
+              (실측 1512×805에서 375px) — 85%면 318px로 내려온다.
+              0.75 이하는 375px 기기에서 clamp 하한(1.5rem)이 계산을 눌러
+              긴 줄이 거터를 넘는다. accent 그라디언트는 정확히 한 단어(§13.8) */}
+          <h1
+            id="hero-headline"
+            className="font-display text-display-hero uppercase [--display-fill:0.85]"
+          >
             {statement.map((line) => (
               <span
                 key={line.text}
@@ -230,7 +236,7 @@ export default function Hero() {
               포인터와 무관하므로 브레이크포인트가 맞는 도구다 */}
           <p
             id="hero-sub"
-            className="max-w-[52ch] self-center text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
+            className="max-w-[52ch] self-center text-pretty text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
           >
             {profile.intro}
           </p>

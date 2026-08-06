@@ -127,23 +127,29 @@ export default function ProjectDetail({ project }: { project: Project }) {
     { scope: root },
   );
 
+  // 목록(#work)과 같은 max-w-content·거터를 써야 Flip 클론이 걷히는 순간
+  // 프레임이 어긋나지 않는다(§6.2). pb 광학 보정도 목록과 짝을 맞춘다
   return (
-    <main ref={root} className="px-gutter py-section">
+    <main ref={root} className="mx-auto max-w-content px-gutter pt-section pb-section-end">
       {/* 메인 목록과 같은 프레임을 써야 Flip 클론이 걷히는 순간 크롭이
           어긋나지 않는다(§6.2). 패럴랙스는 없다 — 여긴 스무더가 없다 */}
       <ProjectImage project={project} priority />
 
       <div className="mt-10 border-t border-border pt-10">
-        <p data-meta className="font-mono text-meta uppercase text-text-muted">
+        {/* uppercase 없음 — period에 한글('현재')이 섞이고 role·stack은 데이터가
+            이미 대문자라, 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
+        <p data-meta className="font-mono text-meta text-text-muted">
           {[period, project.role, ...project.stack].join(" · ")}
         </p>
+        {/* text-balance — 제목이 두 줄로 넘어갈 때 마지막 줄에 단어 하나만
+            남는 고아를 막는다(짧은 제목에서는 아무 일도 하지 않는다) */}
         <h1
           data-title
-          className="mt-6 font-display text-display-section uppercase"
+          className="mt-6 text-balance font-display text-display-section uppercase"
         >
           {project.title}
         </h1>
-        <p data-para className="mt-10 max-w-[52ch] text-lead text-text-muted">
+        <p data-para className="mt-10 max-w-[52ch] text-pretty text-lead text-text-muted">
           {project.overview}
         </p>
       </div>
@@ -153,7 +159,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
           <p
             key={paragraph}
             data-para
-            className="mt-10 text-body text-text-muted"
+            className="mt-10 text-pretty text-body text-text-muted"
           >
             {paragraph}
           </p>
