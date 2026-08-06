@@ -32,4 +32,7 @@ export const links = [
   { label: "GitHub", href: "https://github.com/kjjyyy01" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327/" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
+  // TODO(콘텐츠): 배포 URL 미정 — projects.ts의 resume Live 링크와 **같은 값**이
+  // 들어가야 한다(둘 다 같은 사이트를 가리킨다). 한쪽만 고치면 어긋난다
+  { label: "Resume", href: "https://example.com" },
 ] as const;
