@@ -32,7 +32,10 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **컬러(최우선)**: resume `src/app/globals.css:3-20`의 `:root` + `@theme inline` 블록을 **복사 이식**. 재타이핑 금지(오타 = 요구사항 위반). `--color-bg #000` / `--color-bg-elevated #0a0a0a` / `--color-text #f0f0f0` / `--color-text-muted #757575`(검정 배경 4.56:1 — `#737373`은 AA 미달이라 resume 원본과 함께 올렸다) / `--color-accent #f17400` / `--color-border rgba(255,255,255,0.14)`.
 - 색은 Tailwind 유틸(`bg-bg`, `text-accent`, `border-border`)로만 쓴다. `.tsx`에 hex·rgba 리터럴 0건.
 - accent 파생: 강조는 `.text-gradient-accent`, 태그·배지는 원색 금지(`border-accent/25` + `bg-accent/[0.07]` + `rounded-[5px]`, pill 금지).
-- 폰트는 resume와 동일 — 제목 Syne, 본문 Outfit(`next/font/google`).
+- 폰트는 resume와 동일 — 제목 Syne, 본문 Outfit(`next/font/google`). **한글 디스플레이만 예외로 Black Han Sans를 추가**했다(`--font-display-kr` → `font-display-kr`). Syne는 라틴 전용이라 **교체가 아니라 추가**이고 영문 티어(상세 제목·Contact 이메일)는 그대로 Syne다. **400 단일 웨이트라 `font-normal`을 반드시 함께 건다** — `text-display-hero`의 800이 걸리면 합성 볼드로 획이 뭉갠다. `subsets`는 `["latin"]`만 유효하다(Google Fonts가 `korean`을 노출하지 않고, 한글은 unicode-range 청크로 딸려 온다).
+- **줄별 `charWidth`는 `profile.ts`가 갖는다(추측 금지, 실측값).** 글자 수만으로 크기를 역산하면 글자마다 폭이 달라 줄 폭이 어긋난다(영문 실측 799/1051/1087px — `I BUILD`는 7자 중 3자가 `I`·공백이라 288px 짧았다). **추측값을 넣으면 오차가 `--display-fill`과 상쇄돼 두 값 다 뜻을 잃는다** — 0.97로 뒀더니 실제 채움이 0.85가 아니라 0.71이었다. **문구를 바꾸면 반드시 다시 잰다(§13.4 P24).**
+- **Hero의 `--display-fill`은 `lg`로 갈린다 — 폭이 아니라 세로 예산 때문이다.** 한글 3줄은 라틴보다 훨씬 높아 1440×900에서 0.85면 헤드라인이 525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침). `lg:0.58`이면 435px로 내려온다. 좁은 화면은 3줄이 작아 세로가 남으므로 0.85 그대로 — 0.58이면 폭의 49%만 쓴다.
+- **OG에 한글이 있으면 폰트 파일을 반드시 동봉한다.** `next/og`가 번들하는 건 `Geist-Regular.ttf`(라틴 전용) **하나뿐**이다. OG는 **빌드 머신에서 굽는 정적 PNG**라 로컬 macOS에서는 시스템 한글 폰트로 폴백해 멀쩡히 보이지만 **Vercel(리눅스) 배포본만 두부가 된다.** `src/app/og-display-kr.subset.ttf`(Black Han Sans 서브셋, 975KB→9.4KB)를 `fonts`로 넘긴다 — **`fonts`를 주면 satori 기본 폰트가 대체되므로 라틴 글자까지 같은 폰트에 넣어야** 이름·역할 줄이 살아남는다. 재생성 명령은 `docs/history.md`.
 - 애니메이션은 **GSAP만**. framer-motion·Lenis·three.js 등 추가 금지(스크롤은 ScrollSmoother).
 - 모션 상수는 `lib/gsap.ts` 단일 출처(`EASE`/`DUR`/`STAGGER`). 컴포넌트에 duration 리터럴 금지. UI 반응은 300ms 이하.
 - GSAP 호출은 전부 `useGSAP(() => {...}, { scope })` 안에서(React 19 Strict Mode 이중 마운트 대응).
@@ -85,6 +88,7 @@ src/
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
+               og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+관통+커서광원), Projects(목록 시퀀스+게이지+Flip 진입)
                ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Syne, Outfit, IBM_Plex_Mono } from "next/font/google";
+import { Syne, Outfit, IBM_Plex_Mono, Black_Han_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 
@@ -7,6 +7,19 @@ import { SITE } from "@/lib/site";
 const syne = Syne({
   subsets: ["latin"],
   variable: "--font-syne",
+  display: "swap",
+});
+
+// 한글 디스플레이 — Syne는 라틴 전용이라 교체가 아니라 '추가'다(§13.2).
+// 영문 티어(상세 제목·Contact 이메일)는 계속 Syne를 쓴다.
+// 가변폰트가 아니라 400 단일이므로 굵기를 올리면 합성 볼드가 걸린다 —
+// 소비 지점에서 font-normal로 못 박는다(Hero)
+// subsets에 "korean"은 없다 — Google Fonts가 노출하는 선택지가 latin뿐이고,
+// 한글 글리프는 unicode-range 청크로 항상 딸려 온다(브라우저가 필요한 것만 받는다)
+const blackHanSans = Black_Han_Sans({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-black-han-sans",
   display: "swap",
 });
 
@@ -61,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className={`${syne.variable} ${outfit.variable} ${plexMono.variable}`}
+      className={`${syne.variable} ${blackHanSans.variable} ${outfit.variable} ${plexMono.variable}`}
     >
       {/* 폰트 패밀리는 globals.css의 --font-sans가 지정한다(한글 폴백 포함) */}
       <body className="bg-bg text-text antialiased">{children}</body>

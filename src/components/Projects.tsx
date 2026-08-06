@@ -183,8 +183,8 @@ export default function Projects() {
       ref={root}
       className="relative mx-auto max-w-content px-gutter pt-section pb-section-end"
     >
-      {/* SELECTED WORK는 n=1에서 거짓이 된다 — WORK만 쓴다(§13.6) */}
-      <p className="font-mono text-meta uppercase text-text-muted">WORK</p>
+      {/* SELECTED PROJECT는 n=1에서 거짓이 된다 — PROJECT만 쓴다(§13.6) */}
+      <p className="font-mono text-meta uppercase text-text-muted">PROJECT</p>
 
       {/* 진행 게이지 — 좌측 거터의 레일(§6.2). 카운터를 라인 위아래로 나눠
           싣는 이유: lg 거터가 51~96px이라 `01 / 02` 한 줄이 물리적으로 안 들어간다.

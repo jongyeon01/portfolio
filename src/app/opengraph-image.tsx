@@ -1,6 +1,22 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile, statement } from "@/data/profile";
 import { OG_COLOR, OG_SIZE } from "@/lib/site";
+
+// 화면과 같은 Black Han Sans를, 이 카드가 그리는 글자만 남겨 서브셋한 것.
+// 원본 975KB → 9.4KB. 재생성 명령은 docs/history.md 참조.
+//
+// **동봉이 필수다.** next/og가 번들하는 폰트는 Geist(라틴 전용) 하나뿐이라
+// 한글 글리프가 없다. 로컬 macOS 빌드에서는 시스템 한글 폰트로 폴백해
+// 멀쩡히 보이지만, OG는 **빌드 머신에서 굽는** 정적 PNG이고 Vercel은
+// 리눅스라 그 폴백이 없다 — 동봉하지 않으면 배포본만 두부가 된다.
+//
+// 라틴까지 이 폰트로 그린다: fonts를 넘기는 순간 satori의 기본 폰트가
+// 대체되므로, 한글만 넣으면 이름·역할 줄이 통째로 사라진다
+const displayFont = readFileSync(
+  join(process.cwd(), "src/app/og-display-kr.subset.ttf"),
+);
 
 /**
  * 루트 OG 카드 (§7 Phase 6-13).
@@ -48,7 +64,8 @@ export default function OpengraphImage() {
                 fontSize: 108,
                 lineHeight: 1.02,
                 letterSpacing: -2,
-                fontWeight: 700,
+                // fontWeight를 올리지 않는다 — Black Han Sans는 400 단일이라
+                // 합성 볼드가 걸려 획이 뭉갠다(화면 쪽 font-normal과 같은 이유)
                 color: line.accent ? OG_COLOR.accent : OG_COLOR.text,
               }}
             >
@@ -69,6 +86,11 @@ export default function OpengraphImage() {
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "OG Display", data: displayFont, weight: 400, style: "normal" },
+      ],
+    },
   );
 }
