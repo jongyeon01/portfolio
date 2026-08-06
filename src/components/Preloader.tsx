@@ -21,8 +21,16 @@ export default function Preloader() {
       const el = root.current;
       if (!el) return;
 
-      const countEl = el.querySelector<HTMLElement>("#preloader-count")!;
-      const lineEl = el.querySelector<SVGLineElement>("#preloader-line line")!;
+      // 하나라도 없으면 진행 표시를 포기하고 커튼만 걷는다 — `!`로 단언하면
+      // null에 트윈이 걸려 이펙트가 죽고, 커튼이 안 걷혀 K16 페일세이프
+      // 10초를 기다려야 화면이 나온다
+      const countEl = el.querySelector<HTMLElement>("#preloader-count");
+      const lineEl = el.querySelector<SVGLineElement>("#preloader-line line");
+      if (!countEl || !lineEl) {
+        gsap.set(el, { autoAlpha: 0, display: "none" });
+        releaseHeroIntro();
+        return;
+      }
       const wrapper = document.querySelector<HTMLElement>("#smooth-wrapper");
 
       // 새로고침·뒤로가기의 스크롤 복원이 남으면 Hero가 지나간 위치에서 재생된다
