@@ -45,7 +45,9 @@
   --text-display-section--letter-spacing: -0.025em;
   --text-display-section--font-weight: 700;
 
-  --text-display-item: clamp(1.75rem, 3.2vw, 3rem);
+  /* 상한 5rem — 3rem에서 멈추면 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
+     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 아래 --container-content와 한 쌍 */
+  --text-display-item: clamp(1.75rem, 3.2vw, 5rem);
   --text-display-item--line-height: 1;
   --text-display-item--letter-spacing: -0.015em;
   --text-display-item--font-weight: 700;
@@ -70,6 +72,14 @@
      clamp 값만 토큰으로 둔다 */
   --spacing-gutter: clamp(1.25rem, 5vw, 6rem);
   --spacing-section: clamp(6rem, 14vh, 12rem);
+  /* 섹션 하단은 상단보다 15% 크다 — 위아래가 수치상 같으면 눈에는 아래가
+     좁아 보인다(광학 보정). pt-section + pb-section-end로 짝지어 쓴다 */
+  --spacing-section-end: clamp(6.9rem, 16.1vh, 13.8rem);
+
+  /* 콘텐츠 최대폭 — 거터만으로는 초광폭에서 폭이 무한정 늘어난다.
+     Hero·Contact에는 걸지 않는다: 두 곳의 디스플레이 타입은 100vw 기준으로
+     크기를 역산하므로(.text-fit-display) 컨테이너를 씌우면 글자가 넘친다 */
+  --container-content: 120rem;
 }
 
 /* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
@@ -296,10 +306,14 @@ body {
      macOS 오버레이 스크롤바에서는 이 여유가 남을 뿐 해가 없다.
      컨테이너 쿼리 단위(cqw)가 더 정확하지만 container-type이 layout containment를
      걸어 position:fixed 자손의 기준계를 뺏는다 — P15와 같은 함정이라 쓰지 않는다 */
+  /* --display-fill = 거터 폭을 몇 할까지 채울지(기본 1 = 거터에 닿는다).
+     글자 실측폭인 --display-char-width와 의미가 달라 변수를 나눈다 —
+     크기만 줄이려고 char-width를 올리면 문자열별 튜닝값이 뭉개진다.
+     하한 1.5rem이 계산을 누르면 거터를 잠식하므로 375px에서 검산할 것 */
   font-size: clamp(
     1.5rem,
     calc(
-      (100vw - 2 * var(--spacing-gutter) - 1rem) /
+      (100vw - 2 * var(--spacing-gutter) - 1rem) * var(--display-fill, 1) /
         (var(--fit-ch, 8) * var(--display-char-width, 1.08))
     ),
     15rem
