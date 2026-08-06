@@ -18,6 +18,9 @@ export const statement = [
 
 export const profile = {
   name: "JONGYEON",
+  // Hero 라벨 전용. OG 카드는 name(JONGYEON)을 그대로 쓴다 — 여기 한글을
+  // OG로 보내면 서브셋 TTF에 없는 글자라 리눅스 빌드에서만 두부가 된다
+  nameKo: "김종연",
   role: "FRONTEND DEVELOPER",
   // 한글은 본문 티어에만(§13.2)
   intro:
