@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import { flipToList } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import type { Project } from "@/data/projects";
@@ -29,7 +31,27 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
  */
 export default function ProjectDetail({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
+  const router = useRouter();
   const period = `${project.period.start} – ${project.period.end ?? "현재"}`;
+
+  // 뒤로 가기 — 히어로를 띄운 채 목록의 제 행으로 돌려보낸다(§7 공간 일관성:
+  // 들어온 길로 나간다). 목록 진입과 같은 modifier·중클릭 방어를 쓴다
+  function backToList(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const frame = root.current?.querySelector<HTMLElement>("[data-frame]");
+    if (!frame) return;
+
+    event.preventDefault();
+    flipToList(frame, project.slug); // reduced면 클론 없이 통과한다
+    router.push("/#work");
+  }
 
   useGSAP(
     () => {
@@ -194,7 +216,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
       {/* router.back()이 아니라 링크 — 상세로 직접 진입한 방문자에게
           back()은 사이트 밖으로 나간다(§6.4) */}
       <div className="mt-24">
-        <AccentLink href="/#work">
+        <AccentLink href="/#work" onClick={backToList}>
           <FiArrowLeft aria-hidden />
           WORK
         </AccentLink>

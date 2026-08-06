@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { gsap, DUR, EASE } from "@/lib/gsap";
 
 /**
@@ -53,10 +53,14 @@ export function Underline() {
 export default function AccentLink({
   href,
   external = false,
+  onClick,
   children,
 }: {
   href: string;
   external?: boolean;
+  // 내부 링크만 받는다 — 상세 '돌아가기'가 역방향 Flip을 걸어야 한다(§6.2).
+  // 가로챌지 말지(modifier·중클릭)는 호출 측이 판단한다
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   children: ReactNode;
 }) {
   // 외부는 새 탭, 내부는 next/link로 클라이언트 전환한다
@@ -72,7 +76,7 @@ export default function AccentLink({
       <Underline />
     </a>
   ) : (
-    <Link href={href} data-underline-link className={LINK_CLASS}>
+    <Link href={href} onClick={onClick} data-underline-link className={LINK_CLASS}>
       {children}
       <Underline />
     </Link>
