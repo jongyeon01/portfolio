@@ -17,6 +17,10 @@ import { profile, statement } from "@/data/profile";
 import { registerHeroIntro } from "@/lib/handoff";
 import { buttonVariants } from "@/components/ui/button";
 
+// ScrambleText가 정착할 문자열과 마크업이 **같은 상수**여야 한다 —
+// 갈라 두면 스크램블이 끝난 뒤 다른 문자열로 굳는다
+const roleLine = `${profile.nameKo} — ${profile.role}`;
+
 /**
  * Hero 앵커 버튼의 스크롤(§6.1). href는 마크업에 남겨 JS 없이도 동작하게 두고,
  * 여기서는 가로채서 직접 옮긴다 — ScrollSmoother가 body.style.height를 잡는
@@ -200,6 +204,16 @@ export default function Hero() {
 
           split = SplitText.create(headline, { type: "lines,chars", mask: "lines" });
 
+          // 마스크 박스는 line box(= font-size × 0.85)라 **글자보다 낮다**.
+          // 그래서 진입 내내 글리프 윗부분이 잘린 채 서 있다가, buildExit이
+          // overflow를 풀면 그제야 튀어나온다(사용자 제보).
+          // canvas 실측(1440): font 139.06 / line box 118.20 / 잉크 top −6.1px
+          // = 글자 크기의 4.4%. 클립 박스를 **위로만** 넓혀 여유를 준다 —
+          // 아래 경계는 그대로라 chars가 아래에서 올라오는 마스킹은 살아 있고,
+          // 음수 마진이 넓힌 만큼 되돌려 레이아웃은 그대로다.
+          // em은 h1 기준(1440에서 187px)이라 0.08em = 15px > 6.1px
+          gsap.set(split.masks, { paddingTop: "0.08em", marginTop: "-0.08em" });
+
           // 핀은 진입을 기다리지 않는다(P30). 핀이 문서를 120vh 늘리므로,
           // 늦게 서면 프리로더가 스크롤을 연 뒤 핀이 설 때까지 좌표가 확정되지
           // 않는다(실측 구멍 666ms) — 그 사이 스크롤은 핀 없는 문서를 타고
@@ -236,7 +250,7 @@ export default function Hero() {
             .to(
               roleEl,
               {
-                scrambleText: { text: profile.role, chars: "XO01" },
+                scrambleText: { text: roleLine, chars: "XO01" },
                 duration: DUR.hero,
                 ease: "none",
               },
@@ -284,60 +298,68 @@ export default function Hero() {
     <section id="hero" ref={root} className="min-h-dvh">
       {/* 관통에서 scale·opacity가 걸리는 대상. 핀은 바깥 section이 받는다 —
           핀과 스케일이 같은 요소에 겹치면 transform이 서로를 덮어쓴다 */}
-      {/* gap을 두지 않는다 — justify-between이 이미 분배하고, 명시 gap은
-          최소값으로만 작동해 짧은 뷰포트(≤900)에서 Hero를 1화면 밖으로 밀어낸다 */}
+      {/* justify-between을 쓰지 않는다 — 남는 세로를 role·hint 사이에 통째로
+          나눠 넣어서, 뷰포트가 높을수록 role이 헤드라인에서 멀어졌다(1440 높이면
+          300px). 대신 묶음에 my-auto를 걸어 남는 세로를 **묶음 바깥**으로 몰고,
+          텍스트 3종(role·헤드라인·서브)은 8px 등간격으로 고정한다.
+          hint는 그래도 화면 바닥에 선다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col justify-between px-gutter pt-section pb-section-end text-center"
+        className="flex min-h-dvh flex-col px-gutter pt-section pb-section-end text-center"
       >
-        {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
-        <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
-          {profile.role}
-        </p>
-
         {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
             간격 40px은 §13.5 간격 스케일 값 */}
-        <div className="flex flex-col gap-10">
-          {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
-              넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
-              글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
-              채움(--display-fill)이 폭에 따라 갈리는 건 **세로 예산** 때문이다:
-              한글 3줄은 라틴보다 훨씬 높아, 1440×900에서 0.85면 헤드라인이
-              525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침).
-              0.44면 331px로 내려와 위아래 55px씩 남는다. 좁은 화면은 3줄이
-              작아 세로가 남으므로 0.85 그대로 — 0.44면 폭의 37%만 쓴다.
-              **기준 높이는 900이 아니라 720이다.** 앵커 버튼이 83px을 먹어
-              1280×720에서 0.48은 예산을 정확히 0으로 만든다(실측 heroH 720 =
-              vh 720, role 바로 밑에 헤드라인이 붙는다). 0.44라야 13px 남는다.
-              accent 그라디언트는 정확히 한 줄(§13.8) */}
-          <h1
-            id="hero-headline"
-            className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.44]"
-          >
-            {statement.map((line) => (
-              <span
-                key={line.text}
-                style={
-                  {
-                    "--fit-ch": line.text.length,
-                    "--display-char-width": line.charWidth,
-                  } as CSSProperties
-                }
-                className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""}`}
-              >
-                {line.text}
-              </span>
-            ))}
-          </h1>
-          {/* 중앙 축(§13.5 P18). lg 이상에서만 한 줄 — 그 아래는 문구가
-              물리적으로 안 들어가 잘린다(P19, 375 예산 26자). 폭 판정이라
-              포인터와 무관하므로 브레이크포인트가 맞는 도구다 */}
-          <p
-            id="hero-sub"
-            className="max-w-[52ch] self-center text-pretty text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
-          >
-            {profile.intro}
-          </p>
+        <div className="my-auto flex flex-col gap-10">
+          {/* role·헤드라인·서브는 한 덩어리로 읽히게 8px 등간격이다.
+              gap 하나로 세 사이를 다 잡으려면 셋이 같은 부모여야 한다 —
+              CTA만 바깥에 남아 40px(§13.5 간격 스케일)을 유지한다.
+              `gap-2`는 2px이 아니라 2 × 0.25rem = **8px**이다 */}
+          <div className="flex flex-col gap-2">
+            {/* 진입에서 ScrambleText가 이 문자열로 정착한다 */}
+            <p id="hero-role" className="font-mono text-meta uppercase text-text-muted">
+              {roleLine}
+            </p>
+            {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
+                넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
+                글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
+                채움(--display-fill)이 폭에 따라 갈리는 건 **세로 예산** 때문이다:
+                한글 3줄은 라틴보다 훨씬 높아, 1440×900에서 0.85면 헤드라인이
+                525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침).
+                0.44면 331px로 내려온다. 좁은 화면은 3줄이 작아 세로가 남으므로
+                0.85 그대로 — 0.44면 폭의 37%만 쓴다.
+                **기준 높이는 900이 아니라 720이다.** 앵커 버튼이 83px을 먹어
+                1280×720에서 0.48은 예산을 정확히 0으로 만든다(실측 heroH 720 =
+                vh 720, role 바로 밑에 헤드라인이 붙는다). 0.44라야 남는다.
+                accent 그라디언트는 정확히 한 줄(§13.8) */}
+            <h1
+              id="hero-headline"
+              className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.44]"
+            >
+              {statement.map((line) => (
+                <span
+                  key={line.text}
+                  style={
+                    {
+                      "--fit-ch": line.text.length,
+                      "--display-char-width": line.charWidth,
+                    } as CSSProperties
+                  }
+                  className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""}`}
+                >
+                  {line.text}
+                </span>
+              ))}
+            </h1>
+            {/* 중앙 축(§13.5 P18). lg 이상에서만 한 줄 — 그 아래는 문구가
+                물리적으로 안 들어가 잘린다(P19, 375 예산 26자). 폭 판정이라
+                포인터와 무관하므로 브레이크포인트가 맞는 도구다 */}
+            <p
+              id="hero-sub"
+              className="max-w-[52ch] self-center text-pretty text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
+            >
+              {profile.intro}
+            </p>
+          </div>
 
           {/* 두 목적지로 바로 가는 앵커(§13.9). href를 그대로 남겨 JS가 죽어도
               동작하고, jump()가 스무더 유무에 따라 가로챈다.
