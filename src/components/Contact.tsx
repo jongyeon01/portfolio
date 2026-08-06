@@ -15,6 +15,7 @@ import {
   STAGGER,
 } from "@/lib/gsap";
 import AccentLink, { Underline, wireUnderlines } from "@/components/AccentLink";
+import { Button } from "@/components/ui/button";
 import { links, profile } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
@@ -231,17 +232,19 @@ export default function Contact() {
           같아서, 밑줄이 없으면 정지 상태에서 라벨과 구분되지 않는다. 데스크톱은
           마그네틱 추종이 어포던스를 대신하지만 터치에는 그 신호가 없다.
           accent 채움이 아니라 밑줄이라 §13.8을 위반하지 않는다 */}
-      <button
+      <Button
         ref={copyButton}
         type="button"
+        variant="bare"
+        size="none"
         onClick={copyEmail}
         aria-live="polite"
         data-underline-link
-        className="relative mt-10 inline-block font-mono text-meta uppercase text-text hover:text-accent active:opacity-70"
+        className="relative mt-10 inline-block"
       >
         {copied ? "COPIED" : "COPY"}
         <Underline />
-      </button>
+      </Button>
 
       <ul className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
         {links.map((link) => {
