@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { FaFileLines, FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
 import {
   gsap,
@@ -25,6 +25,10 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   Blog: SiVelog,
+  // 이력서는 브랜드 마크가 없다. 같은 줄의 셋이 전부 '채워진' 글리프라
+  // 아웃라인 계열(Fi*·FaReg*)을 섞으면 획 두께가 저 혼자 얇아 튄다 —
+  // 같은 fa6의 solid를 쓴다
+  Resume: FaFileLines,
 };
 
 // 마그네틱 사양(§6.3) — 반경 안에서만 따라가고 반경 끝에서 최대 12px 밀린다.

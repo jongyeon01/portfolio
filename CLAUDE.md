@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#f17400`은 `/Users/jongyeon/projects/personal/resume`와 완전 통일.
-**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG(`projects.ts:31,50`), Live 링크가 `example.com`(`:40,56`)이다. 실데이터 투입 후 §9 성능을 재측정하고 미참조 `placeholder.webp`를 정리한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG(`projects.ts:31,50`), Live 링크가 `example.com`(`projects.ts:40,56` + `profile.ts`의 Resume 링크)이다. `projects.ts:56`의 resume Live와 `profile.ts`의 Resume는 **같은 사이트라 같은 값**이 들어가야 한다 — 한쪽만 고치면 어긋난다. 실데이터 투입 후 §9 성능을 재측정하고 미참조 `placeholder.webp`를 정리한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지 — **Phase 0~6 완료로 해제됨(맨 아래 항목 참조)**. 아래 Phase별 명령은 이제 이력이다.
@@ -34,7 +34,8 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - accent 파생: 강조는 `.text-gradient-accent`, 태그·배지는 원색 금지(`border-accent/25` + `bg-accent/[0.07]` + `rounded-[5px]`, pill 금지).
 - **UI 프리미티브는 `components/ui/`의 shadcn 패턴(§13.11) — 단, "패턴만" 채택했다.** `npx shadcn init`을 돌리면 안 된다: shadcn의 `--accent`는 "hover 표면 틴트"(무채색)인데 여기서는 브랜드 오렌지라 **같은 이름이 정면 충돌**하고, `globals.css:6-16`은 resume 복사 이식 "변경 금지" 구역이다. `components.json`·shadcn 토큰 레이어·`lucide-react`·`@radix-ui/*` 전부 없다. deps는 `cva`/`clsx`/`tailwind-merge` 3개뿐. `npx shadcn add`로 뭔가 가져오면 `bg-primary` 같은 **없는 토큰**을 참조하므로 반드시 이 팔레트로 다시 스키닝한다.
 - **`<a>`에는 `Button`이 아니라 `buttonVariants()`를 className에 건다**(shadcn 링크 규약). `asChild`/`@radix-ui/react-slot`을 두지 않는 이유다. `<button>`만 `Button`을 쓴다 — React 19라 `ref`가 prop으로 그대로 통과해 Contact COPY의 GSAP 마그네틱이 살아 있다.
-- **`cn()`은 기본 `twMerge`가 아니라 `extendTailwindMerge`다(`lib/utils.ts`).** tailwind-merge는 `@theme`으로 만든 유틸을 전부 '색'으로 오인한다 — 실측 `twMerge("text-meta text-text-muted")` → `"text-text-muted"`로 **`text-meta`가 통째로 사라진다**(크기만이 아니라 행간·자간·굵기까지 붙이는 유틸이라 타입 규격을 잃는다). **`globals.css`의 `@theme`에 토큰을 추가하면 `lib/utils.ts`도 함께 고친다.**
+- **`cn()`은 기본 `twMerge`가 아니라 `extendTailwindMerge`다(`lib/utils.ts`).** tailwind-merge는 `@theme`으로 만든 유틸을 전부 '색'으로 오인한다 — 실측 `twMerge("text-meta text-text-muted")` → `"text-text-muted"`로 **`text-meta`가 통째로 사라진다**(크기만이 아니라 행간·자간·굵기까지 붙이는 유틸이라 타입 규격을 잃는다).
+- **등록은 `classGroups`가 아니라 `theme` 키로 한다.** v4의 `--spacing-*` 하나가 `p-`·`m-`·`gap-`·`h-`·`inset-`을 전부 만들어서, 축을 열거하면 빠뜨린 축이 구멍으로 남는다(실측: `p/px/py/pt/pb/w`만 넣었을 때 `mt-section mt-10`이 둘 다 살아남아 뒤가 앞을 못 이겼다). `theme.spacing` 한 줄이면 파생 유틸이 다 따라온다. **`--font-*`·`--color-*`는 등록하지 않는다** — 기본 동작이 이미 옳다(`font-display-kr font-normal` 공존, `bg-bg bg-bg-elevated` 덮어쓰기 검증). **`@theme`에 `--spacing-*`·`--text-*`·`--container-*`를 추가하면 `lib/utils.ts`도 함께 고친다.**
 - **Separator는 만들지 않는다.** 이 레포의 `border-t`는 전부 콘텐츠 컨테이너 자신의 테두리지 독립 구분 요소가 아니다(목록 행은 `<a>`가 직접 갖는다). 별도 노드를 끼우면 흐름과 행 히트 박스가 달라진다.
 - **`inline-block` 배지를 `<li>` 안에 넣으면 `<li>`에 `flex`를 준다.** 배지가 베이스라인에 앉아 디센더 공간이 남는다(실측 li 27 대 배지 25).
 - 폰트는 resume와 동일 — 제목 Syne, 본문 Outfit(`next/font/google`). **한글 디스플레이만 예외로 Black Han Sans를 추가**했다(`--font-display-kr` → `font-display-kr`). Syne는 라틴 전용이라 **교체가 아니라 추가**이고 영문 티어(상세 제목·Contact 이메일)는 그대로 Syne다. **400 단일 웨이트라 `font-normal`을 반드시 함께 건다** — `text-display-hero`의 800이 걸리면 합성 볼드로 획이 뭉갠다. `subsets`는 `["latin"]`만 유효하다(Google Fonts가 `korean`을 노출하지 않고, 한글은 unicode-range 청크로 딸려 온다).
