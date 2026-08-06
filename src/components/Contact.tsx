@@ -207,7 +207,7 @@ export default function Contact() {
   return (
     <footer id="contact" ref={root} className="px-gutter pt-section pb-section-end">
       <p className="font-mono text-meta uppercase text-text-muted">
-        GET IN TOUCH
+        CONTACT
       </p>
 
       {/* 이메일 자체가 디스플레이 타입 — 권유 문구를 두지 않는다(§13.9).

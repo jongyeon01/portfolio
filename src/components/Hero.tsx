@@ -212,19 +212,28 @@ export default function Hero() {
         {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
             간격 40px은 §13.5 간격 스케일 값 */}
         <div className="flex flex-col gap-10">
-          {/* 줄마다 글자 수를 넘겨 각 줄이 거터 폭의 85%를 채운다(§13.4).
-              거터에 닿는 100%는 좌우 여백이 0이라 3줄이 뷰포트의 47%를 먹었다
-              (실측 1512×805에서 375px) — 85%면 318px로 내려온다.
-              0.75 이하는 375px 기기에서 clamp 하한(1.5rem)이 계산을 눌러
-              긴 줄이 거터를 넘는다. accent 그라디언트는 정확히 한 단어(§13.8) */}
+          {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
+              넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
+              글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
+              채움(--display-fill)이 폭에 따라 갈리는 건 **세로 예산** 때문이다:
+              한글 3줄은 라틴보다 훨씬 높아, 1440×900에서 0.85면 헤드라인이
+              525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침).
+              0.58이면 435px로 내려와 위아래 45px씩 남는다. 좁은 화면은 3줄이
+              작아 세로가 남으므로 0.85 그대로 — 0.58이면 폭의 49%만 쓴다.
+              accent 그라디언트는 정확히 한 줄(§13.8) */}
           <h1
             id="hero-headline"
-            className="font-display text-display-hero uppercase [--display-fill:0.85]"
+            className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.58]"
           >
             {statement.map((line) => (
               <span
                 key={line.text}
-                style={{ "--fit-ch": line.text.length } as CSSProperties}
+                style={
+                  {
+                    "--fit-ch": line.text.length,
+                    "--display-char-width": line.charWidth,
+                  } as CSSProperties
+                }
                 className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""}`}
               >
                 {line.text}

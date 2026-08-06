@@ -1,8 +1,20 @@
 // 값은 전부 자리표시자(§10-2). 스키마는 고정이므로 값만 교체하면 된다.
 // Hero에는 이미지가 없다 — 타이포그래피 전용(§6.1)
 
-// Hero 스테이트먼트: 한 줄이 한 요소. accent는 정확히 하나만(§13.8)
-export const statement = [{ text: "I BUILD" }, { text: "INTERFACES", accent: true }, { text: "THAT MOVE" }];
+// Hero 스테이트먼트: 한 줄이 한 요소. accent는 정확히 하나만(§13.8).
+// charWidth = 그 줄의 **실측 평균 글자폭(em)**. 글자 수만으로 크기를 역산하면
+// 글자마다 폭이 달라 줄 폭이 어긋난다 — 영문 시절 실측 799/1051/1087px로
+// 첫 줄이 288px 짧았다. 공백은 한글 글자의 1/3 폭이라 특히 크게 빗나간다.
+// **문구를 바꾸면 반드시 다시 잰다(§13.4 P24).**
+// Black Han Sans 실측(1440px, letter-spacing -0.03em 포함):
+// 한글 글자는 0.81em, 공백이 낀 줄은 7자 평균 0.73em이다.
+// 추측값 0.97/0.87로 두면 --display-fill과 오차가 상쇄돼 실제 채움이
+// 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
+export const statement = [
+  { text: "움직임으로", charWidth: 0.81 },
+  { text: "구조를 말하는", charWidth: 0.73 },
+  { text: "인터페이스", accent: true, charWidth: 0.81 },
+];
 
 export const profile = {
   name: "JONGYEON",

@@ -218,7 +218,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
       <div className="mt-24">
         <AccentLink href="/#work" onClick={backToList}>
           <FiArrowLeft aria-hidden />
-          WORK
+          PROJECT
         </AccentLink>
       </div>
     </main>
