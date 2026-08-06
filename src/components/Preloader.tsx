@@ -14,6 +14,7 @@ import {
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { releaseHeroIntro } from "@/lib/handoff";
+import { isReturning } from "@/lib/flip-route";
 
 /**
  * Preloader (§6.0) — 메인 page.tsx 전용, ScrollSmoother wrapper 바깥.
@@ -39,6 +40,9 @@ export default function Preloader() {
       history.scrollRestoration = "manual";
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // 상세에서 돌아온 길이면 커튼을 치지 않는다 — 이미 본 사람을 다시
+      // 2.7초 붙잡는 데다, 그동안 비행 중인 Flip 클론이 목적지를 못 찾는다
+      const returning = isReturning();
 
       // 잠금 — 스무더는 isDesktop에서만 존재한다(P16).
       // 없는 분기는 네이티브 스크롤이라 body로 막는다(그 분기엔 스무더가
@@ -53,11 +57,13 @@ export default function Preloader() {
         // Next 라우터가 하이드레이션 중 replaceState로 새 히스토리 항목을 만들면
         // 위에서 준 manual이 auto로 초기화된다(실측). 여기서 한 번 더 못 박는다
         history.scrollRestoration = "manual";
+        // 복귀 경로에서는 0으로 되돌리지 않는다 — landOnList가 떠났던 행으로
+        // 스크롤을 복원하는데, 여기서 0을 밀면 그 복원과 싸운다
         if (smoother) {
-          smoother.scrollTo(0, false);
+          if (!returning) smoother.scrollTo(0, false);
           smoother.paused(false);
         } else {
-          window.scrollTo(0, 0);
+          if (!returning) window.scrollTo(0, 0);
           document.body.style.overflow = "";
         }
         wrapper?.removeAttribute("inert");
@@ -110,10 +116,12 @@ export default function Preloader() {
         exited = true;
         hard.kill();
 
-        // reduced — 커튼도 카운터 트윈도 없이 즉시 걷는다
-        if (reduced) {
+        // reduced와 복귀 — 커튼도 카운터 트윈도 없이 즉시 걷는다.
+        // 복귀는 Hero 진입도 건너뛴다(skip): 핀이 진입 완료 뒤에 생기는데,
+        // 재생을 기다리면 그 0.9초 동안 되돌아갈 행의 좌표가 확정되지 않는다
+        if (reduced || returning) {
           gsap.set(el, { autoAlpha: 0, display: "none" });
-          releaseHeroIntro();
+          releaseHeroIntro(returning);
           unlock();
           return;
         }
@@ -177,6 +185,11 @@ export default function Preloader() {
 
       // 에셋이 영영 안 와도 반드시 퇴장한다(K11)
       const hard = gsap.delayedCall(DUR.preloadTimeout, () => exit(true));
+
+      // 복귀는 로딩을 기다리지 않는다 — 에셋은 이미 캐시에 있고 preloadMin은
+      // 첫 방문의 최소 노출 규칙이다. 아래 파이프라인은 그대로 두되 exited
+      // 플래그가 뒤늦은 ready()를 흘린다(exit은 hard 선언 뒤여야 한다 — TDZ)
+      if (returning) exit(false);
 
       // 분모는 썸네일 URL 수 + 1(document.fonts.ready). 중복 URL은 브라우저가
       // 한 번만 받으므로 한 칸으로 센다

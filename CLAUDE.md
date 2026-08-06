@@ -45,6 +45,7 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **Syne의 기본 숫자는 캡 높이보다 낮다.** 대문자 사이에 숫자가 섞이는 디스플레이 문자열(이메일 등)은 `[font-variant-numeric:lining-nums]`로 올린다 — 없으면 숫자만 주저앉아 보인다.
 - **반응형 구조 분기는 Tailwind 내장 브레이크포인트로만** 쓴다 — `sm` 640 / `md` 768 / `lg` 1024 / `xl` 1280 / `2xl` 1536 **다섯 개 중 상황에 맞는 것**을 고른다. `.tsx`의 `@media`·`min-[900px]:` 임의값·손수 짠 미디어 쿼리·`@theme`에 새 브레이크포인트 추가 전부 금지. `lg` 1024는 `MQ.isDesktop`의 `min-width`와 **같은 숫자다 — 한쪽을 바꾸면 둘 다** 바꾼다. 연속적으로 변하는 값은 브레이크포인트 대신 `clamp()` 토큰. **`lg:`는 "데스크톱"이 아니라 "폭 1024 이상"이라 태블릿 가로가 걸린다** — 터치 여부로 갈려야 하는 스타일은 JS 분기 클래스 토글(`#contact.is-fixed`)로 건다.
 - hover 애니메이션은 `(hover: hover) and (pointer: fine)` 게이트(터치 기기는 탭에 mouseenter가 발화).
+- **hover 게이트를 건 요소에는 `active:` press 피드백을 따로 준다.** `canHover` 분기는 터치에서 아예 실행되지 않아, 게이트만 걸면 터치에 누른 표시가 하나도 남지 않는다(§1 Response). 규격은 `active:opacity-70`, transform 없음.
 - 프리로더 진행률은 **실제 에셋 로딩값**. 가짜 타이머 금지. 로드 실패해도 8초 내 반드시 퇴장.
 - **스크롤 잠금은 스무더 유무로 갈린다(§6.0 P16)**: 있으면 `smoother.paused(true)`, 없으면(모바일·reduced) `body overflow:hidden`. 해제 시 각각 `smoother.scrollTo(0,false)` / `window.scrollTo(0,0)` 뒤에 `ScrollTrigger.refresh()`.
 - **프리로더 → Hero 인계는 `lib/handoff.ts`**(형제 컴포넌트라 타임라인 직접 전달 불가). Hero는 `fonts.ready` 뒤에 paused 타임라인을 등록하고 프리로더가 커튼 도중 재생시킨다. `released` 플래그가 **신호가 등록보다 먼저 오는 경우**(강제 퇴장)를 막는다 — 안 그러면 `from` 트윈이 Hero를 숨긴 채 굳힌다.
@@ -55,6 +56,9 @@ Phase 0 이후 사용 가능. `npm run dev` / `npm run build` / `npm start` / `n
 - **Hero 핀은 뒤 섹션의 좌표를 밀어낸다(P27).** 진입 뒤 생기며 문서를 120vh 늘리므로 ① 생성 직후 `requestAnimationFrame`으로 `ScrollTrigger.refresh()`(같은 프레임이면 핀 스페이서가 아직 레이아웃에 없다) ② Hero 핀에 `refreshPriority: 1`(전역 refresh는 모든 핀을 되돌린 상태에서 잰다). 데스크톱은 Contact의 `ResizeObserver`가 우연히 겸했을 뿐 터치 분기엔 없었다.
 - **Flip 비행 중에는 목적지를 감춘다(P29).** 상세 히어로는 같은 `src`라 캐시에서 **첫 페인트부터 최종 자리에** 그려지는데 클론은 `DUR.hero` 동안 날아온다 — 감추지 않으면 그 0.9초 내내 같은 이미지가 두 장 겹친다(실측 194px 어긋남). `flip-route.ts`가 `dataset.flipping`을 켜고 `globals.css`가 `[data-flipping] main > [data-frame]`를 `visibility:hidden`으로 감춘다. **자식 선택자여야 한다** — `#smooth-content`가 `<main>`이라 후손 선택자면 떠나는 목록 행까지 사라진다. 해제는 `removeClone()` 한 곳(성공·페일세이프 양쪽이 지난다).
 - **연출 검증에 시간이 모자라면 GSAP 시계를 늦춘다.** 티커는 `Date.now`를 쓰므로(`gsap-core.js:1269`) **페이지 스크립트보다 먼저** 갈아끼우면 임의 시점을 촬영할 수 있다. 모듈 로드 때 참조를 잡아 로드 후 패치는 듣지 않는다. 0.9초 트랜지션은 스크린샷 지연보다 짧아 이 방법 없이는 화면에 안 잡힌다.
+- **역방향 Flip(상세 → 목록)은 목적지가 아직 없다.** `flipToList`가 클론만 띄우고 `pendingSlug`를 남기면, 목록이 마운트된 뒤 `landOnList`가 이어받는다. 전제조건 둘: ① **복귀 시 프리로더·Hero 진입을 건너뛴다**(`isReturning()` → `releaseHeroIntro(true)`) — 안 그러면 2.7초 동안 핀이 없어 `#work` 좌표가 900↔1980으로 흔들린다 ② **스크롤을 그 행으로 복원한다** — ScrollSmoother가 `body.style.height`를 잡아 **`/#work` 네이티브 앵커가 죽어 있다**(실측: 해시가 있어도 `scrollTop 0`).
+- **착지 좌표는 두 번 흔들린다 — `refresh` 이벤트 한 번으로 잡으면 안 된다.** ① 핀 생성·`ScrollTrigger.refresh()`(실측 2166→4083→3386→3198) ② 스크롤 복원 뒤 스무더의 **lerp 수렴**(실측 3428→1045→338→160→114). rAF 폴링으로 **값이 2프레임 연속 같아질 때까지** 기다리고, 그 대기를 **스크롤 전후 두 번** 돌린다(한 번만 하면 33px 어긋난다).
+- **`pendingSlug`는 착지 완료 시점에 지운다.** `landOnList` 진입부에서 지우면 프리로더가 `isReturning()`을 false로 읽어 첫 방문으로 오인하고 `scrollTo(0)`으로 복원과 싸운다(실행 순서가 보장되지 않는다).
 - **Flip 라우트 전환은 `lib/flip-route.ts`**(§6.2). 대표 이미지 마크업은 목록·상세가 **`ProjectImage` 공용 컴포넌트**를 쓴다 — 같은 `src`만으로는 부족하고 **프레임·크롭까지 같아야** 클론을 걷는 순간 튀지 않는다. 목적지는 지금 화면의 `#work`에서 실측해 예측한다(두 페이지가 같은 `px-gutter`/`py-section` 토큰).
 - **패럴랙스는 이미지가 아니라 프레임 안쪽 오버스캔 박스**(`top:-12% / height:124%`)에 건다. 이미지에 CSS로 높이만 주면 `next/image`가 종횡비 붕괴로 경고하고, 오버스캔이 없으면 `data-speed`가 흘린 만큼 프레임 위아래에 빈 띠가 생긴다.
 - **ScrollSmoother 안에서 `position: sticky`는 죽는다** — 콘텐츠를 transform으로 옮겨 붙을 스크롤이 없다. 고정은 ScrollTrigger 핀으로 한다.

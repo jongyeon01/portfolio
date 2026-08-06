@@ -4,7 +4,7 @@ import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { flipToDetail } from "@/lib/flip-route";
+import { flipToDetail, landOnList } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -44,6 +44,11 @@ export default function Projects() {
 
   useGSAP(
     () => {
+      // 상세에서 돌아온 클론을 이 목록의 제 행에 착지시킨다(§6.2 역방향).
+      // 분기 밖에 둔다 — 도착 처리는 MQ와 무관하고, reduced에서는 애초에
+      // 클론이 만들어지지 않아 이 호출이 조용히 지나간다
+      if (root.current) landOnList(root.current);
+
       const mm = gsap.matchMedia();
 
       mm.add(MQ, (ctx) => {
@@ -220,15 +225,20 @@ export default function Projects() {
 
       {/* 행 간격은 li가 갖는다 — a에 first:mt-0을 걸면 a가 늘 li의 유일한
           자식이라 :first-child가 모든 행에 참이 되어 mt-16이 통째로 죽는다.
-          그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측) */}
+          그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측).
+          data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
+          착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
       <ul className="mt-24">
         {projects.map((project) => (
-          <li key={project.slug} data-row className="mt-16 first:mt-0">
-            {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6) */}
+          <li key={project.slug} data-row={project.slug} className="mt-16 first:mt-0">
+            {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
+                active는 터치용 press 피드백이다 — 호버 페이드는 canHover
+                게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
+                주 타깃에 누른 표시가 하나도 없었다(§1 Response) */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={(event) => openDetail(event, project.slug)}
-              className="group block border-t border-border pt-10"
+              className="group block border-t border-border pt-10 active:opacity-70"
             >
               {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 패럴랙스 transform
                   대상이라 호버 트윈과 같은 요소에 겹치면 안 된다 */}
