@@ -207,7 +207,7 @@ export default function Projects() {
           meta·muted면 12px 회색이라 섹션 이름표가 눈에 안 걸린다(사용자 제보) —
           display 티어로 키우고 accent로 칠한다. text-* 유틸은 자간·굵기까지 한
           묶음이라(§13.3) 티어의 -0.025em·700은 mono 대문자에서 뭉쳐 되돌린다 */}
-      <p className="text-center font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+      <p className="font-mono text-display-section font-medium uppercase tracking-normal text-accent">
         PROJECT
       </p>
 

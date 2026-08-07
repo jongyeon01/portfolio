@@ -13,12 +13,17 @@ import {
   STAGGER,
 } from "@/lib/gsap";
 import { profile, statement } from "@/data/profile";
+import { projects } from "@/data/projects";
 import { registerHeroIntro } from "@/lib/handoff";
 import { buttonVariants } from "@/components/ui/button";
 
 // ScrambleText가 정착할 문자열과 마크업이 **같은 상수**여야 한다 —
 // 갈라 두면 스크램블이 끝난 뒤 다른 문자열로 굳는다
 const roleLine = `${profile.nameKo} — ${profile.role}`;
+
+// 하단 메타에 세울 스택 — projects에서 유도한다. 손으로 적으면 프로젝트를
+// 추가·수정할 때 조용히 어긋난다. Set으로 중복을 걷되 등장 순서는 지킨다
+const stack = [...new Set(projects.flatMap((project) => project.stack))];
 
 /**
  * role 라벨 양옆 장식 라인 — DrawSVG 전용이라 직접 작성한 SVG다(아이콘은
@@ -39,7 +44,7 @@ function RoleLine({ side }: { side: "left" | "right" }) {
   return (
     <svg
       data-role-line={side}
-      className="h-px max-w-12 flex-1 stroke-accent"
+      className="h-px flex-1 stroke-accent"
       viewBox="0 0 100 1"
       preserveAspectRatio="none"
       aria-hidden
@@ -149,9 +154,10 @@ export default function Hero() {
         );
         const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
+        const stackEl = q("#hero-stack");
         // 등록을 건너뛰어도 프리로더는 멈추지 않는다 — releaseHeroIntro는
         // intro가 null이면 그냥 빠져나온다(handoff.ts:37)
-        if (!inner || !headline || !roleEl || !subEl || !ctaEl) {
+        if (!inner || !headline || !roleEl || !subEl || !ctaEl || !stackEl) {
           return stopCursor;
         }
 
@@ -289,7 +295,7 @@ export default function Hero() {
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
             .fromTo(
-              [subEl, ctaEl],
+              [subEl, ctaEl, stackEl],
               { autoAlpha: 0, y: 16 },
               {
                 autoAlpha: 1,
@@ -344,35 +350,41 @@ export default function Hero() {
           "아래로 가라"), 힌트가 차지하던 세로가 1280×720의 예산을 잡아먹었다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col px-gutter pt-section pb-section-end text-center"
+        className="flex min-h-dvh flex-col px-gutter py-10"
       >
-        {/* 스테이트먼트 묶음 — 서브는 헤드라인에 붙는다(§13.5 P18).
-            간격 40px은 §13.5 간격 스케일 값 */}
-        <div className="my-auto flex flex-col gap-10">
-          {/* role·헤드라인·서브는 한 덩어리로 읽히게 20px 등간격이다.
-              gap 하나로 세 사이를 다 잡으려면 셋이 같은 부모여야 한다 —
-              CTA만 바깥에 남아 40px(§13.5 간격 스케일)을 유지한다.
-              `gap-5`는 5px이 아니라 5 × 0.25rem = **20px**이다.
-              이 값이 눈에 그대로 보이는 건 아래 스팬의 잉크 트림 덕이다 —
-              트림이 없으면 line box와 잉크가 어긋나 위만 좁아 보인다 */}
-          <div className="flex flex-col gap-5">
-            {/* role 라벨 — 양옆으로 accent 장식 라인이 뻗는다.
-                진입에서 ScrambleText가 이 문자열로 정착하므로 텍스트를
-                **직접 담는 요소**가 #hero-role이어야 한다(래퍼에 id를 옮기면
-                스크램블이 선까지 통째로 갈아치운다).
-                선은 flex-1이라 남는 폭을 먹되 max-w-12에서 멈춘다 — 375처럼
-                좁은 화면에서는 알아서 줄어들어 텍스트(실측 251px)를 밀지 않는다.
-                텍스트에 shrink-0을 줘 선이 먼저 양보하게 한다 */}
-            <div className="flex items-center justify-center gap-3">
-              <RoleLine side="left" />
-              <p
-                id="hero-role"
-                className="shrink-0 font-mono text-meta uppercase text-accent"
-              >
-                {roleLine}
-              </p>
-              <RoleLine side="right" />
-            </div>
+        {/* 상단 헤어라인 — 이름·역할이 왼쪽에 서고 선이 남는 폭을 채운다.
+            중앙 배지였던 것을 화면 맨 위로 올렸다: 좌측 축으로 통일하면서
+            비어 있던 상단 모서리를 정보로 채운다(레퍼런스 상단 바와 같은 역할).
+            진입에서 ScrambleText가 이 문자열로 정착하므로 텍스트를 **직접 담는
+            요소**가 #hero-role이어야 한다(래퍼에 id를 옮기면 스크램블이 선까지
+            통째로 갈아치운다). 텍스트에 shrink-0을 줘 선이 먼저 양보한다 */}
+        <div className="flex items-center gap-4">
+          <p
+            id="hero-role"
+            className="shrink-0 font-mono text-meta uppercase text-accent"
+          >
+            {roleLine}
+          </p>
+          <RoleLine side="right" />
+          {/* 우측 끝 이메일 — 선이 전폭을 잡고 이 링크가 오른쪽 모서리를
+              마감한다. Contact와 중복이지만 성격이 다르다: 저기는 목적지고
+              여기는 첫 화면에서 바로 집어 갈 수 있는 유틸리티다.
+              sm 미만에서는 숨긴다 — 375에서 이름·역할과 나란히 서면 선이
+              사라지고 두 문자열이 맞붙는다 */}
+          <a
+            href={`mailto:${profile.email}`}
+            className="hidden shrink-0 font-mono text-meta uppercase text-text-muted transition-colors duration-200 hover:text-accent active:opacity-70 sm:block"
+          >
+            {profile.email}
+          </a>
+        </div>
+
+        {/* 스테이트먼트 묶음 — 남는 세로는 my-auto가 이 묶음 바깥으로 몬다.
+            간격은 40 → 64px로 넓혔다(간격은 여유롭게, 여백은 줄인다) */}
+        <div className="my-auto flex flex-col gap-16">
+          {/* 헤드라인과 서브는 한 덩어리다. 20 → 32px — role이 상단 바로
+              빠져나가 이 묶음이 둘로 줄었으므로 그만큼 벌려도 뭉치지 않는다 */}
+          <div className="flex flex-col gap-8">
             {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
                 넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
                 글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
@@ -387,7 +399,7 @@ export default function Hero() {
                 accent 그라디언트는 정확히 한 줄(§13.8) */}
             <h1
               id="hero-headline"
-              className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.44]"
+              className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.75]"
             >
               {statement.map((line, i) => (
                 <span
@@ -419,12 +431,12 @@ export default function Hero() {
                 </span>
               ))}
             </h1>
-            {/* 중앙 축(§13.5 P18). lg 이상에서만 한 줄 — 그 아래는 문구가
-                물리적으로 안 들어가 잘린다(P19, 375 예산 26자). 폭 판정이라
-                포인터와 무관하므로 브레이크포인트가 맞는 도구다 */}
+            {/* 좌측 축. 한 줄로 늘리지 않는다 — 헤드라인이 커진 만큼 서브가
+                전폭으로 뻗으면 두 덩어리가 같은 무게로 다툰다. 읽는 문장은
+                52ch에서 끊는 편이 낫다(§4.1 measure) */}
             <p
               id="hero-sub"
-              className="max-w-[52ch] self-center text-pretty text-center text-lead text-text-muted lg:max-w-none lg:whitespace-nowrap"
+              className="max-w-[52ch] text-pretty text-lead text-text-muted lg:max-w-[68ch]"
             >
               {profile.intro}
             </p>
@@ -437,7 +449,7 @@ export default function Hero() {
               accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
           {/* 진입에서 서브와 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
               마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
-          <div id="hero-cta" className="flex flex-wrap justify-center gap-4">
+          <div id="hero-cta" className="flex flex-wrap gap-4">
             <a
               href="#work"
               onClick={(event) => jump(event, "#work")}
@@ -453,6 +465,25 @@ export default function Hero() {
               CONTACT
             </a>
           </div>
+        </div>
+
+        {/* 하단 메타 — 비어 있던 아래쪽 모서리를 정보로 채운다. 새로 지어낸
+            문구가 아니라 projects의 stack을 모은 값이라 프로젝트를 고치면 따라
+            바뀐다. STACK 라벨을 붙이는 이유: 이름만 늘어놓으면 무엇의 목록인지
+            읽는 사람이 추측해야 한다 */}
+        <div
+          id="hero-stack"
+          className="flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-meta uppercase"
+        >
+          <span className="shrink-0 text-text-muted/70">STACK</span>
+          {/* 전폭 분산(justify-between)을 시도했다가 되돌렸다 — 4개가 화면 끝까지
+              밀려 한 목록이 아니라 서로 무관한 항목처럼 읽혔다. 같은 종류의
+              나열은 붙여 두는 편이 맞다 */}
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-text-muted">
+            {stack.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
