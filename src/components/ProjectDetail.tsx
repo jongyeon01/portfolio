@@ -66,26 +66,33 @@ export default function ProjectDetail({ project }: { project: Project }) {
         const listeners = new AbortController();
         wireUnderlines(el, listeners.signal);
 
-        // 개요·본문 개별 페이드. once — 되감기면 오르내릴 때마다 문단이 다시 뛴다.
+        // 본문 문단은 **한 트리거에 stagger**로 묶는다. 문단마다 트리거를 걸면
+        // 이 페이지 길이(1440에서 약 2000px)로는 넷이 거의 동시에 걸려,
+        // 트리거 넷을 쓰고도 눈에는 한 번의 페이드로 보였다.
+        // 개요(data-lead)는 여기 없다 — 제목 바로 아래라 아래 intro에 합류한다.
+        // once — 되감기면 오르내릴 때마다 문단이 다시 뛴다.
         // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
         const paragraphs = gsap.utils.toArray<HTMLElement>("[data-para]", el);
-        const fades = paragraphs.map((paragraph) =>
-          gsap.fromTo(
-            paragraph,
-            { y: 24, autoAlpha: 0 },
-            {
-              y: 0,
-              autoAlpha: 1,
-              duration: DUR.base,
-              ease: EASE.settle,
-              scrollTrigger: {
-                trigger: paragraph,
-                start: "top 85%",
-                once: true,
-              },
-            },
-          ),
-        );
+        const fades = paragraphs.length
+          ? [
+              gsap.fromTo(
+                paragraphs,
+                { y: 24, autoAlpha: 0 },
+                {
+                  y: 0,
+                  autoAlpha: 1,
+                  duration: DUR.base,
+                  ease: EASE.settle,
+                  stagger: STAGGER.row,
+                  scrollTrigger: {
+                    trigger: paragraphs[0],
+                    start: "top 85%",
+                    once: true,
+                  },
+                },
+              ),
+            ]
+          : [];
 
         // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
         // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
@@ -98,7 +105,8 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
           const title = el.querySelector<HTMLElement>("[data-title]");
           const meta = el.querySelector<HTMLElement>("[data-meta]");
-          if (!title || !meta) return;
+          const lead = el.querySelector<HTMLElement>("[data-lead]");
+          if (!title || !meta || !lead) return;
 
           split = SplitText.create(title, { type: "lines", mask: "lines" });
 
@@ -129,6 +137,14 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 stagger: STAGGER.line,
               },
               "<",
+            )
+            // 개요는 제목 바로 아래라 같은 진입에 얹는다 — 따로 트리거를 걸면
+            // 제목이 다 선 뒤에도 그 한 줄만 늦게 따라 붙는다
+            .fromTo(
+              lead,
+              { y: 24, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
+              `-=${DUR.base / 2}`,
             );
         });
 
@@ -191,7 +207,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         {/* 읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
             AA는 넘지만 AAA에 못 미쳐 긴 글에서 눈이 빨리 지친다.
             muted는 메타(기간·스택)에만 남긴다 */}
-        <p data-para className="mt-10 max-w-[52ch] text-pretty text-lead text-text">
+        <p data-lead className="mt-10 max-w-[52ch] text-pretty text-lead text-text">
           {project.overview}
         </p>
       </div>
