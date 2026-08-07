@@ -49,6 +49,14 @@ export default function Projects() {
       // 클론이 만들어지지 않아 이 호출이 조용히 지나간다
       if (root.current) landOnList(root.current);
 
+      // 복귀 여부는 **여기서 굳힌다.** 아래 행 진입은 fonts.ready 안에서
+      // 만들어지는데, 그 시점이면 착지가 이미 끝나 pendingSlug가 지워져
+      // isReturning()이 false로 읽힌다 — 그러면 진입이 그대로 재생돼
+      // 클론이 걷힌 뒤 행이 48px 아래에서 위로 올라온다(실측: 폰트를 1.5초
+      // 늦추자 t=1519에 rowY 48·opacity 0에서 시작했다).
+      // 폰트가 캐시된 재방문에서는 fonts.ready가 즉시 resolve돼 안 드러난다
+      const returning = isReturning();
+
       const mm = gsap.matchMedia();
 
       mm.add(MQ, (ctx) => {
@@ -169,7 +177,7 @@ export default function Projects() {
           // y:48 → 0으로 흐르는 동안 landOnList의 settle이 좌표 안정을 기다려
           // 클론을 1초간 세워 둔다(실측 rowTop 347 → 316, 비행 시작 t=1120ms).
           // 그 1초 동안 클론은 fixed라 제자리에 붙박여 보인다
-          if (isReturning()) entrances.forEach((entrance) => entrance.progress(1));
+          if (returning) entrances.forEach((entrance) => entrance.progress(1));
 
           // 포커스가 아직 진입 전인 행에 들어오면 그 행의 진입을 즉시 끝낸다.
           // 브라우저의 포커스 스크롤이 ScrollTrigger를 발화시키기는 하지만
