@@ -350,7 +350,7 @@ export default function Hero() {
           "아래로 가라"), 힌트가 차지하던 세로가 1280×720의 예산을 잡아먹었다 */}
       <div
         id="hero-inner"
-        className="flex min-h-dvh flex-col px-gutter py-10"
+        className="mx-auto flex min-h-dvh max-w-content flex-col px-gutter py-10"
       >
         {/* 상단 헤어라인 — 이름·역할이 왼쪽에 서고 선이 남는 폭을 채운다.
             중앙 배지였던 것을 화면 맨 위로 올렸다: 좌측 축으로 통일하면서
@@ -410,7 +410,7 @@ export default function Hero() {
                       "--display-char-width": line.charWidth,
                     } as CSSProperties
                   }
-                  className={`block text-fit-display ${line.accent ? "text-gradient-accent" : ""} ${
+                  className={`-ml-[0.06em] block text-fit-display ${line.accent ? "text-gradient-accent" : ""} ${
                     // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
                     // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.047em
                     // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)

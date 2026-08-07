@@ -207,7 +207,11 @@ export default function Projects() {
           meta·muted면 12px 회색이라 섹션 이름표가 눈에 안 걸린다(사용자 제보) —
           display 티어로 키우고 accent로 칠한다. text-* 유틸은 자간·굵기까지 한
           묶음이라(§13.3) 티어의 -0.025em·700은 mono 대문자에서 뭉쳐 되돌린다 */}
-      <p className="font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+      {/* -ml은 잉크 정렬이다(P33). 레이아웃 박스는 Hero·이미지와 똑같이 72px에
+          서지만 모노스페이스 대문자 P는 셀 안쪽 0.084em(100.8px에서 8.47px)에서
+          잉크가 시작해 **혼자 들여쓴 것처럼 보인다**(사용자 제보). canvas
+          actualBoundingBoxLeft 실측값이며 첫 글자가 바뀌면 다시 잰다 */}
+      <p className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent">
         PROJECT
       </p>
 

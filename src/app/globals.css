@@ -326,8 +326,15 @@ body {
      하한 1.5rem이 계산을 누르면 거터를 잠식하므로 375px에서 검산할 것 */
   font-size: clamp(
     1.5rem,
+    /* 100vw가 아니라 min(100vw, --container-content)다. 순수 100vw면 이 유틸을
+       쓰는 Hero·Contact에 컨테이너를 씌울 수 없어(글자가 컨테이너를 넘는다)
+       두 곳만 거터 기준으로 남았고, max-w-content가 걸린 #work는 1920px을
+       넘는 화면에서 (vw-1920)/2 만큼 더 들여써져 **축이 갈렸다**
+       (2560에서 Hero 96px 대 #work 416px, 사용자 제보).
+       상한을 컨테이너로 묶으면 세 섹션에 같은 컨테이너를 씌워도 글자가 넘지 않는다 */
     calc(
-      (100vw - 2 * var(--spacing-gutter) - 1rem) * var(--display-fill, 1) /
+      (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) *
+        var(--display-fill, 1) /
         (var(--fit-ch, 8) * var(--display-char-width, 1.08))
     ),
     /* 상한이 15rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
