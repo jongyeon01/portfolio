@@ -233,9 +233,9 @@ export default function Projects() {
           그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측).
           data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
           착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
-      <ul className="mt-24">
+      <ul className="mt-32">
         {projects.map((project) => (
-          <li key={project.slug} data-row={project.slug} className="mt-16 first:mt-0">
+          <li key={project.slug} data-row={project.slug} className="mt-32 first:mt-0">
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
                 active는 터치용 press 피드백이다 — 호버 페이드는 canHover
                 게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
@@ -246,16 +246,27 @@ export default function Projects() {
               className="group block border-t border-border pt-10 active:opacity-70"
             >
               {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 패럴랙스 transform
-                  대상이라 호버 트윈과 같은 요소에 겹치면 안 된다 */}
-              <ProjectImage project={project} speed="0.9" className="opacity-85" />
+                  대상이라 호버 트윈과 같은 요소에 겹치면 안 된다.
+                  hover에서 완전히 밝아진다: 행 전체가 클릭 타깃인데 제목 색만
+                  바뀌면 화면 절반을 차지하는 이미지가 무반응이라 신호가 약했다.
+                  transform이 아니라 opacity인 이유는 위와 같다 */}
+              <ProjectImage
+                project={project}
+                speed="0.9"
+                className="opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+              />
               {/* uppercase를 걸지 않는다 — 이 문자열은 숫자와 한글('현재')뿐이라
-                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
-              <p className="mt-10 font-mono text-meta text-text-muted group-hover:text-text">
+                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다.
+                  mt-6 — 기간·제목은 이미지에 붙은 한 덩어리고, 행 사이는 mt-32라
+                  그룹이 눈에 갈린다(이전엔 행 안 40px 대 행 사이 64px이라 뭉쳤다) */}
+              <p className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
+              {/* transform은 걸지 않는다 — SplitText mask:"lines" 래퍼가
+                  overflow:clip이라 가로로 밀면 글자가 잘린다. 색만 바꾼다 */}
               <h2
                 data-title
-                className="mt-4 font-display text-display-item uppercase group-hover:text-accent"
+                className="mt-4 font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
               >
                 {project.title}
               </h2>
