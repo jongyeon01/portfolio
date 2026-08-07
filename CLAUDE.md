@@ -84,6 +84,8 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **역방향 Flip(상세 → 목록)은 목적지가 아직 없다.** `flipToList`가 클론만 띄우고 `pendingSlug`를 남기면, 목록이 마운트된 뒤 `landOnList`가 이어받는다. 전제조건 둘: ① **복귀 시 프리로더·Hero 진입을 건너뛴다**(`isReturning()` → `releaseHeroIntro(true)`) — 안 그러면 2.7초 동안 핀이 없어 `#work` 좌표가 900↔1980으로 흔들린다 ② **스크롤을 그 행으로 복원한다** — ScrollSmoother가 `body.style.height`를 잡아 **`/#work` 네이티브 앵커가 죽어 있다**(실측: 해시가 있어도 `scrollTop 0`).
 - **착지 좌표는 두 번 흔들린다 — `refresh` 이벤트 한 번으로 잡으면 안 된다.** ① 핀 생성·`ScrollTrigger.refresh()`(실측 2166→4083→3386→3198) ② 스크롤 복원 뒤 스무더의 **lerp 수렴**(실측 3428→1045→338→160→114). rAF 폴링으로 **값이 2프레임 연속 같아질 때까지** 기다리고, 그 대기를 **스크롤 전후 두 번** 돌린다(한 번만 하면 33px 어긋난다).
 - **`pendingSlug`는 착지 완료 시점에 지운다.** `landOnList` 진입부에서 지우면 프리로더가 `isReturning()`을 false로 읽어 첫 방문으로 오인하고 `scrollTo(0)`으로 복원과 싸운다(실행 순서가 보장되지 않는다).
+- **상세 히어로 위에 요소를 넣을 때는 흐름 밖(`absolute`)에 둔다.** `flip-route.ts:97`이 목적지 top을 `main`의 `padding-top`으로 **예측**하므로, 흐름에 넣으면 이미지가 그만큼 밀려 클론 착지가 어긋난다. 상단 복귀 링크가 `pt-section`(하한 96px) 안 `pt-10` 자리에 얹혀 있는 이유다.
+- **스크롤 진입 트윈의 초기값에 `autoAlpha`를 쓰면 그 안의 링크가 탭 순서에서 사라진다.** `autoAlpha 0`은 `visibility: hidden`을 함께 걸고 숨은 요소는 포커스 대상이 아니다 — 실측: 스크롤 0에서 Tab 3회면 Hero CTA 둘 다음이 Contact라 **키보드만으로는 프로젝트 목록에 닿을 수 없었다.** 포커스 가능한 자손이 있는 블록(목록 행)은 `opacity`로 숨기고 `focusin`에서 `progress(1)`로 진입을 즉시 끝낸다. 포커스 가능한 자손이 없는 텍스트(상세 문단)는 `autoAlpha`가 그대로 맞다.
 - **Flip 라우트 전환은 `lib/flip-route.ts`**(§6.2). 대표 이미지 마크업은 목록·상세가 **`ProjectImage` 공용 컴포넌트**를 쓴다 — 같은 `src`만으로는 부족하고 **프레임·크롭까지 같아야** 클론을 걷는 순간 튀지 않는다. 목적지는 지금 화면의 `#work`에서 실측해 예측한다(두 페이지가 같은 `px-gutter`/`py-section` 토큰).
 - **패럴랙스는 이미지가 아니라 프레임 안쪽 오버스캔 박스**(`top:-12% / height:124%`)에 건다. 이미지에 CSS로 높이만 주면 `next/image`가 종횡비 붕괴로 경고하고, 오버스캔이 없으면 `data-speed`가 흘린 만큼 프레임 위아래에 빈 띠가 생긴다.
 - **ScrollSmoother 안에서 `position: sticky`는 죽는다** — 콘텐츠를 transform으로 옮겨 붙을 스크롤이 없다. 고정은 ScrollTrigger 핀으로 한다.
@@ -117,9 +119,9 @@ src/
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉)
+  components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉 / SCROLL 힌트 없음)
                Projects(목록 시퀀스+게이지+Flip 진입)
-               ProjectDetail.tsx(상세 — 메타 페이드+제목 SplitText+본문 개별 페이드)
+               ProjectDetail.tsx(상세 — 상단 복귀(absolute)+메타·제목·개요 한 진입+본문 8열/스택·링크 4열)
                Contact.tsx(리빌 드리프트+이메일 SplitText+마그네틱 COPY 버튼)
                AccentLink.tsx(메타 링크 + DrawSVG 밑줄 — Contact·상세 공용, wireUnderlines 동봉)
                ProjectImage.tsx(대표 이미지 프레임 — 목록·상세 공용, Flip 전제)
