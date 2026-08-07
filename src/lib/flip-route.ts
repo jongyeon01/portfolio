@@ -37,8 +37,12 @@ let landing = false;
 // 없으면(상세로 직접 진입) landOnList가 휴리스틱으로 자리를 잡는다
 let returnScroll: number | undefined;
 
-// 착지 동안 걸어 둔 refresh 리스너. 등록돼 있다는 표식도 겸한다
-let resnap: (() => void) | undefined;
+// 착지 동안 스무더를 멈춰 뒀다는 표식. 풀 대상이 있는지 이 값으로 가른다
+let releaseSmoother = false;
+
+// ScrollSmoother가 transform을 거는 콘텐츠. 멈춰 둔 동안에는 스무더가 화면을
+// 그리지 않으므로 여기에 직접 그린다
+const CONTENT = "#smooth-content";
 
 /**
  * 상세에서 목록으로 돌아오는 중인가. 프리로더가 커튼을 건너뛰고 Hero가 진입을
@@ -59,9 +63,14 @@ function removeClone() {
     hiddenTarget.style.visibility = "";
     hiddenTarget = undefined;
   }
-  // 스크롤 붙잡기도 여기서 푼다. 페일세이프도 이 함수를 지나므로 트윈이
-  // 죽어도 사용자의 스크롤이 영영 제자리로 되돌려지는 일이 없다
-  resnap = undefined;
+  // 멈춰 뒀던 스무더도 여기서 푼다. 페일세이프도 이 함수를 지나므로 트윈이
+  // 죽어도 스크롤이 영영 잠긴 채 남지 않는다.
+  // 풀리는 순간 스무더는 currentY(= −target)에서 네이티브 스크롤(= target)로
+  // 가는데 둘이 같은 값이라 이동이 없다 — 그래서 튀지 않는다
+  if (releaseSmoother) {
+    ScrollSmoother.get()?.paused(false);
+    releaseSmoother = false;
+  }
 }
 
 /**
@@ -232,14 +241,9 @@ export function landOnList(section: HTMLElement) {
         removeClone();
         return done();
       }
-      // 잠금 중에는 좌표가 안 움직여 '안정'으로 오판된다. 그 상태에서 스크롤을
-      // 복원하면 scrollTop만 바뀌고 content transform은 멈춰 있다가, 프리로더가
-      // 잠금을 푸는 순간 lerp로 흘러간다 — 실측 rowTop 1590 → 268에 1초.
-      // 그동안 클론은 fixed라 제자리에 붙박이고 배경만 흐른다.
-      // frames는 계속 센다 — 잠금이 끝내 안 풀려도 90프레임이면 포기하고 진행한다
-      if (ScrollSmoother.get()?.paused() && ++frames <= 90) {
-        return requestAnimationFrame(step);
-      }
+      // 잠금 중이라고 기다리면 안 된다 — 스크롤 복원 뒤에는 **우리가** 스무더를
+      // 멈춰 두므로(아래), 그 가드가 자기 잠금에 걸려 90프레임을 헛기다린다
+      // (실측 비행 시작이 142ms → 1617ms로 밀렸다)
       const y = Math.round(frame.getBoundingClientRect().top);
       stable = y === last ? stable + 1 : 0;
       last = y;
@@ -302,39 +306,25 @@ export function landOnList(section: HTMLElement) {
         0,
         current + frame.getBoundingClientRect().top - window.innerHeight * 0.18,
       );
-    const snap = () => {
-      if (smoother) smoother.scrollTo(target, false);
-      else window.scrollTo(0, target);
-    };
-    snap();
-
-    // **복원해 놓아도 `ScrollTrigger.refresh()`가 스무더를 되돌린다.** refresh는
-    // content transform을 0에서 다시 계산하고, 스무더는 그 거리를 lerp로 따라간다
-    // — 실측 t=273에 cy −2099로 안정이던 것이 t=290에 −220으로 리셋되고 1초에
-    // 걸쳐 흘러갔다(native scrollY는 2099로 내내 고정이었다). 클론은 fixed라
-    // 그동안 제자리에 붙박이고 **배경만 스크롤된다** — 보고된 그림 그대로다.
-    // refresh는 프리로더 unlock·Hero 핀(P27)·Contact ResizeObserver가 각자
-    // 부르므로 순서로는 못 막고, `smoother.smooth(0)`으로 lerp를 눌러도 refresh가
-    // 설정을 다시 읽어 덮어쓴다(실측). 그래서 **올 때마다 다시 스냅**한다.
-    // 리스너를 떼는 곳은 removeClone 한 곳(성공·페일세이프 양쪽이 지난다)
-    // **한 번 눌러서는 안 잡힌다 — 착지가 끝날 때까지 매 프레임 다시 누른다.**
-    // `scrollTo(v, false)`는 `render()`로 화면만 그 자리에 그릴 뿐 스무더의
-    // 스크럽 트윈 진행률은 건드리지 않는다(ScrollSmoother.js:174). 그래서 약
-    // 200ms 뒤 그 트윈이 주도권을 가져가며 **0(Hero)에서부터** 목표까지 lerp를
-    // 그린다 — 실측: winY는 2099로 내내 고정인데 렌더만 2099 → 233으로 무너져
-    // 800ms에 걸쳐 되올라왔다. 클론은 fixed라 그동안 제자리에 붙박이고
-    // **Hero부터 Project까지 배경만 스크롤된다**(사용자 제보).
-    // refresh 이벤트도, 스무더 재생성도, paused도 아니었다 — 전부 실측으로
-    // 배제했다. 매 프레임 누르면 그 트윈이 무엇을 하든 화면은 제자리다.
-    // 멈추는 조건은 `resnap`이 지워질 때(removeClone 한 곳)와 프레임 상한이다
-    resnap = snap;
-    let held = 0;
-    const hold = () => {
-      if (!resnap || ++held > 120) return;
-      snap();
-      requestAnimationFrame(hold);
-    };
-    requestAnimationFrame(hold);
+    // **착지 동안에는 스무더를 멈춰 둔다.** `scrollTo(v, false)`는 `render()`로
+    // 화면만 그 자리에 그릴 뿐 스무더의 스크럽 트윈 진행률은 건드리지 않아서
+    // (`ScrollSmoother.js:174`) 약 200ms 뒤 그 트윈이 주도권을 가져가 **0(Hero)
+    // 에서부터** 목표까지 lerp를 그린다 — 실측 `window.scrollY`는 2099로 내내
+    // 고정인데 렌더만 2099 → 233으로 무너져 800ms에 걸쳐 되올라왔다.
+    // 매 프레임 `scrollTo`로 눌러 이기는 방법도 써 봤는데 `isProxyScrolling`이
+    // 켜진 채 남아 **착지 뒤 스크롤이 통째로 죽었다**(실측 native 2139인데 렌더
+    // −2098 고정). 멈춰 두면 그 트윈이 아예 돌지 않는다.
+    // paused 중 `scrollTop()`은 `currentY`만 세팅하고 `render()`를 건너뛰므로
+    // (같은 174행) 화면은 여기서 직접 그린다. 푸는 곳은 removeClone 한 곳 —
+    // 페일세이프도 그곳을 지나므로 트윈이 죽어도 스크롤이 잠긴 채 남지 않는다
+    if (smoother) {
+      smoother.paused(true);
+      smoother.scrollTop(target); // currentY와 네이티브 스크롤을 함께 맞춘다
+      gsap.set(CONTENT, { y: -target });
+      releaseSmoother = true;
+    } else {
+      window.scrollTo(0, target);
+    }
 
     settle(fly);
   });
