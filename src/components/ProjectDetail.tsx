@@ -153,7 +153,23 @@ export default function ProjectDetail({ project }: { project: Project }) {
   // 목록(#work)과 같은 max-w-content·거터를 써야 Flip 클론이 걷히는 순간
   // 프레임이 어긋나지 않는다(§6.2). pb 광학 보정도 목록과 짝을 맞춘다
   return (
-    <main ref={root} className="mx-auto max-w-content px-gutter pt-section pb-section-end">
+    <main
+      ref={root}
+      className="relative mx-auto max-w-content px-gutter pt-section pb-section-end"
+    >
+      {/* 상단 복귀 — 전폭 16:9 히어로가 첫 화면을 다 먹어서, 하단 링크만으로는
+          돌아갈 길이 브라우저 뒤로가기뿐이었다.
+          **흐름에서 빼야 한다**: flip-route가 상세 히어로의 목적지 top을
+          main의 padding-top으로 예측하므로(flip-route.ts:97) 이 링크가 흐름에
+          있으면 이미지가 그만큼 밀려 클론 착지가 어긋난다. pt-section 하한이
+          96px이라 pt-10 자리에 16.8px 링크를 얹어도 이미지를 침범하지 않는다 */}
+      <div className="absolute inset-x-0 top-0 px-gutter pt-10">
+        <AccentLink href="/#work" onClick={backToList}>
+          <FiArrowLeft aria-hidden />
+          PROJECT
+        </AccentLink>
+      </div>
+
       {/* 메인 목록과 같은 프레임을 써야 Flip 클론이 걷히는 순간 크롭이
           어긋나지 않는다(§6.2). 패럴랙스는 없다 — 여긴 스무더가 없다 */}
       <ProjectImage project={project} priority />
