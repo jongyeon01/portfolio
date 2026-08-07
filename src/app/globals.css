@@ -350,7 +350,9 @@ body {
    첫 셀렉터는 분할 전 상태(reduced 분기 포함)를 덮는다 */
 #hero-headline > .text-gradient-accent,
 #hero-headline > div:has(.text-gradient-accent) {
-  filter: drop-shadow(0 0 18px rgba(241, 116, 0, 0.35));
+  /* 18px/0.35는 100px 이상 글자에서 획 사이를 오렌지 안개로 채워 accent 줄이
+     오히려 흐려 보였다(실측 대조). 광채는 남기고 번짐만 줄인다 */
+  filter: drop-shadow(0 0 12px rgba(241, 116, 0, 0.24));
 }
 
 /* Accent gradient text — 이름·강조 단어·통계에 사용 */
