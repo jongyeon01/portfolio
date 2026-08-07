@@ -138,10 +138,16 @@ export default function Projects() {
                 .timeline({
                   scrollTrigger: { trigger: row, start: "top 85%", once: true },
                 })
+                // autoAlpha가 아니라 opacity다 — autoAlpha는 visibility:hidden을
+                // 함께 걸어 **행 링크가 포커스 대상에서 빠진다**. 실측: 스크롤 0에서
+                // Tab을 세 번 누르면 Hero CTA 둘 다음이 Contact의 GitHub이라,
+                // 키보드만 쓰는 방문자는 프로젝트 목록에 영영 닿지 못했다.
+                // opacity면 포커스가 들어오고, 브라우저의 포커스 스크롤이
+                // 트리거를 발화시킨다(아래 focusin이 그 사이의 공백을 메운다)
                 .fromTo(
                   row,
-                  { y: 48, autoAlpha: 0 },
-                  { y: 0, autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
+                  { y: 48, opacity: 0 },
+                  { y: 0, opacity: 1, duration: DUR.base, ease: EASE.settle },
                 )
                 .fromTo(
                   split.lines,
@@ -156,6 +162,20 @@ export default function Projects() {
                 ),
             );
           });
+          // 포커스가 아직 진입 전인 행에 들어오면 그 행의 진입을 즉시 끝낸다.
+          // 브라우저의 포커스 스크롤이 ScrollTrigger를 발화시키기는 하지만
+          // 그 사이 한 프레임은 opacity 0에 포커스 링만 뜬다 — 키보드 사용자에게
+          // "여기 있는데 안 보이는" 상태를 남기지 않는다.
+          // rows와 entrances는 같은 순서다(위 forEach가 한 번에 만든다)
+          el.addEventListener(
+            "focusin",
+            (event) => {
+              const row = (event.target as HTMLElement).closest("[data-row]");
+              const index = row ? rows.indexOf(row as HTMLElement) : -1;
+              if (index >= 0) entrances[index]?.progress(1);
+            },
+            { signal: listeners.signal },
+          );
         });
 
         return () => {
