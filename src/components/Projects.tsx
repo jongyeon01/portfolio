@@ -183,8 +183,13 @@ export default function Projects() {
       ref={root}
       className="relative mx-auto max-w-content px-gutter pt-section pb-section-end"
     >
-      {/* SELECTED PROJECT는 n=1에서 거짓이 된다 — PROJECT만 쓴다(§13.6) */}
-      <p className="font-mono text-meta uppercase text-text-muted">PROJECT</p>
+      {/* SELECTED PROJECT는 n=1에서 거짓이 된다 — PROJECT만 쓴다(§13.6).
+          meta·muted면 12px 회색이라 섹션 이름표가 눈에 안 걸린다(사용자 제보) —
+          display 티어로 키우고 accent로 칠한다. text-* 유틸은 자간·굵기까지 한
+          묶음이라(§13.3) 티어의 -0.025em·700은 mono 대문자에서 뭉쳐 되돌린다 */}
+      <p className="text-center font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+        PROJECT
+      </p>
 
       {/* 진행 게이지 — 좌측 거터의 레일(§6.2). 카운터를 라인 위아래로 나눠
           싣는 이유: lg 거터가 51~96px이라 `01 / 02` 한 줄이 물리적으로 안 들어간다.

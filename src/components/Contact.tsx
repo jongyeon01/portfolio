@@ -204,14 +204,16 @@ export default function Contact() {
     { scope: root },
   );
 
-  // 좌측 축 — Hero와 Contact가 둘 다 중앙이면 페이지 전체가 대칭으로 굳는다.
-  // Projects와 축을 맞춰 중앙 정렬은 Hero 하나만 남긴다. 이메일은 거터를
-  // 가득 채우는 전폭이라 정렬의 영향을 받지 않는다.
+  // 본문은 좌측 축 — Projects와 축을 맞춘다. 섹션 이름표만 Hero와 같은 중앙
+  // 정렬이다(사용자 지시: 세 섹션의 제목 축을 하나로 읽히게 한다). 이메일은
+  // 거터를 가득 채우는 전폭이라 정렬의 영향을 받지 않는다.
   // max-w-content를 걸지 않는다 — 이메일이 100vw로 크기를 역산하므로
   // 컨테이너를 씌우면 글자가 컨테이너를 넘는다
   return (
     <footer id="contact" ref={root} className="px-gutter pt-section pb-section-end">
-      <p className="font-mono text-meta uppercase text-text-muted">
+      {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
+          accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다) */}
+      <p className="text-center font-mono text-display-section font-medium uppercase tracking-normal text-accent">
         CONTACT
       </p>
 
@@ -232,7 +234,7 @@ export default function Contact() {
       {/* 복사 피드백(§6.3). mailto가 열리지 않는 환경에서도 주소를 가져갈 수 있다.
           aria-live로 라벨 교체를 스크린리더에도 알린다.
 
-          밑줄을 링크와 공유하는 이유: 이 규격(mono·meta·muted)은 위 eyebrow와
+          밑줄을 링크와 공유하는 이유: 이 규격(mono·meta·muted)은 아래 링크 목록과
           같아서, 밑줄이 없으면 정지 상태에서 라벨과 구분되지 않는다. 데스크톱은
           마그네틱 추종이 어포던스를 대신하지만 터치에는 그 신호가 없다.
           accent 채움이 아니라 밑줄이라 §13.8을 위반하지 않는다 */}
