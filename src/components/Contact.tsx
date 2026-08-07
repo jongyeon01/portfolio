@@ -207,13 +207,21 @@ export default function Contact() {
   // 좌측 축 — Hero까지 좌측으로 통일해 세 섹션이 한 축에 선다(레퍼런스
   // brandonbartram.dev와 같은 구성). 이메일은 거터를 가득 채우는 전폭이라
   // 정렬의 영향을 받지 않는다.
-  // max-w-content를 걸지 않는다 — 이메일이 100vw로 크기를 역산하므로
-  // 컨테이너를 씌우면 글자가 컨테이너를 넘는다
+  // max-w-content는 #work와 같은 값이어야 한다 — 안 걸면 1920px을 넘는 화면에서
+  // #work만 중앙 정렬되어 좌측 축이 갈린다. 예전엔 이메일이 100vw로 크기를
+  // 역산해 컨테이너를 씌우면 글자가 넘쳤지만, 지금은 .text-fit-display가
+  // min(100vw, --container-content)를 쓴다(globals.css)
   return (
-    <footer id="contact" ref={root} className="px-gutter pt-section pb-section-end">
+    <footer
+      id="contact"
+      ref={root}
+      className="mx-auto max-w-content px-gutter pt-section pb-section-end"
+    >
       {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
           accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다) */}
-      <p className="font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+      {/* 잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
+          글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다 */}
+      <p className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent">
         CONTACT
       </p>
 
