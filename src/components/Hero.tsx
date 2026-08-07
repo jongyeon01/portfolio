@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type CSSProperties, type MouseEvent } from "react";
-import { FiArrowDown } from "react-icons/fi";
 import {
   gsap,
   useGSAP,
@@ -148,12 +147,11 @@ export default function Hero() {
         const [lineL, lineR] = el.querySelectorAll<SVGLineElement>(
           "[data-role-line] line",
         );
-        const hintEl = q("#hero-hint");
         const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
         // 등록을 건너뛰어도 프리로더는 멈추지 않는다 — releaseHeroIntro는
         // intro가 null이면 그냥 빠져나온다(handoff.ts:37)
-        if (!inner || !headline || !roleEl || !hintEl || !subEl || !ctaEl) {
+        if (!inner || !headline || !roleEl || !subEl || !ctaEl) {
           return stopCursor;
         }
 
@@ -161,7 +159,6 @@ export default function Hero() {
         let intro: GSAPTimeline | undefined;
         let exit: GSAPTimeline | undefined;
         let pin: ScrollTrigger | undefined;
-        let hint: GSAPTween | undefined;
         let cancelled = false;
 
         // 진입이 끝났거나(정상) 진입 도중 스크롤이 들어왔을 때(인계) 관통을 건다.
@@ -174,14 +171,6 @@ export default function Hero() {
           // 단면이 accent 글로우의 입력이 되어 사각 그림자를 만든다(실측).
           // split.revert()가 래퍼째 걷어내므로 되돌릴 필요는 없다
           gsap.set(split.masks, { overflow: "visible" });
-
-          hint = gsap.to(hintEl, {
-            y: 6,
-            duration: DUR.hero,
-            ease: EASE.swift,
-            repeat: -1,
-            yoyo: true,
-          });
 
           // 사라지는 게 아니라 관통해 들어간다 — scrub이라 속도는 사용자 것이다.
           // **핀은 여기 없다(P30).** 핀은 위에서 이미 세웠다 — 핀이 문서를
@@ -295,12 +284,12 @@ export default function Hero() {
               },
               "<",
             )
-            // 서브 → 힌트 순으로 헤드라인 시차가 끝나갈 무렵 들어온다.
+            // 서브 → CTA 순으로 헤드라인 시차가 끝나갈 무렵 들어온다.
             // 같이 들어오면 디스플레이와 경쟁한다.
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
             .fromTo(
-              [subEl, ctaEl, hintEl],
+              [subEl, ctaEl],
               { autoAlpha: 0, y: 16 },
               {
                 autoAlpha: 1,
@@ -336,7 +325,6 @@ export default function Hero() {
           exit?.scrollTrigger?.kill();
           exit?.kill();
           intro?.kill();
-          hint?.kill();
           split?.revert();
         };
       });
@@ -350,11 +338,10 @@ export default function Hero() {
     <section id="hero" ref={root} className="min-h-dvh">
       {/* 관통에서 scale·opacity가 걸리는 대상. 핀은 바깥 section이 받는다 —
           핀과 스케일이 같은 요소에 겹치면 transform이 서로를 덮어쓴다 */}
-      {/* justify-between을 쓰지 않는다 — 남는 세로를 role·hint 사이에 통째로
-          나눠 넣어서, 뷰포트가 높을수록 role이 헤드라인에서 멀어졌다(1440 높이면
-          300px). 대신 묶음에 my-auto를 걸어 남는 세로를 **묶음 바깥**으로 몰고,
-          텍스트 3종(role·헤드라인·서브)은 8px 등간격으로 고정한다.
-          hint는 그래도 화면 바닥에 선다 */}
+      {/* 남는 세로는 my-auto가 묶음 바깥으로 몬다 — 텍스트 3종(role·헤드라인·
+          서브)은 20px 등간격을 지키고 CTA만 40px 아래에 남는다.
+          SCROLL 힌트는 두지 않는다: 바로 위 CTA 두 개와 역할이 겹치고(둘 다
+          "아래로 가라"), 힌트가 차지하던 세로가 1280×720의 예산을 잡아먹었다 */}
       <div
         id="hero-inner"
         className="flex min-h-dvh flex-col px-gutter pt-section pb-section-end text-center"
@@ -448,7 +435,7 @@ export default function Hero() {
               <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
               건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
               accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
-          {/* 진입에서 서브·힌트와 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
+          {/* 진입에서 서브와 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
               마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
           <div id="hero-cta" className="flex flex-wrap justify-center gap-4">
             <a
@@ -467,16 +454,6 @@ export default function Hero() {
             </a>
           </div>
         </div>
-
-        {/* 힌트만 중앙 — 좌측 축은 콘텐츠 전용이다(§13.5 P18).
-            self-center라 절대 배치 없이 흐름 안에서 가운데 온다 */}
-        <span
-          id="hero-hint"
-          className="flex shrink-0 self-center items-center gap-2 font-mono text-meta uppercase text-text-muted"
-        >
-          SCROLL
-          <FiArrowDown aria-hidden />
-        </span>
       </div>
     </section>
   );
