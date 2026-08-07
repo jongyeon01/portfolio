@@ -37,6 +37,9 @@ let landing = false;
 // 없으면(상세로 직접 진입) landOnList가 휴리스틱으로 자리를 잡는다
 let returnScroll: number | undefined;
 
+// 착지 동안 걸어 둔 refresh 리스너. 등록돼 있다는 표식도 겸한다
+let resnap: (() => void) | undefined;
+
 /**
  * 상세에서 목록으로 돌아오는 중인가. 프리로더가 커튼을 건너뛰고 Hero가 진입을
  * 즉시 끝내는 판단에 쓴다 — 이미 본 사람에게 커튼을 다시 칠 이유가 없고,
@@ -56,6 +59,9 @@ function removeClone() {
     hiddenTarget.style.visibility = "";
     hiddenTarget = undefined;
   }
+  // 스크롤 붙잡기도 여기서 푼다. 페일세이프도 이 함수를 지나므로 트윈이
+  // 죽어도 사용자의 스크롤이 영영 제자리로 되돌려지는 일이 없다
+  resnap = undefined;
 }
 
 /**
@@ -296,8 +302,40 @@ export function landOnList(section: HTMLElement) {
         0,
         current + frame.getBoundingClientRect().top - window.innerHeight * 0.18,
       );
-    if (smoother) smoother.scrollTo(target, false);
-    else window.scrollTo(0, target);
+    const snap = () => {
+      if (smoother) smoother.scrollTo(target, false);
+      else window.scrollTo(0, target);
+    };
+    snap();
+
+    // **복원해 놓아도 `ScrollTrigger.refresh()`가 스무더를 되돌린다.** refresh는
+    // content transform을 0에서 다시 계산하고, 스무더는 그 거리를 lerp로 따라간다
+    // — 실측 t=273에 cy −2099로 안정이던 것이 t=290에 −220으로 리셋되고 1초에
+    // 걸쳐 흘러갔다(native scrollY는 2099로 내내 고정이었다). 클론은 fixed라
+    // 그동안 제자리에 붙박이고 **배경만 스크롤된다** — 보고된 그림 그대로다.
+    // refresh는 프리로더 unlock·Hero 핀(P27)·Contact ResizeObserver가 각자
+    // 부르므로 순서로는 못 막고, `smoother.smooth(0)`으로 lerp를 눌러도 refresh가
+    // 설정을 다시 읽어 덮어쓴다(실측). 그래서 **올 때마다 다시 스냅**한다.
+    // 리스너를 떼는 곳은 removeClone 한 곳(성공·페일세이프 양쪽이 지난다)
+    // **한 번 눌러서는 안 잡힌다 — 착지가 끝날 때까지 매 프레임 다시 누른다.**
+    // `scrollTo(v, false)`는 `render()`로 화면만 그 자리에 그릴 뿐 스무더의
+    // 스크럽 트윈 진행률은 건드리지 않는다(ScrollSmoother.js:174). 그래서 약
+    // 200ms 뒤 그 트윈이 주도권을 가져가며 **0(Hero)에서부터** 목표까지 lerp를
+    // 그린다 — 실측: winY는 2099로 내내 고정인데 렌더만 2099 → 233으로 무너져
+    // 800ms에 걸쳐 되올라왔다. 클론은 fixed라 그동안 제자리에 붙박이고
+    // **Hero부터 Project까지 배경만 스크롤된다**(사용자 제보).
+    // refresh 이벤트도, 스무더 재생성도, paused도 아니었다 — 전부 실측으로
+    // 배제했다. 매 프레임 누르면 그 트윈이 무엇을 하든 화면은 제자리다.
+    // 멈추는 조건은 `resnap`이 지워질 때(removeClone 한 곳)와 프레임 상한이다
+    resnap = snap;
+    let held = 0;
+    const hold = () => {
+      if (!resnap || ++held > 120) return;
+      snap();
+      requestAnimationFrame(hold);
+    };
+    requestAnimationFrame(hold);
+
     settle(fly);
   });
 }
