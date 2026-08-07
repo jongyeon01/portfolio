@@ -204,16 +204,16 @@ export default function Contact() {
     { scope: root },
   );
 
-  // 본문은 좌측 축 — Projects와 축을 맞춘다. 섹션 이름표만 Hero와 같은 중앙
-  // 정렬이다(사용자 지시: 세 섹션의 제목 축을 하나로 읽히게 한다). 이메일은
-  // 거터를 가득 채우는 전폭이라 정렬의 영향을 받지 않는다.
+  // 좌측 축 — Hero까지 좌측으로 통일해 세 섹션이 한 축에 선다(레퍼런스
+  // brandonbartram.dev와 같은 구성). 이메일은 거터를 가득 채우는 전폭이라
+  // 정렬의 영향을 받지 않는다.
   // max-w-content를 걸지 않는다 — 이메일이 100vw로 크기를 역산하므로
   // 컨테이너를 씌우면 글자가 컨테이너를 넘는다
   return (
     <footer id="contact" ref={root} className="px-gutter pt-section pb-section-end">
       {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
           accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다) */}
-      <p className="text-center font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+      <p className="font-mono text-display-section font-medium uppercase tracking-normal text-accent">
         CONTACT
       </p>
 

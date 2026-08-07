@@ -330,7 +330,12 @@ body {
       (100vw - 2 * var(--spacing-gutter) - 1rem) * var(--display-fill, 1) /
         (var(--fit-ch, 8) * var(--display-char-width, 1.08))
     ),
-    15rem
+    /* 상한이 15rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
+       여백이 계속 늘어난다(실측 1440×960에서 role↔헤드라인 139px).
+       21vh를 함께 걸면 폭 기준 계산이 커도 세로 예산을 넘지 못한다 —
+       720에서 151px, 960에서 202px, 1200 이상에서 15rem이 다시 상한이 된다.
+       Hero가 --display-fill을 크게 잡을 수 있는 근거가 이 상한이다 */
+    min(15rem, 21vh)
   );
 }
 
