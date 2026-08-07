@@ -366,17 +366,17 @@ export default function Hero() {
             {roleLine}
           </p>
           <RoleLine side="right" />
-          {/* 우측 끝 이메일 — 선이 전폭을 잡고 이 링크가 오른쪽 모서리를
-              마감한다. Contact와 중복이지만 성격이 다르다: 저기는 목적지고
-              여기는 첫 화면에서 바로 집어 갈 수 있는 유틸리티다.
+          {/* 우측 끝 표식 — 선이 전폭을 잡고 이 라벨이 오른쪽 모서리를 마감한다.
+              이메일을 두었다가 뺐다: 연락처는 Contact가 목적지라 상단에 또 두면
+              같은 행동을 두 곳에서 부르고, 첫 화면 맨 위에는 "이게 무엇인지"가
+              맞다. 링크가 아니라 문구라 hover·active 상태도 두지 않는다.
+              색은 왼쪽 이름표와 같은 accent 원색이다 — 헤어라인 하나로 이어진
+              한 줄이라 양 끝이 같은 색이어야 한 덩어리로 읽힌다.
               sm 미만에서는 숨긴다 — 375에서 이름·역할과 나란히 서면 선이
               사라지고 두 문자열이 맞붙는다 */}
-          <a
-            href={`mailto:${profile.email}`}
-            className="hidden shrink-0 font-mono text-meta uppercase text-text-muted transition-colors duration-200 hover:text-accent active:opacity-70 sm:block"
-          >
-            {profile.email}
-          </a>
+          <p className="hidden shrink-0 font-mono text-meta uppercase text-accent sm:block">
+            PORTFOLIO
+          </p>
         </div>
 
         {/* 스테이트먼트 묶음 — 남는 세로는 my-auto가 이 묶음 바깥으로 몬다.
