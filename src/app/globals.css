@@ -363,13 +363,21 @@ body {
 #hero-headline > .text-gradient-accent,
 #hero-headline > div:has(.text-gradient-accent) {
   /* 18px/0.35는 100px 이상 글자에서 획 사이를 오렌지 안개로 채워 accent 줄이
-     오히려 흐려 보였다(실측 대조). 광채는 남기고 번짐만 줄인다 */
-  filter: drop-shadow(0 0 12px rgba(241, 116, 0, 0.24));
+     오히려 흐려 보였다(실측 대조). 광채는 남기고 번짐만 줄인다.
+     0.24 → 0.14: 램프에서 accent보다 밝은 색이 빠지면서(아래) 남은 밝기가
+     전부 이 후광에서 나오게 됐다. 끄지는 않는다 — 200px 글자를 순수 단색으로
+     두면 면적이 커서 평평해 보인다 */
+  filter: drop-shadow(0 0 12px rgba(241, 116, 0, 0.14));
 }
 
-/* Accent gradient text — 이름·강조 단어·통계에 사용 */
+/* Accent gradient text — Hero 헤드라인의 accent 줄 하나가 유일한 사용처다.
+   램프 방향을 뒤집었다: 예전에는 accent(#f17400)를 55%에 두고 양 끝을
+   #ffa04d·#ff8c1a로 **밝게** 올려, 200px 면적에서 흰 줄보다 튀어 보였다
+   (사용자 제보: "밝은 느낌이 강하다"). 지금은 accent에서 시작해 어두운
+   쪽으로만 내려간다 — 포인트 컬러가 최대 밝기이고 그보다 밝은 지점은 없다.
+   램프를 아예 없애지 않는 이유는 위 글로우 주석과 같다 */
 .text-gradient-accent {
-  background: linear-gradient(120deg, #ffa04d 0%, #f17400 55%, #ff8c1a 100%);
+  background: linear-gradient(120deg, #f17400 0%, #c25a00 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -378,7 +386,7 @@ body {
 /* SplitText가 chars에 transform을 걸면 부모의 background-clip 마스크가 그 글자를
    더 이상 포함하지 못해 줄이 통째로 사라진다(투명 글자 + 배경 없음).
    각 char가 같은 그라디언트를 직접 물려받아 스스로 클립하게 한다 —
-   세 색이 인접한 오렌지라 줄 단위 램프와 육안 차이가 없다 */
+   두 색이 인접한 오렌지라 줄 단위 램프와 육안 차이가 없다 */
 .text-gradient-accent > * {
   background: inherit;
   -webkit-background-clip: text;
@@ -396,8 +404,9 @@ body {
    자기 박스로 칠하므로 실제로 글자를 그리는 쪽에 있어야 한다.
    em이 자기 font-size라 기준이 정확하다(마스크 패딩은 h1 크기를 물려받아
    1.4배 어긋났던 것과 다르다). 아래쪽은 잉크가 박스 안 0.137em이라 남아돈다.
-   #hero-headline 한정 — 이 문제는 line-height 1 미만 티어에서만 생기고
-   .text-gradient-accent는 Contact 이메일·통계에도 쓰인다.
+   #hero-headline 한정 — 이 문제는 line-height 1 미만 티어에서만 생긴다
+   (지금은 .text-gradient-accent 사용처가 여기뿐이지만, 다른 티어에 쓰일 때
+   이 보정이 따라가면 안 되므로 범위를 좁혀 둔다).
    accent가 **첫 줄**이 되면 Hero.tsx의 mt-[0.047em](@layer utilities)과
    여기 margin-top이 충돌하고 레이어 밖인 이쪽이 이긴다 — 문구를 바꿀 때 확인 */
 #hero-headline .text-gradient-accent,
