@@ -33,6 +33,10 @@ let pendingSlug: string | undefined;
 // landOnList도 두 번 불린다 — 두 번째가 같은 클론에 트윈을 겹치면 안 된다
 let landing = false;
 
+// 떠날 때의 목록 스크롤. 복귀에서 이 값을 그대로 되돌린다 —
+// 없으면(상세로 직접 진입) landOnList가 휴리스틱으로 자리를 잡는다
+let returnScroll: number | undefined;
+
 /**
  * 상세에서 목록으로 돌아오는 중인가. 프리로더가 커튼을 건너뛰고 Hero가 진입을
  * 즉시 끝내는 판단에 쓴다 — 이미 본 사람에게 커튼을 다시 칠 이유가 없고,
@@ -138,7 +142,10 @@ export function flipToDetail(frame: HTMLElement) {
   failsafe = gsap.delayedCall(DUR.cloneFailsafe, removeClone);
 
   // 전환 중 스크롤이 좌표를 흔든다(§6.2)
-  ScrollSmoother.get()?.paused(true);
+  const smoother = ScrollSmoother.get();
+  // 복귀에서 되돌릴 자리를 여기서 잡는다 — 목록의 좌표는 이 순간에만 정확하다
+  returnScroll = smoother ? smoother.scrollTop() : window.scrollY;
+  smoother?.paused(true);
 }
 
 /**
@@ -219,6 +226,14 @@ export function landOnList(section: HTMLElement) {
         removeClone();
         return done();
       }
+      // 잠금 중에는 좌표가 안 움직여 '안정'으로 오판된다. 그 상태에서 스크롤을
+      // 복원하면 scrollTop만 바뀌고 content transform은 멈춰 있다가, 프리로더가
+      // 잠금을 푸는 순간 lerp로 흘러간다 — 실측 rowTop 1590 → 268에 1초.
+      // 그동안 클론은 fixed라 제자리에 붙박이고 배경만 흐른다.
+      // frames는 계속 센다 — 잠금이 끝내 안 풀려도 90프레임이면 포기하고 진행한다
+      if (ScrollSmoother.get()?.paused() && ++frames <= 90) {
+        return requestAnimationFrame(step);
+      }
       const y = Math.round(frame.getBoundingClientRect().top);
       stable = y === last ? stable + 1 : 0;
       last = y;
@@ -264,13 +279,23 @@ export function landOnList(section: HTMLElement) {
     // 행이 화면에 오도록 스크롤을 복원한다 — ScrollSmoother가
     // body.style.height를 잡고 #smooth-content에 transform을 걸어
     // `/#work` 네이티브 앵커가 죽어 있다(실측: 해시가 있어도 scrollTop 0).
-    // 0.18은 프레임 위 라벨·거터 자리다 — 0이면 행이 천장에 붙어 잘려 보인다
+    //
+    // 떠날 때의 스크롤을 그대로 되돌린다. 행을 화면 상단(0.18)에 올리면
+    // 그 자리가 상세 히어로의 자리(pt-section, 실측 126)와 겹쳐 **비행 거리가
+    // 사라진다** — 실측 1440×900에서 출발 126 → 목적지 114, 12px이었다.
+    // 프레임 크기는 목록·상세가 둘 다 전폭 aspect-video라 애초에 같으므로
+    // (1290×726) 세로 이동이 죽으면 클론이 제자리에 붙박인 채 걷힌다.
+    // 저장값을 쓰면 정방향과 정확히 대칭인 거리가 되고, 떠났던 화면이
+    // 그대로 돌아온다(§7 들어온 길로 나간다).
+    // 0.18 폴백은 상세로 직접 진입한 경우 — 되돌릴 자리가 없다
     const smoother = ScrollSmoother.get();
     const current = smoother ? smoother.scrollTop() : window.scrollY;
-    const target = Math.max(
-      0,
-      current + frame.getBoundingClientRect().top - window.innerHeight * 0.18,
-    );
+    const target =
+      returnScroll ??
+      Math.max(
+        0,
+        current + frame.getBoundingClientRect().top - window.innerHeight * 0.18,
+      );
     if (smoother) smoother.scrollTo(target, false);
     else window.scrollTo(0, target);
     settle(fly);

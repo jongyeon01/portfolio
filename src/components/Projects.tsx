@@ -4,7 +4,7 @@ import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { flipToDetail, landOnList } from "@/lib/flip-route";
+import { flipToDetail, isReturning, landOnList } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -162,6 +162,15 @@ export default function Projects() {
                 ),
             );
           });
+
+          // 복귀 경로에서는 행 진입을 즉시 끝낸다 — 이미 본 목록을 다시 뛰게 할
+          // 이유가 없고(프리로더가 커튼을, Hero가 진입을 건너뛰는 것과 같은 판단),
+          // 무엇보다 **Flip 목적지가 그 진입만큼 계속 움직인다**. 착지할 행이
+          // y:48 → 0으로 흐르는 동안 landOnList의 settle이 좌표 안정을 기다려
+          // 클론을 1초간 세워 둔다(실측 rowTop 347 → 316, 비행 시작 t=1120ms).
+          // 그 1초 동안 클론은 fixed라 제자리에 붙박여 보인다
+          if (isReturning()) entrances.forEach((entrance) => entrance.progress(1));
+
           // 포커스가 아직 진입 전인 행에 들어오면 그 행의 진입을 즉시 끝낸다.
           // 브라우저의 포커스 스크롤이 ScrollTrigger를 발화시키기는 하지만
           // 그 사이 한 프레임은 opacity 0에 포커스 링만 뜬다 — 키보드 사용자에게
