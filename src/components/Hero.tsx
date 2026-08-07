@@ -393,10 +393,15 @@ export default function Hero() {
                 525px가 되어 role 라벨과 SCROLL 힌트를 깔고 앉는다(실측 겹침).
                 0.44면 331px로 내려온다. 좁은 화면은 3줄이 작아 세로가 남으므로
                 0.85 그대로 — 0.44면 폭의 37%만 쓴다.
+                accent 줄은 그라디언트가 아니라 포인트 컬러 단색이다(§13.8).
+                예전 램프는 accent보다 밝은 색을 양 끝에 둬 흰 줄보다 튀었고,
+                그 그라디언트를 글자로 오려내던 background-clip:text가
+                P32(윗면 잘림)의 원인이었다 — 단색은 color로 칠해져 그 경로를
+                아예 타지 않는다. 글로우만 globals.css가 따로 얹는다.
                 **기준 높이는 900이 아니라 720이다.** 앵커 버튼이 83px을 먹어
                 1280×720에서 0.48은 예산을 정확히 0으로 만든다(실측 heroH 720 =
                 vh 720, role 바로 밑에 헤드라인이 붙는다). 0.44라야 남는다.
-                accent 그라디언트는 정확히 한 줄(§13.8) */}
+                accent는 정확히 한 줄에만 걸린다(§13.8) */}
             <h1
               id="hero-headline"
               className="font-display-kr text-display-hero font-normal [--display-fill:0.85] lg:[--display-fill:0.75]"
@@ -410,7 +415,7 @@ export default function Hero() {
                       "--display-char-width": line.charWidth,
                     } as CSSProperties
                   }
-                  className={`-ml-[0.06em] block text-fit-display ${line.accent ? "text-gradient-accent" : ""} ${
+                  className={`-ml-[0.06em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
                     // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
                     // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.047em
                     // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
