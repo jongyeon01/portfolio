@@ -188,7 +188,10 @@ export default function ProjectDetail({ project }: { project: Project }) {
         >
           {project.title}
         </h1>
-        <p data-para className="mt-10 max-w-[52ch] text-pretty text-lead text-text-muted">
+        {/* 읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
+            AA는 넘지만 AAA에 못 미쳐 긴 글에서 눈이 빨리 지친다.
+            muted는 메타(기간·스택)에만 남긴다 */}
+        <p data-para className="mt-10 max-w-[52ch] text-pretty text-lead text-text">
           {project.overview}
         </p>
       </div>
@@ -198,7 +201,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
           <p
             key={paragraph}
             data-para
-            className="mt-10 text-pretty text-body text-text-muted"
+            className="mt-10 text-pretty text-body text-text"
           >
             {paragraph}
           </p>
