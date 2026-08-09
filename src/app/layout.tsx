@@ -81,7 +81,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* 커서는 여기(layout)에 둔다 — 상세 라우트에도 링크가 있어 메인 전용인
           프리로더·ScrollSmoother와 소비 범위가 다르다. fixed지만 body 직속이라
           wrapper 바깥 조건도 만족한다(§5.3) */}
-      <body className="bg-bg text-text antialiased">
+      {/* suppressHydrationWarning은 body에만 건다 — 확장 프로그램이 React가
+          로드되기 전에 body에 속성을 꽂아 하이드레이션 경고를 만든다
+          (제보: ColorZilla의 cz-shortcut-listen. 확장 없는 브라우저에서는
+          경고 0건이고 SSR body 속성은 className 하나뿐이라 우리 코드는 무죄다).
+          우리가 못 막는 외부 변경이라 React가 권하는 유일한 처방이다.
+          **한 단계만 억제한다** — body 자신의 속성·텍스트만 넘어가고 자손의
+          미스매치는 그대로 잡히므로 진짜 버그를 가리지 않는다. 같은 이유로
+          자식 컴포넌트에는 퍼뜨리지 않는다 */}
+      <body className="bg-bg text-text antialiased" suppressHydrationWarning>
         {children}
         <Cursor />
       </body>
