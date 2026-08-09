@@ -90,6 +90,34 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           미스매치는 그대로 잡히므로 진짜 버그를 가리지 않는다. 같은 이유로
           자식 컴포넌트에는 퍼뜨리지 않는다 */}
       <body className="bg-bg text-text antialiased" suppressHydrationWarning>
+        {/* **첫 페인트 전에 돌아야 하는 두 가지.** body의 첫 자식이라 #preloader
+            마크업이 파싱되기 전에 실행된다 — React 이펙트로 미루면 늦는다.
+            ① 이번 세션에 프리로더를 이미 봤으면 body에 data-preloaded를 세운다.
+               globals.css가 그 표식으로 #preloader를 display:none 하므로 커튼이
+               한 프레임도 안 그려진다. 하이드레이션 뒤에 JS로 숨기면 커튼이
+               번쩍인다(K14와 같은 이유). 표식을 html이 아니라 **body**에 두는 건
+               body에만 suppressHydrationWarning이 걸려 있어서다 — html로 올리면
+               억제 범위를 넓혀야 한다.
+            ② scrollRestoration을 manual로 못 박아 브라우저 스크롤 복원을 끈다.
+               예전엔 Preloader 이펙트에서 걸었는데 그건 복원 뒤라 늦다. 여기서
+               끄면 복원이 애초에 일어나지 않는다. layout이라 상세 라우트도 덮는다.
+            ③ URL의 해시를 지운다. Hero 앵커(`#work`/`#contact`)와 상세의
+               `/#work`는 **JS 없는 경로를 위해 href를 남겨 둔 것**이라(§6.1)
+               핸들러가 붙기 전에 눌리면 네이티브 앵커가 그대로 발동해 주소에
+               해시가 남는다 — 커튼을 건너뛰는 재방문에서는 그 창이 특히 넓다.
+               파싱 중에 지우므로 브라우저의 프래그먼트 스크롤도 발동하지 않아
+               ②의 "항상 Hero에서 시작"과 어긋나지 않는다. hashchange도 잡는 건
+               같은 문서 안에서 뒤늦게 눌린 경우다. replaceState라 히스토리에
+               항목이 쌓이지 않는다.
+            플래그는 '읽고 없으면 즉시 쓴다' — 프리로더가 끝날 때 쓰면 도중에
+            새로고침한 사람이 커튼을 영영 다시 본다.
+            sessionStorage는 프라이빗 모드·쿠키 차단에서 throw하므로 감싸고,
+            실패하면 첫 방문으로 떨어진다(커튼이 보이는 쪽이 안전한 기본값) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `history.scrollRestoration='manual';var s=function(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)};s();addEventListener('hashchange',s);try{var k='preloaded';if(sessionStorage.getItem(k))document.body.dataset[k]='';else sessionStorage.setItem(k,'1')}catch(e){}`,
+          }}
+        />
         {children}
         <Cursor />
       </body>

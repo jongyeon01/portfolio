@@ -33,13 +33,24 @@ export default function Preloader() {
       }
       const wrapper = document.querySelector<HTMLElement>("#smooth-wrapper");
 
-      // 새로고침·뒤로가기의 스크롤 복원이 남으면 Hero가 지나간 위치에서 재생된다
+      // 새로고침·뒤로가기의 스크롤 복원이 남으면 Hero가 지나간 위치에서 재생된다.
+      // **1차 방어는 layout.tsx의 첫 페인트 전 스크립트다** — 여기(이펙트)는
+      // 브라우저 복원보다 늦을 수 있어 혼자서는 못 막는다. 남겨 두는 건
+      // 하이드레이션 중 Next 라우터가 auto로 되돌리는 경우의 재확인용이다
       history.scrollRestoration = "manual";
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       // 상세에서 돌아온 길이면 커튼을 치지 않는다 — 이미 본 사람을 다시
       // 2.7초 붙잡는 데다, 그동안 비행 중인 Flip 클론이 목적지를 못 찾는다
       const returning = isReturning();
+      // 이번 세션에 이미 커튼을 봤다 — 표식은 layout.tsx의 첫 페인트 전
+      // 스크립트가 세운다(여기서 sessionStorage를 다시 읽지 않는 이유: 그
+      // 스크립트가 이미 값을 써 버려 지금 읽으면 항상 참이다)
+      const seen = "preloaded" in document.body.dataset;
+      // 커튼 없이 즉시 통과하는 두 경로. **스크롤 처리는 정반대라** 아래
+      // unlock에서는 이 묶음이 아니라 returning으로 갈린다 — 복귀는 landOnList가
+      // 떠났던 행으로 되돌리고, seen은 0으로 밀어야 "새로고침하면 Hero"가 성립한다
+      const instant = returning || seen;
 
       // 잠금 — 스무더는 isDesktop에서만 존재한다(P16). 여기서 잡히려면
       // page.tsx에서 <SmoothScroll />가 <Preloader />보다 **위**여야 한다.
@@ -54,7 +65,7 @@ export default function Preloader() {
       // type에 scroll이 필요하다 — 키보드·스크롤바 드래그·중클릭 오토스크롤은
       // preventDefault 대상이 아니라 되돌리는 것 말고 막을 방법이 없다
       let blocker: ReturnType<typeof ScrollTrigger.observe> | undefined;
-      if (!returning) {
+      if (!instant) {
         if (smoother) smoother.paused(true);
         else
           blocker = ScrollTrigger.observe({
@@ -122,9 +133,17 @@ export default function Preloader() {
         // reduced와 복귀 — 커튼도 카운터 트윈도 없이 즉시 걷는다.
         // 복귀는 Hero 진입도 건너뛴다(skip): 핀이 진입 완료 뒤에 생기는데,
         // 재생을 기다리면 그 0.9초 동안 되돌아갈 행의 좌표가 확정되지 않는다
-        if (reduced || returning) {
+        if (reduced || instant) {
           gsap.set(el, { autoAlpha: 0, display: "none" });
-          releaseHeroIntro(returning);
+          // **재방문에서도 Hero 진입을 건너뛴다(skip).** 커튼만 걷고 진입을
+          // 재생하면 깜빡인다 — 진입 타임라인은 from/fromTo라 immediateRender로
+          // **생성 순간** 시작값(서브·CTA autoAlpha 0)이 DOM에 박히는데, 그
+          // 생성은 fonts.ready 뒤다. 커튼이 없으면 그 순서가 눈에 그대로 보인다:
+          // 실측(재방문 1440) Hero가 4프레임(0~57ms) 온전히 보이다가 t=72ms에
+          // 서브·CTA가 사라지고 944ms를 숨어 있다가 다시 올라왔다.
+          // registerHeroIntro는 생성 직후 같은 틱에 finish()를 부르므로
+          // skip 경로에서는 그 숨김이 페인트되지 않는다
+          releaseHeroIntro(instant);
           unlock();
           return;
         }
@@ -192,7 +211,7 @@ export default function Preloader() {
       // 복귀는 로딩을 기다리지 않는다 — 에셋은 이미 캐시에 있고 preloadMin은
       // 첫 방문의 최소 노출 규칙이다. 아래 파이프라인은 그대로 두되 exited
       // 플래그가 뒤늦은 ready()를 흘린다(exit은 hard 선언 뒤여야 한다 — TDZ)
-      if (returning) exit(false);
+      if (instant) exit(false);
 
       // 분모는 썸네일 URL 수 + 1(document.fonts.ready). 중복 URL은 브라우저가
       // 한 번만 받으므로 한 칸으로 센다
