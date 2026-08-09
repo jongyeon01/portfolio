@@ -21,6 +21,10 @@ let failsafe: GSAPTween | undefined;
 // 감추는 일은 globals.css가 하고 여기서는 표식만 켠다
 const FLIPPING = "flipping";
 
+// 착지 중 표식. 목록이 제 행으로 스크롤될 때까지 페이지를 덮는다 — 그 3프레임
+// 동안 화면이 엉뚱한 자리를 비춘다(실측 약 35ms). 감추는 일은 globals.css가 한다
+const LANDING = "landing";
+
 // 역방향에서 되돌아갈 행. 라우트가 바뀌어도 이 모듈은 살아 있어 신호가 된다.
 // 목록이 마운트되면 landOnList가 이어받는다
 let pendingSlug: string | undefined;
@@ -56,6 +60,8 @@ function removeClone() {
   // 성공 경로(onComplete)와 강제 제거(failsafe)가 모두 이 함수를 지난다 —
   // 표식 해제를 여기 두어야 트윈이 죽어도 히어로가 영영 숨지 않는다
   delete document.documentElement.dataset[FLIPPING];
+  // 착지 덮개도 여기서 푼다 — 트윈이 죽어도 화면이 영영 가려지지 않는다
+  delete document.documentElement.dataset[LANDING];
   // 멈춰 뒀던 스무더도 여기서 푼다. 페일세이프도 이 함수를 지나므로 트윈이
   // 죽어도 스크롤이 영영 잠긴 채 남지 않는다.
   // 풀리는 순간 스무더는 currentY(= −target)에서 네이티브 스크롤(= target)로
@@ -213,6 +219,8 @@ export function landOnList(section: HTMLElement) {
   // 그때도 스크롤 복원은 해야 하므로 여기서 되돌아가지 않는다
   const clone = document.getElementById(CLONE_ID);
   landing = true;
+  // 스크롤이 맞을 때까지 덮는다. done()에서 푼다(모든 종료 경로가 지난다)
+  document.documentElement.dataset[LANDING] = "";
 
   // **스무더는 눈에 띄는 즉시 멈춘다**(아래 settle의 매 프레임). 여기서 한 번만
   // 잡으면 안 된다 — 마운트 순서상 이 시점에는 아직 null이고, 뒤늦게 생겨
@@ -237,6 +245,8 @@ export function landOnList(section: HTMLElement) {
     section.querySelector<HTMLElement>(`[data-row="${slug}"] [data-frame]`);
 
   const done = () => {
+    // 여기서 푼다 — 스크롤이 이미 제자리이므로 드러나는 첫 프레임이 곧 정답이다
+    delete document.documentElement.dataset[LANDING];
     pendingSlug = undefined;
     returnRowTop = undefined;
     landing = false;
