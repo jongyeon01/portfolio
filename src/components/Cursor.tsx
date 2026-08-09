@@ -24,7 +24,7 @@ export default function Cursor() {
       // 하나라도 없으면 연출만 건너뛴다 — `!` 단언은 마크업이 바뀌는 순간
       // null에 트윈이 걸려 커서가 통째로 죽는다
       const dot = el.querySelector<HTMLElement>("[data-cursor-dot]");
-      const arrow = el.querySelector<SVGElement>("[data-cursor-arrow]");
+      const arrow = el.querySelector<HTMLElement>("[data-cursor-arrow]");
       if (!dot || !arrow) return;
 
       const mm = gsap.matchMedia();
@@ -122,7 +122,15 @@ export default function Cursor() {
     // 터치 기기면 그대로 숨은 채 남는다
     <div id="cursor" ref={root} aria-hidden>
       <span data-cursor-dot className="size-2.5 rounded-full bg-accent" />
-      <FaArrowCircleRight data-cursor-arrow className="absolute size-7 text-accent" />
+      {/* FaArrowCircleRight는 원에서 화살표를 '도려낸' 모양이라 그 구멍으로 뒤
+          텍스트가 그대로 비친다 — 뒤판을 깔아 막는다. 원(28px)보다 작은 24px라
+          accent 테두리 밖으로 새지 않고, 화살표는 bg 색으로 읽힌다.
+          아이콘에 relative가 필요하다: 뒤판이 positioned라 그냥 두면 정적인
+          아이콘 위에 덮인다(같은 스태킹 컨텍스트에서 positioned가 먼저 위로 온다) */}
+      <span data-cursor-arrow className="absolute flex size-7 items-center justify-center">
+        <span className="absolute size-6 rounded-full bg-bg" />
+        <FaArrowCircleRight className="relative size-7 text-accent" />
+      </span>
     </div>
   );
 }
