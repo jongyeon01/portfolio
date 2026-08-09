@@ -362,6 +362,22 @@ body,
   visibility: hidden;
 }
 
+/* 상세에서 복귀해 착지하는 동안 페이지를 덮는다(§6.2 P35).
+   목록이 마운트된 뒤 스크롤을 그 행으로 되돌리기까지 rAF 3프레임이 든다 —
+   Hero 핀이 문서 높이를 확정한 뒤에야 좌표를 읽을 수 있기 때문이다. 그동안
+   화면은 상세에서 넘어온 스크롤값이 가리키는 엉뚱한 자리를 비춘다(실측
+   t=43·59·64 세 프레임 동안 뷰포트 중앙이 Hero, 약 35ms). 클론이 있는 경로도
+   클론은 이미지 크기만 덮어 위아래 여백으로 그 자리가 드러난다.
+   **#contact도 함께 감춘다** — 데스크톱에서 Contact은 wrapper 바깥 fixed라
+   (§5.3) 콘텐츠만 감추면 그 아래 리빌 푸터가 대신 드러난다.
+   남는 것은 body(검정 + 종이 질감)와 클론뿐이라 라우트 전환으로 읽힌다.
+   해제는 flip-route의 done()과 removeClone 양쪽이 맡는다 — settle이 90프레임
+   타임아웃으로 끝나는 경로도 done()을 지나므로 영영 가려지지 않는다 */
+[data-landing] #smooth-content,
+[data-landing] #contact {
+  visibility: hidden;
+}
+
 /* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */
 #smooth-wrapper {
   position: relative;
