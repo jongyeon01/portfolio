@@ -20,8 +20,10 @@ export default function Home() {
       <SmoothScroll />
       <div id="smooth-wrapper">
         <main id="smooth-content">
-          {/* 커튼 — 뒤에 고정된 Contact를 가린다. 걷히면서 푸터가 드러난다(§6.3) */}
-          <div className="pointer-events-auto bg-bg">
+          {/* 커튼 — 뒤에 고정된 Contact를 가린다. 걷히면서 푸터가 드러난다(§6.3).
+              data-texture는 배경 격자다 — 불투명한 층이 갖는다(globals.css).
+              여기가 빠지면 Hero·Project 구간만 맨살이 된다 */}
+          <div data-texture className="pointer-events-auto bg-bg">
             <Hero />
             <Projects />
           </div>
