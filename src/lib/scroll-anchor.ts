@@ -47,8 +47,27 @@ const CANDIDATES = "#work, [data-row], #contact-spacer";
 // 1px이면 소수점은 삼키고 Hero 꼭대기(그때 #work.top은 1980)와는 안 겹친다
 const AT_TOP = 1;
 
+// Hero 핀. 목록 게이지 레일도 핀이라 `st.pin`만 보면 안 된다 — trigger로 가른다
+const heroPin = () => {
+  const hero = document.querySelector("#hero");
+  return hero
+    ? ScrollTrigger.getAll().find((st) => st.trigger === hero && st.pin)
+    : undefined;
+};
+
 export function keepScrollAnchor(selector: string = CANDIDATES) {
-  let anchor: { el: HTMLElement; top: number } | undefined;
+  // 두 가지 기준을 쓴다. **Hero 구간은 요소로 못 잡는다** — 핀 밖 후보가
+  // 하나도 화면 top을 지나지 않아서다(사용자 제보: "아래쪽에 스크롤해서
+  // 있으면 잘 보이는데 위쪽에서 옮기면 검은 화면"). 구간은 핀 진행률로 가른다:
+  //   progress < 1 → 아직 관통 중. **진행률**을 지킨다(화면은 Hero가 꽉 채운다).
+  //                  스크롤 0도 여기 속하고 진행률 0이라 저절로 0에 남는다.
+  //   progress = 1 → 관통이 끝났다. 그 뒤 한 화면 높이는 `opacity 0`이 된
+  //                  Hero가 스크롤되어 지나가는 **검은 띠**이고, 그 다음이
+  //                  Project다. 둘 다 `#work`까지의 거리로 지킨다
+  let anchor:
+    | { kind: "element"; el: HTMLElement; top: number }
+    | { kind: "pin"; progress: number }
+    | undefined;
 
   // 스크롤 주인이 따로 있는 구간에서는 손대지 않는다. 셋 다 이 레포가 이미
   // 쓰는 표식이다: 스무더 paused = 프리로더 잠금(P16)이거나 Flip 착지의
@@ -60,35 +79,65 @@ export function keepScrollAnchor(selector: string = CANDIDATES) {
     return "landing" in flags || "flipping" in flags;
   };
 
-  // 화면 top을 이미 지나친 후보 중 **마지막 것**이 지금 화면을 채우는 요소다.
-  // 하나도 없으면(= 아직 Hero 구간) 앵커를 잡지 않는다 — 스크롤 0에서 앵커를
-  // 잡으면 아래 요소를 제자리에 두려다 오히려 Hero 꼭대기에서 밀려난다
   const capture = () => {
     anchor = undefined;
     if (busy()) return;
-    document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+
+    // 관통 중이면 진행률이 곧 화면이다 — Hero가 핀으로 붙박여 있어 어떤 요소도
+    // 기준이 되지 못한다. 스크롤 0도 여기 걸리고 진행률 0이라 0에 남는다
+    const pin = heroPin();
+    if (pin && pin.progress < 1) {
+      anchor = { kind: "pin", progress: pin.progress };
+      return;
+    }
+
+    // 화면 top을 이미 지나친 후보 중 **마지막 것**이 지금 화면을 채우는 요소다.
+    // 기록은 실제 값(소수점 포함)으로 남긴다 — 여유는 판정에만 쓰고, 복원은
+    // 그 소수점까지 그대로 되돌려야 1px도 안 밀린다
+    const els = document.querySelectorAll<HTMLElement>(selector);
+    els.forEach((el) => {
       const top = el.getBoundingClientRect().top;
-      // 기록은 실제 값(소수점 포함)으로 남긴다 — 여유는 판정에만 쓰고,
-      // 복원은 그 소수점까지 그대로 되돌려야 1px도 안 밀린다
-      if (top <= AT_TOP) anchor = { el, top };
+      if (top <= AT_TOP) anchor = { kind: "element", el, top };
     });
+
+    // 지나친 후보가 하나도 없다 = **관통이 끝난 뒤의 검은 띠**다(Hero가
+    // opacity 0으로 한 화면 높이만큼 스크롤되어 지나가는 구간). 여기서는 아직
+    // 아래에 있는 #work까지의 거리를 지킨다 — 검은 띠의 두께가 그대로 남는다.
+    // **핀이 이미 끝났을 때만** 쓴다: 핀이 없는 분기(reduced)나 아직 안 선
+    // 시점에 쓰면 Hero 꼭대기에서 아래로 밀려난다
+    if (!anchor && pin && els[0]) {
+      anchor = {
+        kind: "element",
+        el: els[0],
+        top: els[0].getBoundingClientRect().top,
+      };
+    }
   };
 
   const restore = () => {
     const at = anchor;
     anchor = undefined;
-    if (!at || busy() || !at.el.isConnected) return;
+    if (!at || busy()) return;
 
     // 이 시점엔 isRefreshing이 풀려 있어(568행) scrollTop이 네이티브와 렌더를
     // 함께 세팅한다. 그 안에서 isProxyScrolling을 켜 스크럽을 즉시 끝값으로
     // 밀므로 lerp도 생기지 않는다 — '이동'이 아니라 '원래 그 자리였던 것'이 된다
     const smoother = ScrollSmoother.get();
     const current = smoother ? smoother.scrollTop() : window.scrollY;
-    const target = gsap.utils.clamp(
-      0,
-      ScrollTrigger.maxScroll(window),
-      current + at.el.getBoundingClientRect().top - at.top,
-    );
+
+    let want: number;
+    if (at.kind === "pin") {
+      // 핀 길이도 vh에 매여 함께 늘어난다(end는 "+=120%"). 새 길이에서
+      // 같은 진행률을 찍으면 화면이 그대로다
+      const pin = heroPin();
+      if (!pin) return;
+      want = pin.start + at.progress * (pin.end - pin.start);
+    } else {
+      if (!at.el.isConnected) return;
+      want = current + at.el.getBoundingClientRect().top - at.top;
+    }
+
+    const target = gsap.utils.clamp(0, ScrollTrigger.maxScroll(window), want);
     // 1px 미만이면 건드리지 않는다 — 폭만 바뀐 리사이즈에서까지 매번 스크롤을
     // 쓰면 스무더를 불필요하게 깨운다
     if (Math.abs(target - current) < 1) return;
