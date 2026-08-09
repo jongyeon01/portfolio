@@ -21,10 +21,6 @@ let failsafe: GSAPTween | undefined;
 // 감추는 일은 globals.css가 하고 여기서는 표식만 켠다
 const FLIPPING = "flipping";
 
-// 역방향(상세 → 목록)의 목적지. 목록 프레임은 `main > [data-frame]`이 아니라
-// ul 안쪽 깊이 있어 globals.css의 선택자에 걸리지 않는다 — 인라인으로 감춘다
-let hiddenTarget: HTMLElement | undefined;
-
 // 역방향에서 되돌아갈 행. 라우트가 바뀌어도 이 모듈은 살아 있어 신호가 된다.
 // 목록이 마운트되면 landOnList가 이어받는다
 let pendingSlug: string | undefined;
@@ -60,11 +56,6 @@ function removeClone() {
   // 성공 경로(onComplete)와 강제 제거(failsafe)가 모두 이 함수를 지난다 —
   // 표식 해제를 여기 두어야 트윈이 죽어도 히어로가 영영 숨지 않는다
   delete document.documentElement.dataset[FLIPPING];
-  // 역방향 목적지 복구도 같은 한 곳에서 — 트윈이 죽어도 행이 영영 숨지 않는다
-  if (hiddenTarget) {
-    hiddenTarget.style.visibility = "";
-    hiddenTarget = undefined;
-  }
   // 멈춰 뒀던 스무더도 여기서 푼다. 페일세이프도 이 함수를 지나므로 트윈이
   // 죽어도 스크롤이 영영 잠긴 채 남지 않는다.
   // 풀리는 순간 스무더는 currentY(= −target)에서 네이티브 스크롤(= target)로
@@ -77,17 +68,14 @@ function removeClone() {
 
 /**
  * 프레임의 fixed 클론을 만든다(좌표는 호출자가 준다).
- * 오버스캔 박스의 인라인 style에는 ScrollSmoother가 패럴랙스로 건 transform이
- * 복사돼 있다. 지우지 않으면 프레임 좌표 위에 그 이동량이 한 번 더 얹힌다.
- * (안쪽 이미지의 인라인 style은 next/image의 fill 배치라 건드리면 안 된다)
+ * 프레임 자신의 style만 지운다 — 안쪽 이미지의 인라인 style은 next/image의
+ * fill 배치라 건드리면 안 되고, 오버스캔 박스에는 이제 지울 것이 없다
+ * (목록 패럴랙스를 걷어내 transform이 붙지 않는다)
  */
 function makeClone(frame: HTMLElement) {
   const clone = frame.cloneNode(true) as HTMLElement;
   clone.id = CLONE_ID;
   clone.removeAttribute("style");
-  const overscan = clone.querySelector("[data-speed]");
-  overscan?.removeAttribute("style");
-  overscan?.removeAttribute("data-speed");
   return clone;
 }
 
@@ -286,41 +274,6 @@ export function landOnList(section: HTMLElement) {
     requestAnimationFrame(step);
   };
 
-  const fly = (flying: HTMLElement, frame: HTMLElement) => {
-    const to = frame.getBoundingClientRect();
-    // 목적지는 클론이 걷힐 때까지 감춘다. 목록 프레임은 `main >`의 직속
-    // 자식이 아니라 globals.css의 [data-flipping] 규칙에 걸리지 않는다
-    frame.style.visibility = "hidden";
-    hiddenTarget = frame;
-
-    // 정렬이 맞았으면 델타가 0이라 이 Flip은 아무것도 움직이지 않는다 —
-    // 그게 정상이다. 실제로 움직이는 건 스크롤이 클램프된 극단(문서 끝 근처
-    // 행)뿐이고, 거기서만 남은 거리를 메운다. 분기를 두지 않는 이유:
-    // 델타 0인 Flip은 그 자체로 무동작이라 조건문이 하는 일이 없다
-    const state = Flip.getState(flying);
-    gsap.set(flying, {
-      top: to.top,
-      left: to.left,
-      width: to.width,
-      height: to.height,
-    });
-    Flip.from(state, {
-      duration: DUR.hero,
-      ease: EASE.settle,
-      onComplete: removeClone,
-    });
-    // 목록 프레임은 0.85로 가라앉아 있다(§13.6). 상세는 1이라 그 차이를
-    // 비행 중에 메우지 않으면 걷는 순간 이미지가 어두워지며 튄다
-    gsap.to(flying, {
-      opacity: getComputedStyle(frame).opacity,
-      duration: DUR.hero,
-      ease: EASE.settle,
-    });
-    failsafe?.kill();
-    failsafe = gsap.delayedCall(DUR.cloneFailsafe, removeClone);
-    done();
-  };
-
   settle((frame) => {
     // 행이 화면에 오도록 스크롤을 복원한다 — ScrollSmoother가
     // body.style.height를 잡고 #smooth-content에 transform을 걸어
@@ -372,17 +325,28 @@ export function landOnList(section: HTMLElement) {
       window.scrollTo(0, target);
     }
 
-    // 클론이 없으면 비행도 없다 — 잠금만 풀고 끝낸다. **바로 풀면 안 된다**:
-    // 2프레임 뒤에 풀었더니 스무더의 스크럽 트윈이 주도권을 가져가 착지를
-    // 통째로 되돌렸다(실측 t=1047에 행 66으로 정확히 앉았다가 t=1096에
-    // 1060으로 994px 끌려갔다). 비행이 있는 경로가 DUR.hero 뒤에 푸는 것과
-    // 같은 간격을 준다 — 그 창에서는 되돌림이 관측되지 않는다
-    if (!clone) {
-      failsafe?.kill();
-      failsafe = gsap.delayedCall(DUR.hero, removeClone);
-      return done();
-    }
-
-    settle((landed) => fly(clone, landed));
+    // **비행은 없다 — 목적지 행을 클론 자리로 데려왔으니 옮길 것이 없다(P35).**
+    // 클론에 남은 역할은 라우트 교체 프레임을 덮는 것뿐이라 스크롤이 맞은
+    // 이 프레임에 바로 걷는다. 목적지를 감춘 채 DUR.hero를 버티면 그 끝에서
+    // **클론(패럴랙스 없음)과 행(패럴랙스 적용)의 크롭 차이가 한 프레임에
+    // 드러나 프레임은 가만히 있는데 사진만 위로 톡 튄다** — 화면 녹화를
+    // 프레임 단위로 재서 확인했다(4.33s → 4.35s에 9px, 단 1프레임).
+    // 상세에는 스무더가 없어 클론의 오버스캔 오프셋이 항상 0이고, 목록 행은
+    // 스크롤 위치만큼 흘러 있으니 이 차이는 구조적이다. 지금은 그 차이가
+    // 스크롤이 뛰는 것과 같은 프레임에서 지나간다.
+    // 클론에 남은 역할은 라우트 교체 프레임을 덮는 것뿐이라 이 프레임에 걷는다.
+    // 클론과 행의 크롭은 이제 항상 같다 — 목록 패럴랙스를 걷어냈기 때문이다
+    // (그전에는 클론이 패럴랙스 0, 행은 스크롤만큼 흘러 있어 걷는 프레임에
+    // 프레임은 가만히 있는데 사진만 위로 톡 튀었다. 실측 9~10px, 1프레임).
+    // 나중에 목적지 크롭을 클론에 맞춰 넣는 방법은 원리상 막힌다: 스크롤이
+    // 정착한 뒤에야 그 값을 알 수 있고, 그때 크롭을 바꾸면 그 변경 자체가
+    // 배경이 멈춘 프레임의 단독 사건이 된다(실측 +89px로 더 나빠졌다)
+    clone?.remove();
+    // 잠금 해제만 미룬다 — 바로 풀면 스무더의 스크럽 트윈이 주도권을 가져가
+    // 착지를 통째로 되돌린다(실측 t=1047에 행 66으로 정확히 앉았다가
+    // t=1096에 1060으로 994px 끌려갔다)
+    failsafe?.kill();
+    failsafe = gsap.delayedCall(DUR.hero, removeClone);
+    done();
   });
 }
