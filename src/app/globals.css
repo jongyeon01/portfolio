@@ -159,24 +159,31 @@ body {
 
    레시피와 알파는 **대비 예산이 정했다**(추측 금지). --color-text-muted는 #000에서
    4.56:1이라 AA(4.5)까지 여유가 0.06뿐이고, 입자는 텍스트 위에 얹히므로 그 여유를
-   깎는다. 캔버스로 노이즈 분포를 읽어 6종을 실측한 결과:
+   깎는다. 캔버스로 getImageData를 읽어 조합 45종을 실측했다.
    - fractalNoise 단독은 평균 루마 186.8에 스프레드 109~235로 **밝고 좁다** —
-     대비는 안 깎지만 화면상 변조가 ±1/255로 입자가 안 보인다.
-   - 관건은 절대 분산이 아니라 **분산÷평균**이다(평균은 검정을 들어올리고 분산만
-     질감으로 보인다). feComponentTransfer로 폭을 5배 늘리고 intercept로 중심을
-     되내리면 0.57로 최고 — 스트레치 없는 조합은 0.23~0.26에 그친다.
-   실측(opacity 0.07): 배경 평균 5.83/255(#060606), 표준편차 3.31,
-   text-muted 대비 4.515, 본문(#f0f0f0) 17.4. **알파를 올리면 대비를 다시 잰다** —
-   0.09가 4.503으로 한계다. stitchTiles는 160px 타일 이음매를 없앤다 */
+     대비는 안 깎지만 화면상 변조가 ±1/255로 입자가 안 보인다. feComponentTransfer로
+     폭을 5배 늘리고 intercept로 중심을 되내려야 **분산÷평균**이 0.57까지 오른다
+     (스트레치 없는 조합은 0.23~0.26). 평균은 검정을 들어올리고 분산만 질감이 된다.
+   - **알파보다 굵기가 결정적이다.** baseFrequency 0.9는 특징이 약 1 CSS px라
+     눈이 평균 내 상쇄한다 — 원시 표준편차는 같은데(3.53 대 3.52) 2x2로 평균 낸
+     값은 1.50 대 2.74로 갈린다. 처음에 0.9로 넣었다가 "티가 안 난다"는 제보를
+     받은 원인이 이것이다. **잘게 만들 이유가 없다.**
+   - 다만 **수치 1위는 눈으로 탈락했다**: bf 0.18 + 옥타브 1이 2x2 기준 최고(3.86)
+     인데 3배 확대에서 초점 안 맞은 **구름 얼룩**으로 보인다(잔 결이 없다).
+     옥타브 2가 굵은 구조 위에 잔 결을 얹어 필름 입자로 읽힌다.
+   채택 bf 0.22 / 옥타브 2 / 스트레치 x5 / opacity 0.09 — 렌더 실측 배경 평균
+   7.56/255, 표준편차 4.29, text-muted 대비 **4.505로 AA 한계**다.
+   **알파도 굵기도 여기서 더 올리면 AA가 깨진다** — 올릴 때는 대비를 다시 잰다.
+   stitchTiles는 200px 타일 이음매를 없앤다 */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='5' intercept='-2'/%3E%3CfeFuncG type='linear' slope='5' intercept='-2'/%3E%3CfeFuncB type='linear' slope='5' intercept='-2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='5' intercept='-2'/%3E%3CfeFuncG type='linear' slope='5' intercept='-2'/%3E%3CfeFuncB type='linear' slope='5' intercept='-2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
 /* 프리로더 — wrapper 바깥 최상위 레이어(§5.3).
