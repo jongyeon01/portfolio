@@ -1,6 +1,7 @@
 "use client";
 
 import { gsap, useGSAP, ScrollSmoother, ScrollTrigger, MQ } from "@/lib/gsap";
+import { keepScrollAnchor } from "@/lib/scroll-anchor";
 
 /**
  * ScrollSmoother 기동 — 메인 page.tsx 전용(§4).
@@ -9,6 +10,13 @@ import { gsap, useGSAP, ScrollSmoother, ScrollTrigger, MQ } from "@/lib/gsap";
  */
 export default function SmoothScroll() {
   useGSAP(() => {
+    // **3분기 바깥이다.** 뷰포트 높이가 바뀌면 vh에 매인 문서가 늘고 줄어
+    // 같은 스크롤값이 다른 콘텐츠를 가리킨다 — 데스크톱에서는 모니터 이동,
+    // 모바일에서는 주소창 접힘이 같은 경로다. Hero 핀은 reduced만 걸러
+    // 모바일에도 서므로(Hero.tsx) 여기서 분기하면 그쪽이 통째로 빠진다.
+    // 자세한 근거·실측은 lib/scroll-anchor.ts
+    const unanchor = keepScrollAnchor();
+
     const mm = gsap.matchMedia();
 
     // 3분기 골격(§5.1). isMobile·reduced는 네이티브 스크롤로 남긴다 —
@@ -44,7 +52,10 @@ export default function SmoothScroll() {
       };
     });
 
-    return () => mm.revert();
+    return () => {
+      unanchor();
+      mm.revert();
+    };
   });
 
   return null;
