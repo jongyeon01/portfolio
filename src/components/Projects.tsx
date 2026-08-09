@@ -217,7 +217,6 @@ export default function Projects() {
                   transform이 아니라 opacity인 이유는 위와 같다 */}
               <ProjectImage
                 project={project}
-                speed="0.9"
                 className="opacity-85 transition-opacity duration-300 group-hover:opacity-100"
               />
               {/* uppercase를 걸지 않는다 — 이 문자열은 숫자와 한글('현재')뿐이라
