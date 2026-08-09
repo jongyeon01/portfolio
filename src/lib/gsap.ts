@@ -35,10 +35,6 @@ export const EASE = {
 export const DUR = {
   quick: 0.16, // hover·press 등 UI 즉답
   base: 0.28, // 일반 등장
-  // 목록 행의 이미지 커튼(§6.2). base(0.28)로는 화면 절반을 차지하는 16:9
-  // 프레임이 걷히는 **과정**이 안 읽혀 "그냥 나타난다"로 보인다(사용자 제보).
-  // hero(0.9)는 1회성 히어로 몫이라 행마다 쓰면 목록이 늘어진다
-  reveal: 0.6,
   hero: 0.9, // 히어로 1회성 연출
   preloadMin: 0.6, // 프리로더 최소 노출 하한
   preloadTimeout: 8, // 프리로더 강제 퇴장(K11)

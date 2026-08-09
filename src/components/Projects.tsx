@@ -3,8 +3,8 @@
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { flipToDetail, isReturning, landOnList } from "@/lib/flip-route";
+import { gsap, useGSAP, MQ, DUR, EASE } from "@/lib/gsap";
+import { flipToDetail, landOnList } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -48,14 +48,6 @@ export default function Projects() {
       // 분기 밖에 둔다 — 도착 처리는 MQ와 무관하고, reduced에서는 애초에
       // 클론이 만들어지지 않아 이 호출이 조용히 지나간다
       if (root.current) landOnList(root.current);
-
-      // 복귀 여부는 **여기서 굳힌다.** 아래 행 진입은 fonts.ready 안에서
-      // 만들어지는데, 그 시점이면 착지가 이미 끝나 pendingSlug가 지워져
-      // isReturning()이 false로 읽힌다 — 그러면 진입이 그대로 재생돼
-      // 클론이 걷힌 뒤 행이 48px 아래에서 위로 올라온다(실측: 폰트를 1.5초
-      // 늦추자 t=1519에 rowY 48·opacity 0에서 시작했다).
-      // 폰트가 캐시된 재방문에서는 fonts.ready가 즉시 resolve돼 안 드러난다
-      const returning = isReturning();
 
       const mm = gsap.matchMedia();
 
@@ -123,110 +115,18 @@ export default function Projects() {
           });
         }
 
-        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
-        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
-        let cancelled = false;
-        const splits: SplitText[] = [];
-        const entrances: GSAPTimeline[] = [];
-
-        document.fonts.ready.then(() => {
-          if (cancelled) return;
-
-          rows.forEach((row) => {
-            const frame = row.querySelector<HTMLElement>("[data-frame]");
-            const meta = row.querySelector<HTMLElement>("[data-meta]");
-            const title = row.querySelector<HTMLElement>("[data-title]");
-            if (!frame || !meta || !title) return;
-
-            const split = SplitText.create(title, { type: "lines", mask: "lines" });
-            splits.push(split);
-
-            // once — 되감기면 목록을 오르내릴 때마다 글자가 다시 뛴다.
-            // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
-            entrances.push(
-              gsap
-                .timeline({
-                  scrollTrigger: { trigger: row, start: "top 85%", once: true },
-                })
-                // 이미지는 아래에서 위로 걷히는 커튼이다 — 프리로더 커튼과 같은
-                // 언어를 재사용한다. **transform이 아니라 clipPath인 이유**:
-                // 프레임은 Flip 목적지고 안쪽 오버스캔 박스는 data-speed가 y를
-                // 쓰므로(ProjectImage) 둘 중 어디에도 transform을 겹칠 수 없다.
-                // clipPath는 레이아웃도 좌표도 움직이지 않아 착지 지점이 고정된다.
-                // clearProps로 인라인 값을 걷는다 — inset(0%)라도 남겨 둘 이유가 없다
-                .fromTo(
-                  frame,
-                  { clipPath: "inset(100% 0% 0% 0%)" },
-                  {
-                    clipPath: "inset(0% 0% 0% 0%)",
-                    duration: DUR.reveal,
-                    ease: EASE.settle,
-                    clearProps: "clipPath",
-                  },
-                )
-                // 커튼이 절반쯤 걷힌 뒤 기간 → 제목이 뒤따른다. `<55%`는 이전
-                // 트윈 duration의 **비율**이라 DUR을 바꿔도 순서가 유지된다
-                // (초 리터럴을 쓰면 상수와 어긋난다 — duration 리터럴 금지와 같은 이유)
-                .fromTo(
-                  meta,
-                  { y: 16, opacity: 0 },
-                  { y: 0, opacity: 1, duration: DUR.base, ease: EASE.settle },
-                  "<55%",
-                )
-                // 행 자신에게는 y·opacity를 걸지 않는다. 예전엔 행 전체가 y:48로
-                // 올라왔는데 ① 이미지·기간·제목이 한 덩어리로 떠 시차가 안 읽혔고
-                // ② **복귀 경로에서 Flip 목적지가 그 48px만큼 계속 움직였다**
-                // (P34, 실측 rowTop 347 → 316). 커튼은 박스를 건드리지 않으므로
-                // 그 문제가 구조적으로 사라진다. autoAlpha를 쓰지 않는 이유는
-                // 그대로 유효하다 — visibility:hidden은 안쪽 링크를 포커스 대상에서
-                // 뺀다(아래 focusin이 진입 전 행의 공백을 메운다)
-                .fromTo(
-                  split.lines,
-                  { yPercent: 100 },
-                  {
-                    yPercent: 0,
-                    duration: DUR.base,
-                    ease: EASE.settle,
-                    stagger: STAGGER.line,
-                  },
-                  "<50%",
-                ),
-            );
-          });
-
-          // 복귀 경로에서는 행 진입을 즉시 끝낸다 — 이미 본 목록을 다시 뛰게 할
-          // 이유가 없다(프리로더가 커튼을, Hero가 진입을 건너뛰는 것과 같은 판단).
-          // 예전에는 이 처리가 **Flip 착지의 전제**이기도 했다: 행이 y:48 → 0으로
-          // 흐르는 동안 landOnList의 settle이 좌표 안정을 기다려 클론을 1초간
-          // 세워 뒀다(실측 rowTop 347 → 316, 비행 시작 t=1120ms). 커튼으로 바꾼
-          // 지금은 진입이 박스를 움직이지 않아 그 의존이 사라졌지만, **클론이
-          // 걷히는 순간 목적지 이미지가 절반 잘려 있으면 안 되므로** 여전히 필요하다
-          if (returning) entrances.forEach((entrance) => entrance.progress(1));
-
-          // 포커스가 아직 진입 전인 행에 들어오면 그 행의 진입을 즉시 끝낸다.
-          // 브라우저의 포커스 스크롤이 ScrollTrigger를 발화시키기는 하지만
-          // 그 사이 한 프레임은 opacity 0에 포커스 링만 뜬다 — 키보드 사용자에게
-          // "여기 있는데 안 보이는" 상태를 남기지 않는다.
-          // rows와 entrances는 같은 순서다(위 forEach가 한 번에 만든다)
-          el.addEventListener(
-            "focusin",
-            (event) => {
-              const row = (event.target as HTMLElement).closest("[data-row]");
-              const index = row ? rows.indexOf(row as HTMLElement) : -1;
-              if (index >= 0) entrances[index]?.progress(1);
-            },
-            { signal: listeners.signal },
-          );
-        });
+        // **행 진입 연출은 두지 않는다(2026-08-09, 사용자 판단).** 목록은 스크롤에
+        // 들어오는 대로 보인다. 여기 있던 것들은 함께 사라졌다: SplitText 분할,
+        // fonts.ready 대기(K6는 쪼갤 게 있을 때만 필요하다), 복귀 경로의
+        // progress(1), 그리고 진입 전 행이 안 보이던 시간을 메우던 focusin 핸들러.
+        // **다시 넣는다면 그 넷이 함께 돌아온다.** 진입이 프레임 안쪽만 움직이도록
+        // 짜야 하는 이유는 P34에 남아 있다 — 행 박스가 흔들리면 복귀 Flip의
+        // 목적지가 따라 움직여 클론이 제자리에 붙박인 채 걷힌다.
+        // 남은 연출은 이 섹션의 다른 축들이다: 위 게이지 레일·호버 밝기,
+        // ProjectImage의 패럴랙스, flip-route의 라우트 전환(R4 요건)
 
         return () => {
-          cancelled = true;
           listeners.abort();
-          entrances.forEach((tl) => {
-            tl.scrollTrigger?.kill();
-            tl.kill();
-          });
-          splits.forEach((split) => split.revert());
         };
       });
 
@@ -324,10 +224,7 @@ export default function Projects() {
                   대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다.
                   mt-6 — 기간·제목은 이미지에 붙은 한 덩어리고, 행 사이는 mt-32라
                   그룹이 눈에 갈린다(이전엔 행 안 40px 대 행 사이 64px이라 뭉쳤다) */}
-              <p
-                data-meta
-                className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text"
-              >
+              <p className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
               {/* transform은 걸지 않는다 — SplitText mask:"lines" 래퍼가
