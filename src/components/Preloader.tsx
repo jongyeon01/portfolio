@@ -41,16 +41,36 @@ export default function Preloader() {
       // 2.7초 붙잡는 데다, 그동안 비행 중인 Flip 클론이 목적지를 못 찾는다
       const returning = isReturning();
 
-      // 잠금 — 스무더는 isDesktop에서만 존재한다(P16).
-      // 없는 분기는 네이티브 스크롤이라 body로 막는다(그 분기엔 스무더가
-      // body.style.height를 잡지 않으므로 §6.0이 경고한 상호작용이 없다)
+      // 잠금 — 스무더는 isDesktop에서만 존재한다(P16). 여기서 잡히려면
+      // page.tsx에서 <SmoothScroll />가 <Preloader />보다 **위**여야 한다.
+      // 복귀 경로는 아래에서 exit(false)를 동기로 부르므로 잠금 수명이 0틱이다 —
+      // 지킬 것이 없는데 paused(true)의 내부 스크롤 쓰기만 landOnList의 복원과
+      // 겹치므로 아예 잠그지 않는다
       const smoother = ScrollSmoother.get();
-      if (smoother) smoother.paused(true);
-      else document.body.style.overflow = "hidden";
-      wrapper?.setAttribute("inert", "");
+      // 네이티브 분기(모바일·reduced)는 body overflow로 못 막는다 — html에
+      // overflow-y가 있어 body → 뷰포트 전파가 끊긴다(globals.css). 스무더가
+      // paused(true)에서 쓰는 것과 **같은 수단**으로 입력을 막는다: 레이아웃을
+      // 한 픽셀도 안 건드려 스크롤바 폭 변화(3px 튐)가 원리적으로 없다.
+      // type에 scroll이 필요하다 — 키보드·스크롤바 드래그·중클릭 오토스크롤은
+      // preventDefault 대상이 아니라 되돌리는 것 말고 막을 방법이 없다
+      let blocker: ReturnType<typeof ScrollTrigger.observe> | undefined;
+      if (!returning) {
+        if (smoother) smoother.paused(true);
+        else
+          blocker = ScrollTrigger.observe({
+            preventDefault: true,
+            allowClicks: true,
+            debounce: false,
+            type: "wheel,touch,scroll",
+            onChangeY: () => window.scrollTo(0, 0),
+          });
+        wrapper?.setAttribute("inert", "");
+      }
 
       // 잠금 해제는 스크롤을 0으로 되돌린 '뒤' refresh 한다(K13)
       const unlock = () => {
+        blocker?.kill();
+        blocker = undefined;
         // Next 라우터가 하이드레이션 중 replaceState로 새 히스토리 항목을 만들면
         // 위에서 준 manual이 auto로 초기화된다(실측). 여기서 한 번 더 못 박는다
         history.scrollRestoration = "manual";
@@ -59,9 +79,8 @@ export default function Preloader() {
         if (smoother) {
           if (!returning) smoother.scrollTo(0, false);
           smoother.paused(false);
-        } else {
-          if (!returning) window.scrollTo(0, 0);
-          document.body.style.overflow = "";
+        } else if (!returning) {
+          window.scrollTo(0, 0);
         }
         wrapper?.removeAttribute("inert");
         ScrollTrigger.refresh();
@@ -195,7 +214,7 @@ export default function Preloader() {
       Promise.allSettled([...loads, document.fonts.ready.finally(bump)]).then(ready);
 
       return () => {
-        document.body.style.overflow = "";
+        blocker?.kill();
         wrapper?.removeAttribute("inert");
       };
     },
