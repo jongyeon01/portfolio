@@ -1,4 +1,4 @@
-import { gsap, Flip, ScrollSmoother, DUR, EASE, MQ } from "@/lib/gsap";
+import { gsap, Flip, ScrollSmoother, ScrollTrigger, DUR, EASE, MQ } from "@/lib/gsap";
 
 /**
  * Flip 라우트 전환 (§6.2 — R4의 Flip 요건을 충족하는 유일한 지점).
@@ -33,9 +33,11 @@ let pendingSlug: string | undefined;
 // landOnList도 두 번 불린다 — 두 번째가 같은 클론에 트윈을 겹치면 안 된다
 let landing = false;
 
-// 떠날 때의 목록 스크롤. 복귀에서 이 값을 그대로 되돌린다 —
-// 없으면(상세로 직접 진입) landOnList가 휴리스틱으로 자리를 잡는다
-let returnScroll: number | undefined;
+// 떠날 때 행이 있던 **화면 위치**. 클론 없이 돌아오는 경로에서 그 자리를
+// 되돌린다(§7). 스크롤 숫자를 저장하면 안 된다 — 복귀 시 Hero 핀·Contact
+// 스페이서 때문에 문서 좌표가 달라져 같은 스크롤값이 다른 자리를 가리킨다
+// (실측: 2300을 되돌렸더니 행이 66이 아니라 1060에 앉았다)
+let returnRowTop: number | undefined;
 
 // 착지 동안 스무더를 멈춰 뒀다는 표식. 풀 대상이 있는지 이 값으로 가른다
 let releaseSmoother = false;
@@ -156,11 +158,11 @@ export function flipToDetail(frame: HTMLElement) {
   // 트윈이 죽어도(라우트 실패·즉시 뒤로가기) 잔여 클론이 남지 않는다
   failsafe = gsap.delayedCall(DUR.cloneFailsafe, removeClone);
 
+  // 클론 없이 돌아오는 경로가 되돌릴 자리 — 이 순간의 화면 위치가 곧 그 값이다
+  returnRowTop = from.top;
+
   // 전환 중 스크롤이 좌표를 흔든다(§6.2)
-  const smoother = ScrollSmoother.get();
-  // 복귀에서 되돌릴 자리를 여기서 잡는다 — 목록의 좌표는 이 순간에만 정확하다
-  returnScroll = smoother ? smoother.scrollTop() : window.scrollY;
-  smoother?.paused(true);
+  ScrollSmoother.get()?.paused(true);
 }
 
 /**
@@ -177,7 +179,19 @@ export function flipToList(frame: HTMLElement, slug: string) {
   failsafe?.kill();
   removeClone();
 
+  // 클론을 만들든 말든 목록은 제 자리로 돌아가야 한다 — 먼저 세운다
+  pendingSlug = slug;
+
   const from = frame.getBoundingClientRect();
+  // **화면에 절반도 안 남았으면 클론을 만들지 않는다.** 공유 요소 전환은 그
+  // 요소가 두 화면 모두에 보일 때만 뜻이 있다. 상세를 읽으며 내려간 뒤
+  // 본문 끝 링크로 나가면 히어로는 화면 밖이고(실측 top −772), 그래도 클론을
+  // 띄우면 **보이지도 않던 이미지가 900px을 날아와 제자리를 찾는다** —
+  // 사용자가 말한 "이미지가 원래 자리로 맞춰지는 모션"이 이것이다.
+  // 이 경로는 그냥 페이지 이동이다: landOnList가 스크롤만 되돌린다
+  const visible = Math.min(from.bottom, window.innerHeight) - Math.max(from.top, 0);
+  if (visible < from.height / 2) return;
+
   const clone = makeClone(frame);
   gsap.set(clone, {
     top: from.top,
@@ -188,16 +202,15 @@ export function flipToList(frame: HTMLElement, slug: string) {
   // 떠나는 상세 히어로를 감춘다 — 클론과 원본이 같은 자리에 겹쳐 있다(P29)
   document.documentElement.dataset[FLIPPING] = "";
   document.body.appendChild(clone);
-
-  pendingSlug = slug;
   // 목록이 끝내 부르지 않아도(라우트 실패) 클론이 남지 않는다.
   // 라우트 전환 + 목록 마운트를 건너야 해 정방향보다 넉넉히 잡는다
   failsafe = gsap.delayedCall(DUR.cloneFailsafe * 2, removeClone);
 }
 
 /**
- * 목록이 마운트된 뒤 클론을 떠났던 행 자리에 착지시킨다.
- * 좌표를 재기 전에 스크롤을 그 행으로 되돌린다 — ScrollSmoother가
+ * 목록이 마운트된 뒤 클론을 제 행 자리에 착지시킨다 — 정확히는 **행을
+ * 클론 아래로 가져와** 이미지가 한 픽셀도 움직이지 않게 만든다(아래 target).
+ * 좌표를 재기 전에 스크롤을 그 행으로 옮긴다 — ScrollSmoother가
  * body.style.height를 잡고 #smooth-content에 transform을 걸어 `/#work`
  * 네이티브 앵커가 죽어 있다(실측: 해시가 있어도 scrollTop 0으로 착지).
  */
@@ -208,18 +221,36 @@ export function landOnList(section: HTMLElement) {
   const slug = pendingSlug;
   if (!slug || landing) return;
 
+  // 클론은 없을 수 있다 — 상세 히어로가 화면 밖이면 flipToList가 만들지 않는다.
+  // 그때도 스크롤 복원은 해야 하므로 여기서 되돌아가지 않는다
   const clone = document.getElementById(CLONE_ID);
-  if (!clone) {
-    pendingSlug = undefined;
-    return;
-  }
   landing = true;
+
+  // **스무더는 눈에 띄는 즉시 멈춘다**(아래 settle의 매 프레임). 여기서 한 번만
+  // 잡으면 안 된다 — 마운트 순서상 이 시점에는 아직 null이고, 뒤늦게 생겨
+  // 상세에서 넘어온 네이티브 스크롤을 향해 lerp를 시작한다. 그러면 좌표가
+  // 매 프레임 1px씩 움직여(실측 cy −898 → −897을 1초에 걸쳐) settle이 2프레임
+  // 연속 같은 값을 영영 못 얻고 90프레임 타임아웃까지 헛돈다 —
+  // 실측 착지가 272ms에서 1863ms로 밀렸다.
+  // 푸는 곳은 removeClone 한 곳이다(성공·페일세이프 양쪽이 지난다)
+  // 한 번 멈췄다고 표식만 세우면 안 된다 — React 19 Strict Mode가 SmoothScroll
+  // 이펙트를 두 번 돌려 **인스턴스가 교체되고**, 우리가 멈춘 건 죽은 쪽이라
+  // 새 스무더가 그대로 lerp를 시작한다(실측 cy −1193 → −983). 매 프레임
+  // 지금 살아 있는 인스턴스를 본다
+  const holdSmoother = () => {
+    const sm = ScrollSmoother.get();
+    if (!sm || sm.paused()) return;
+    sm.paused(true);
+    releaseSmoother = true;
+  };
+  holdSmoother();
 
   const frameOf = () =>
     section.querySelector<HTMLElement>(`[data-row="${slug}"] [data-frame]`);
 
   const done = () => {
     pendingSlug = undefined;
+    returnRowTop = undefined;
     landing = false;
   };
 
@@ -236,6 +267,7 @@ export function landOnList(section: HTMLElement) {
     let stable = 0;
     let frames = 0;
     const step = () => {
+      holdSmoother();
       const frame = frameOf();
       if (!frame) {
         removeClone();
@@ -254,15 +286,19 @@ export function landOnList(section: HTMLElement) {
     requestAnimationFrame(step);
   };
 
-  const fly = (frame: HTMLElement) => {
+  const fly = (flying: HTMLElement, frame: HTMLElement) => {
     const to = frame.getBoundingClientRect();
     // 목적지는 클론이 걷힐 때까지 감춘다. 목록 프레임은 `main >`의 직속
     // 자식이 아니라 globals.css의 [data-flipping] 규칙에 걸리지 않는다
     frame.style.visibility = "hidden";
     hiddenTarget = frame;
 
-    const state = Flip.getState(clone);
-    gsap.set(clone, {
+    // 정렬이 맞았으면 델타가 0이라 이 Flip은 아무것도 움직이지 않는다 —
+    // 그게 정상이다. 실제로 움직이는 건 스크롤이 클램프된 극단(문서 끝 근처
+    // 행)뿐이고, 거기서만 남은 거리를 메운다. 분기를 두지 않는 이유:
+    // 델타 0인 Flip은 그 자체로 무동작이라 조건문이 하는 일이 없다
+    const state = Flip.getState(flying);
+    gsap.set(flying, {
       top: to.top,
       left: to.left,
       width: to.width,
@@ -275,7 +311,7 @@ export function landOnList(section: HTMLElement) {
     });
     // 목록 프레임은 0.85로 가라앉아 있다(§13.6). 상세는 1이라 그 차이를
     // 비행 중에 메우지 않으면 걷는 순간 이미지가 어두워지며 튄다
-    gsap.to(clone, {
+    gsap.to(flying, {
       opacity: getComputedStyle(frame).opacity,
       duration: DUR.hero,
       ease: EASE.settle,
@@ -290,22 +326,34 @@ export function landOnList(section: HTMLElement) {
     // body.style.height를 잡고 #smooth-content에 transform을 걸어
     // `/#work` 네이티브 앵커가 죽어 있다(실측: 해시가 있어도 scrollTop 0).
     //
-    // 떠날 때의 스크롤을 그대로 되돌린다. 행을 화면 상단(0.18)에 올리면
-    // 그 자리가 상세 히어로의 자리(pt-section, 실측 126)와 겹쳐 **비행 거리가
-    // 사라진다** — 실측 1440×900에서 출발 126 → 목적지 114, 12px이었다.
-    // 프레임 크기는 목록·상세가 둘 다 전폭 aspect-video라 애초에 같으므로
-    // (1290×726) 세로 이동이 죽으면 클론이 제자리에 붙박인 채 걷힌다.
-    // 저장값을 쓰면 정방향과 정확히 대칭인 거리가 되고, 떠났던 화면이
-    // 그대로 돌아온다(§7 들어온 길로 나간다).
-    // 0.18 폴백은 상세로 직접 진입한 경우 — 되돌릴 자리가 없다
+    // **목적지 행을 클론 바로 아래에 정렬한다 — 비행 거리를 0으로 만든다.**
+    // 목록 프레임과 상세 히어로는 같은 컨테이너의 전폭 aspect-video라 크기가
+    // 항상 같고(실측 1290×726), 726px 이미지를 클릭하려면 그것이 화면 상단에
+    // 있어야 하므로 두 자리는 태생적으로 겹친다 — 실측 세 번 모두 4~15px였다.
+    // 그 10px을 0.9초에 걸쳐 기어가면 '전환'이 아니라 '어긋났다가 맞춰지는
+    // 보정'으로 읽힌다(사용자 제보). 공유 요소는 두 화면에서 같은 자리라면
+    // **움직이지 않는 것이 정답**이고, 그게 가장 강한 공간 연속성이다.
+    // 이전에는 떠날 때 스크롤(returnScroll)을 되돌렸는데 그래도 15px이라
+    // 증상이 그대로였다 — 거리를 만들려 하지 말고 0으로 못 박는다.
+    // 새 스크롤은 옛 값과 평균 10px 차이라 "들어온 길로 나간다"(§7)도 그대로다.
+    // 클램프가 필요한 이유: 문서 끝 근처 행이면 요청값이 maxScroll을 넘어
+    // 정렬이 덜 된다 — 그 남은 거리는 아래 Flip이 그대로 메운다(폴백 겸용).
+    //
+    // 기준점(anchor)만 갈린다: 클론이 있으면 그 클론의 화면 위치, 없으면
+    // (상세 히어로가 화면 밖이었다) 떠날 때 행이 있던 화면 위치. 어느 쪽이든
+    // "행을 그 자리에 데려다 놓는" 같은 식이다. 0.18은 상세로 직접 진입해
+    // 되돌릴 자리조차 없는 경우의 폴백이다
     const smoother = ScrollSmoother.get();
     const current = smoother ? smoother.scrollTop() : window.scrollY;
-    const target =
-      returnScroll ??
-      Math.max(
-        0,
-        current + frame.getBoundingClientRect().top - window.innerHeight * 0.18,
-      );
+    const rowTop = frame.getBoundingClientRect().top;
+    const anchor = clone
+      ? clone.getBoundingClientRect().top
+      : (returnRowTop ?? window.innerHeight * 0.18);
+    const target = gsap.utils.clamp(
+      0,
+      ScrollTrigger.maxScroll(window),
+      current + rowTop - anchor,
+    );
     // **착지 동안에는 스무더를 멈춰 둔다.** `scrollTo(v, false)`는 `render()`로
     // 화면만 그 자리에 그릴 뿐 스무더의 스크럽 트윈 진행률은 건드리지 않아서
     // (`ScrollSmoother.js:174`) 약 200ms 뒤 그 트윈이 주도권을 가져가 **0(Hero)
@@ -318,14 +366,23 @@ export function landOnList(section: HTMLElement) {
     // (같은 174행) 화면은 여기서 직접 그린다. 푸는 곳은 removeClone 한 곳 —
     // 페일세이프도 그곳을 지나므로 트윈이 죽어도 스크롤이 잠긴 채 남지 않는다
     if (smoother) {
-      smoother.paused(true);
       smoother.scrollTop(target); // currentY와 네이티브 스크롤을 함께 맞춘다
       gsap.set(CONTENT, { y: -target });
-      releaseSmoother = true;
     } else {
       window.scrollTo(0, target);
     }
 
-    settle(fly);
+    // 클론이 없으면 비행도 없다 — 잠금만 풀고 끝낸다. **바로 풀면 안 된다**:
+    // 2프레임 뒤에 풀었더니 스무더의 스크럽 트윈이 주도권을 가져가 착지를
+    // 통째로 되돌렸다(실측 t=1047에 행 66으로 정확히 앉았다가 t=1096에
+    // 1060으로 994px 끌려갔다). 비행이 있는 경로가 DUR.hero 뒤에 푸는 것과
+    // 같은 간격을 준다 — 그 창에서는 되돌림이 관측되지 않는다
+    if (!clone) {
+      failsafe?.kill();
+      failsafe = gsap.delayedCall(DUR.hero, removeClone);
+      return done();
+    }
+
+    settle((landed) => fly(clone, landed));
   });
 }
