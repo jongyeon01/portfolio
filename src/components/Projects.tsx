@@ -210,20 +210,16 @@ export default function Projects() {
               onClick={(event) => openDetail(event, project.slug)}
               className="group block border-t border-border pt-10 active:opacity-70"
             >
-              {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 패럴랙스 transform
-                  대상이라 호버 트윈과 같은 요소에 겹치면 안 된다.
-                  hover에서 완전히 밝아진다: 행 전체가 클릭 타깃인데 제목 색만
-                  바뀌면 화면 절반을 차지하는 이미지가 무반응이라 신호가 약했다.
-                  transform이 아니라 opacity인 이유는 위와 같다 */}
-              <ProjectImage
-                project={project}
-                className="opacity-85 transition-opacity duration-300 group-hover:opacity-100"
-              />
-              {/* uppercase를 걸지 않는다 — 이 문자열은 숫자와 한글('현재')뿐이라
-                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다.
-                  mt-6 — 기간·제목은 이미지에 붙은 한 덩어리고, 행 사이는 mt-32라
-                  그룹이 눈에 갈린다(이전엔 행 안 40px 대 행 사이 64px이라 뭉쳤다) */}
-              <p className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
+              {/* **기간·제목이 이미지보다 위다(2026-08-09, 사용자 판단).**
+                  아래에 매달아 두면 726px 이미지가 화면을 다 먹는 동안 이름이
+                  보이지 않는다 — 1440×720에서 행 상단을 화면 top에 맞추면 제목
+                  하단이 870px로 **접힘 밖 150px**이었다(실측. 900 높이에서도
+                  여백이 31px뿐이라 아슬했다). 위로 올리면 어느 높이에서든 이름과
+                  사진이 함께 선다. 이미지 비율(16:9)은 그대로다 — 바꾸면 상세
+                  히어로까지 같이 가야 Flip 클론이 안 튄다(ProjectImage).
+                  uppercase를 걸지 않는다: 이 문자열은 숫자와 한글('현재')뿐이라
+                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
+              <p className="font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
               {/* transform은 걸지 않는다 — SplitText mask:"lines" 래퍼가
@@ -234,6 +230,17 @@ export default function Projects() {
               >
                 {project.title}
               </h2>
+              {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 오버스캔 박스라
+                  호버 트윈과 같은 요소에 겹치면 안 된다.
+                  hover에서 완전히 밝아진다: 행 전체가 클릭 타깃인데 제목 색만
+                  바뀌면 화면 절반을 차지하는 이미지가 무반응이라 신호가 약했다.
+                  transform이 아니라 opacity인 이유는 위와 같다.
+                  mt-6 — 제목이 이 사진을 가리키는 관계라 붙여 둔다. 행 사이는
+                  mt-32라 세 요소가 한 덩어리로 갈린다 */}
+              <ProjectImage
+                project={project}
+                className="mt-6 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+              />
             </Link>
           </li>
         ))}

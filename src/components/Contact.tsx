@@ -228,13 +228,21 @@ export default function Contact() {
       {/* 이메일 자체가 디스플레이 타입 — 권유 문구를 두지 않는다(§13.9).
           --display-char-width 0.73은 이 문자열의 실측 평균 글자폭(em).
           숫자·I·1이 많아 대문자 단어(1.08)보다 좁다 — §13.4의 문자열별 튜닝.
+          **크기를 줄일 때는 char-width가 아니라 --display-fill을 건드린다**
+          (§13.4): 실측폭에 손대면 문자열별 튜닝값이 뜻을 잃는다. 사용자 요청으로
+          4px씩 두 단계 줄였고 0.90이 그 값이다 — 1440 기준 79.7 → 75.7 → 71.7px.
+          유동 스케일이라 폭마다 감소량이 비례한다(1920에서는 106.6 → 96.0) —
+          기준 폭은 이 레포가 내내 쓰는 1440이다. 375·390에서는 원래 clamp
+          하한(1.5rem)이 계산을 눌러 24px이라 이 값이 아무 영향도 주지 않는다
+          (실측 전후 동일). 더 줄이면 라벨(100.8px)과의 격차가 커진다 —
+          이름표가 주역보다 커지는 지점을 넘지 않게 본다.
           밑줄은 AccentLink의 2px SVG가 아니라 글자 크기에 비례하는
           text-decoration이 맞다 — 15rem 텍스트에 2px 실선은 티가 나지 않는다 */}
       <a
         ref={email}
         href={`mailto:${profile.email}`}
         style={{ "--fit-ch": profile.email.length } as CSSProperties}
-        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
+        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [--display-fill:0.90] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
       >
         {profile.email}
       </a>
