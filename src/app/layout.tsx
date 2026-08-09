@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Syne, Outfit, IBM_Plex_Mono, Black_Han_Sans } from "next/font/google";
 import "./globals.css";
+import Cursor from "@/components/Cursor";
 import { SITE } from "@/lib/site";
 
 // 디스플레이 — resume와 동일 서체로 통일. 가변폰트라 weight 생략
@@ -77,7 +78,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${blackHanSans.variable} ${outfit.variable} ${plexMono.variable}`}
     >
       {/* 폰트 패밀리는 globals.css의 --font-sans가 지정한다(한글 폴백 포함) */}
-      <body className="bg-bg text-text antialiased">{children}</body>
+      {/* 커서는 여기(layout)에 둔다 — 상세 라우트에도 링크가 있어 메인 전용인
+          프리로더·ScrollSmoother와 소비 범위가 다르다. fixed지만 body 직속이라
+          wrapper 바깥 조건도 만족한다(§5.3) */}
+      <body className="bg-bg text-text antialiased">
+        {children}
+        <Cursor />
+      </body>
     </html>
   );
 }
