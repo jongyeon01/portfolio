@@ -27,6 +27,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **ScrollSmoother·프리로더는 메인 `page.tsx`에서만 기동**한다. `layout.tsx`에 올리면 안 된다 — ScrollSmoother가 `body.style.height`를 잡고 `#smooth-content`에 transform을 거는데, 라우트 전환으로 content가 교체되면 이 값들이 이전 페이지 기준으로 남아 스크롤 범위가 깨진다. 상세는 네이티브 스크롤.
 - **고정 요소는 ScrollSmoother wrapper 바깥**: 앰비언트 광원(`#ambient`)·프리로더·커서·Contact. `transform`이 걸린 `#smooth-content` 안에 두면 `position: fixed`의 기준계가 붕괴한다 — **의사요소도 마찬가지**.
 - **ScrollSmoother는 `isDesktop` 분기에서만 기동**한다(`SmoothScroll.tsx`). 켜지는 순간 wrapper가 `fixed`가 되어 흐름에서 빠지므로 **wrapper 바깥의 `static` 요소는 문서 최상단에 깔려 사라진다** — 그래서 같은 분기가 `#contact`를 `is-fixed`로 만들고 `#contact-spacer` 높이를 Contact 실측값(`ResizeObserver`)으로 채운다. 모바일·reduced는 네이티브 스크롤.
+- **커서 추적 광원은 제거했다(2026-08-09, 사용자 판단 — "주황색 스프레이가 따라온다").** 남은 것은 `#ambient` 본체의 **고정** 3중 그라디언트뿐이다. 지운 짝은 둘이고 **한쪽만 지우면 안 된다**: `globals.css`의 `@media (pointer: fine) { #ambient::after }`와 `Hero.tsx`의 `pointermove → --mx/--my` quickTo. JS만 지우면 그라디언트가 폴백 `0`(좌상단)에 굳고, CSS만 지우면 리스너가 죽은 변수를 갱신한다. `#ambient`가 `z-20`으로 콘텐츠 **위**에 얹혀 있어 목록 대표 이미지(화면 절반을 차지하는 어두운 사진) 위에서 알파 7%가 특히 도드라졌다. **다시 넣는다면 `MQ.finePointer`도 함께 돌아온다** — 지금 그 키의 소비자는 Contact 마그네틱 하나다.
 - **레이어 순서(§5.3)**: 광원 `z-20`(콘텐츠 **위** 오버레이) > wrapper `z-10` > `#contact` `z-1`. 불투명 커튼은 `page.tsx`의 섹션 묶음 div(`bg-bg`)가 맡고, `#smooth-wrapper`·`#smooth-content`는 `pointer-events: none`(커튼만 `auto`) — 안 그러면 fixed wrapper가 푸터 클릭을 가로챈다.
 - **디스플레이 타이포는 `.text-fit-display`**: 글자 수(`--fit-ch`)로 크기를 역산해 거터를 채운다(§13.4). 문자열 성격이 다르면 `[--display-char-width:N]`(글자 실측폭)로, **크기 자체를 줄이려면 `[--display-fill:N]`**(거터 채움 비율, 기본 1)으로 나눠 조정한다 — 의미가 다른 두 값을 한 변수에 섞으면 문자열별 튜닝이 뭉개진다. Hero는 `0.85`. **0.75 이하는 375px에서 `clamp` 하한(1.5rem)이 계산을 눌러 거터를 넘는다.** 계산은 소비 지점 규칙에 두고 기본값은 `var()` 폴백으로 — `:root`에 두면 치환이 굳고, 규칙 안에 두면 Tailwind 유틸을 누른다.
 - **컬러(최우선)**: resume `src/app/globals.css:3-20`의 `:root` + `@theme inline` 블록을 **복사 이식**. 재타이핑 금지(오타 = 요구사항 위반). `--color-bg #000` / `--color-bg-elevated #0a0a0a` / `--color-text #f0f0f0` / `--color-text-muted #757575`(검정 배경 4.56:1 — `#737373`은 AA 미달이라 resume 원본과 함께 올렸다) / `--color-accent #f17400` / `--color-border rgba(255,255,255,0.14)`.
@@ -127,7 +128,7 @@ src/
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
-  components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉 / SCROLL 힌트 없음)
+  components/  Hero(진입+관통+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉 / 커서 광원·SCROLL 힌트 없음)
                Projects(목록 — 게이지 레일·호버·Flip 진입 / 행 진입 연출 없음)
                ProjectDetail.tsx(상세 — 상단 복귀(absolute)+메타·제목·개요 한 진입+본문 8열/스택·링크 4열)
                Contact.tsx(리빌 드리프트+이메일 SplitText+마그네틱 COPY 버튼)

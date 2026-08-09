@@ -116,28 +116,14 @@ export default function Hero() {
         const el = root.current;
         if (!el) return;
 
-        // 커서 추적 광원 — .tsx는 좌표만 넘기고 색은 globals.css가 갖는다.
-        // 단위 없는 숫자로 보내고 CSS가 calc()로 px를 붙인다(quickTo는 단위를 모른다)
-        let stopCursor: (() => void) | undefined;
-        if (ctx.conditions?.finePointer && !ctx.conditions?.reduced) {
-          const setX = gsap.quickTo(document.documentElement, "--mx", {
-            duration: DUR.base,
-            ease: EASE.swift,
-          });
-          const setY = gsap.quickTo(document.documentElement, "--my", {
-            duration: DUR.base,
-            ease: EASE.swift,
-          });
-          const move = (e: PointerEvent) => {
-            setX(e.clientX);
-            setY(e.clientY);
-          };
-          window.addEventListener("pointermove", move);
-          stopCursor = () => window.removeEventListener("pointermove", move);
-        }
+        // **커서 추적 광원은 제거했다(2026-08-09, 사용자 판단).** 커서를 따라오는
+        // 주황 번짐이 목록 대표 이미지 위에서 특히 눈에 걸렸다. 여기 있던
+        // pointermove → --mx/--my quickTo와 globals.css의 #ambient::after는 한 쌍이라
+        // 한쪽만 지우면 그라디언트가 폴백 0(좌상단)에 굳는다.
+        // 고정 광원(#ambient 자체 3중 그라디언트)은 그대로 남는다
 
         // reduced — 마크업이 이미 최종 상태다. 인계도 등록하지 않는다
-        if (ctx.conditions?.reduced) return stopCursor;
+        if (ctx.conditions?.reduced) return;
 
         // 마크업에서 id가 사라지면 여기서 멈춘다. `!`로 단언하면 컴파일은
         // 통과하고 null에 트윈이 걸려 Hero가 통째로 죽는다 — 연출만 건너뛰고
@@ -158,7 +144,7 @@ export default function Hero() {
         // 등록을 건너뛰어도 프리로더는 멈추지 않는다 — releaseHeroIntro는
         // intro가 null이면 그냥 빠져나온다(handoff.ts:37)
         if (!inner || !headline || !roleEl || !subEl || !ctaEl || !stackEl) {
-          return stopCursor;
+          return;
         }
 
         let split: SplitText | undefined;
@@ -325,7 +311,6 @@ export default function Hero() {
 
         return () => {
           cancelled = true;
-          stopCursor?.();
           registerHeroIntro(null);
           pin?.kill();
           exit?.scrollTrigger?.kill();

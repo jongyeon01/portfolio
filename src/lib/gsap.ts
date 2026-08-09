@@ -64,8 +64,8 @@ export const MQ = {
   isMobile:
     "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (pointer: coarse)",
   reduced: "(prefers-reduced-motion: reduce)",
-  // 포인터 정밀도 게이트(§6.1 커서 추적 광원) — 위 3분기와 직교한다.
-  // 터치에는 따라갈 커서가 없어 광원이 마지막 탭 위치에 굳는다
+  // 포인터 정밀도 게이트 — 위 3분기와 직교한다. 소비자는 Contact COPY의
+  // 마그네틱 하나다(커서 추적 광원은 2026-08-09에 제거됐다)
   finePointer: "(pointer: fine)",
   // hover 게이트(§6.2 목록 호버) — 터치 기기는 탭에 mouseenter가 발화한다
   canHover: "(hover: hover) and (pointer: fine)",
