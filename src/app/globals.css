@@ -147,21 +147,8 @@ body {
     radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
 }
 
-/* 커서 추적 광원 — Hero가 --mx/--my(단위 없는 px 수치)만 갱신하고
-   색은 여기서만 만든다(§6.1). quickTo가 단위를 붙이지 못해 calc()로 px를 준다.
-   포인터가 정밀한 기기 전용 — 터치에선 따라갈 커서가 없어 마지막 탭 위치에 굳는다 */
-@media (pointer: fine) {
-  #ambient::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      500px circle at calc(var(--mx, 0) * 1px) calc(var(--my, 0) * 1px),
-      rgba(241, 116, 0, 0.07),
-      transparent 60%
-    );
-  }
-}
+/* 커서 추적 광원(#ambient::after, --mx/--my)은 제거했다(2026-08-09, 사용자 판단).
+   위 고정 광원만 남는다 — 짝인 Hero의 pointermove도 함께 사라졌다 */
 
 /* 프리로더 — wrapper 바깥 최상위 레이어(§5.3).
    서버 마크업에 포함되므로 초기 표시 상태를 CSS가 준다 — JS 마운트를
