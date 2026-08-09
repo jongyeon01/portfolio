@@ -133,8 +133,10 @@ export default function Projects() {
           if (cancelled) return;
 
           rows.forEach((row) => {
+            const frame = row.querySelector<HTMLElement>("[data-frame]");
+            const meta = row.querySelector<HTMLElement>("[data-meta]");
             const title = row.querySelector<HTMLElement>("[data-title]");
-            if (!title) return;
+            if (!frame || !meta || !title) return;
 
             const split = SplitText.create(title, { type: "lines", mask: "lines" });
             splits.push(split);
@@ -146,17 +148,38 @@ export default function Projects() {
                 .timeline({
                   scrollTrigger: { trigger: row, start: "top 85%", once: true },
                 })
-                // autoAlpha가 아니라 opacity다 — autoAlpha는 visibility:hidden을
-                // 함께 걸어 **행 링크가 포커스 대상에서 빠진다**. 실측: 스크롤 0에서
-                // Tab을 세 번 누르면 Hero CTA 둘 다음이 Contact의 GitHub이라,
-                // 키보드만 쓰는 방문자는 프로젝트 목록에 영영 닿지 못했다.
-                // opacity면 포커스가 들어오고, 브라우저의 포커스 스크롤이
-                // 트리거를 발화시킨다(아래 focusin이 그 사이의 공백을 메운다)
+                // 이미지는 아래에서 위로 걷히는 커튼이다 — 프리로더 커튼과 같은
+                // 언어를 재사용한다. **transform이 아니라 clipPath인 이유**:
+                // 프레임은 Flip 목적지고 안쪽 오버스캔 박스는 data-speed가 y를
+                // 쓰므로(ProjectImage) 둘 중 어디에도 transform을 겹칠 수 없다.
+                // clipPath는 레이아웃도 좌표도 움직이지 않아 착지 지점이 고정된다.
+                // clearProps로 인라인 값을 걷는다 — inset(0%)라도 남겨 둘 이유가 없다
                 .fromTo(
-                  row,
-                  { y: 48, opacity: 0 },
-                  { y: 0, opacity: 1, duration: DUR.base, ease: EASE.settle },
+                  frame,
+                  { clipPath: "inset(100% 0% 0% 0%)" },
+                  {
+                    clipPath: "inset(0% 0% 0% 0%)",
+                    duration: DUR.reveal,
+                    ease: EASE.settle,
+                    clearProps: "clipPath",
+                  },
                 )
+                // 커튼이 절반쯤 걷힌 뒤 기간 → 제목이 뒤따른다. `<55%`는 이전
+                // 트윈 duration의 **비율**이라 DUR을 바꿔도 순서가 유지된다
+                // (초 리터럴을 쓰면 상수와 어긋난다 — duration 리터럴 금지와 같은 이유)
+                .fromTo(
+                  meta,
+                  { y: 16, opacity: 0 },
+                  { y: 0, opacity: 1, duration: DUR.base, ease: EASE.settle },
+                  "<55%",
+                )
+                // 행 자신에게는 y·opacity를 걸지 않는다. 예전엔 행 전체가 y:48로
+                // 올라왔는데 ① 이미지·기간·제목이 한 덩어리로 떠 시차가 안 읽혔고
+                // ② **복귀 경로에서 Flip 목적지가 그 48px만큼 계속 움직였다**
+                // (P34, 실측 rowTop 347 → 316). 커튼은 박스를 건드리지 않으므로
+                // 그 문제가 구조적으로 사라진다. autoAlpha를 쓰지 않는 이유는
+                // 그대로 유효하다 — visibility:hidden은 안쪽 링크를 포커스 대상에서
+                // 뺀다(아래 focusin이 진입 전 행의 공백을 메운다)
                 .fromTo(
                   split.lines,
                   { yPercent: 100 },
@@ -166,17 +189,18 @@ export default function Projects() {
                     ease: EASE.settle,
                     stagger: STAGGER.line,
                   },
-                  "<",
+                  "<50%",
                 ),
             );
           });
 
           // 복귀 경로에서는 행 진입을 즉시 끝낸다 — 이미 본 목록을 다시 뛰게 할
-          // 이유가 없고(프리로더가 커튼을, Hero가 진입을 건너뛰는 것과 같은 판단),
-          // 무엇보다 **Flip 목적지가 그 진입만큼 계속 움직인다**. 착지할 행이
-          // y:48 → 0으로 흐르는 동안 landOnList의 settle이 좌표 안정을 기다려
-          // 클론을 1초간 세워 둔다(실측 rowTop 347 → 316, 비행 시작 t=1120ms).
-          // 그 1초 동안 클론은 fixed라 제자리에 붙박여 보인다
+          // 이유가 없다(프리로더가 커튼을, Hero가 진입을 건너뛰는 것과 같은 판단).
+          // 예전에는 이 처리가 **Flip 착지의 전제**이기도 했다: 행이 y:48 → 0으로
+          // 흐르는 동안 landOnList의 settle이 좌표 안정을 기다려 클론을 1초간
+          // 세워 뒀다(실측 rowTop 347 → 316, 비행 시작 t=1120ms). 커튼으로 바꾼
+          // 지금은 진입이 박스를 움직이지 않아 그 의존이 사라졌지만, **클론이
+          // 걷히는 순간 목적지 이미지가 절반 잘려 있으면 안 되므로** 여전히 필요하다
           if (returning) entrances.forEach((entrance) => entrance.progress(1));
 
           // 포커스가 아직 진입 전인 행에 들어오면 그 행의 진입을 즉시 끝낸다.
@@ -300,7 +324,10 @@ export default function Projects() {
                   대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다.
                   mt-6 — 기간·제목은 이미지에 붙은 한 덩어리고, 행 사이는 mt-32라
                   그룹이 눈에 갈린다(이전엔 행 안 40px 대 행 사이 64px이라 뭉쳤다) */}
-              <p className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
+              <p
+                data-meta
+                className="mt-6 font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text"
+              >
                 {`${project.period.start} – ${project.period.end ?? "현재"}`}
               </p>
               {/* transform은 걸지 않는다 — SplitText mask:"lines" 래퍼가
