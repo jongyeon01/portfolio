@@ -57,6 +57,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - `position: fixed` 요소는 ScrollSmoother wrapper **바깥**에 둔다. 프리로더·커서·리빌 푸터가 해당.
 - 3분기 대응 필수 — `gsap.matchMedia()`로 desktop / mobile / `prefers-reduced-motion: reduce`. reduced에서는 pin·scrub 없이 최종 상태 즉시 표시.
 - **폭만으로 기기를 가르지 않는다.** 태블릿 가로는 1024px를 넘는 터치 기기라 `min-width`만 쓰면 데스크톱 분기에 들어간다. `isDesktop`은 `(pointer: fine)` AND, `isMobile`은 "좁은 화면 **또는** `pointer: coarse`"의 콤마 목록(`(A or B)` 괄호는 구형 Safari가 무시해 분기가 사라진다). 검증은 매 Phase **375 / 768 coarse / 1024 coarse / 1440 fine** 4종(§5.1 기기 매트릭스).
+- **목록 행 진입은 `clipPath` 커튼이다 — transform을 쓸 자리가 없다.** 프레임은 Flip 목적지고 안쪽 오버스캔 박스는 `data-speed`가 `y`를 쓰므로(§6.2 패럴랙스) **둘 중 어디에도 transform을 겹칠 수 없다.** `inset(100% 0% 0% 0%)` → `inset(0%)`는 레이아웃도 좌표도 안 움직여서, 부수적으로 **복귀 경로의 Flip 목적지가 고정된다**(실측 rowTop 200 고정 — 예전 `y:48`은 347 → 316으로 흔들려 클론을 1초간 세워 뒀다, P34). **`DUR.base`(0.28)로는 화면 절반을 차지하는 16:9 프레임이 걷히는 과정이 안 읽혀 "그냥 나타난다"로 보인다**(사용자 제보) — `DUR.reveal`(0.6)이 그 몫이고 기간·제목은 `"<55%"`·`"<50%"` **비율** 위치로 뒤따른다(초 리터럴을 쓰면 duration 상수를 바꿀 때 순서가 어긋난다). 실측 1440·768 둘 다 총 700~750ms·rAF 16.5ms(60fps)이고, `clearProps: "clipPath"`가 `progress(1)` 경로에서도 인라인 값을 걷는다(복귀에서 `clip: none` 확인 — 남으면 목록 이미지가 잘린 채 굳는다). **행 자신에게 `y`·`opacity`를 다시 걸지 않는다.**
 - **`first:`/`last:`는 부모가 아니라 자기 형제를 본다.** 목록 행 간격을 `<a>`에 `mt-16 first:mt-0`으로 걸면, `<a>`가 늘 `<li>`의 **유일한 자식**이라 `:first-child`가 모든 행에 참이 되어 `mt-16`이 통째로 죽는다(실측: 다음 행의 `border-t`가 앞 행 제목에 0px로 붙어 구분선이 밑줄로 읽혔다). **간격은 반복되는 요소 자신(`<li>`)에 건다.**
 - **`max-w-content`(`--container-content` 120rem)는 Hero·`#work`·Contact·상세 `<main>` 전부에 건다.** 거터만으로는 초광폭에서 이미지가 무한정 커지고(실측 2560: 2362×1329), **한 곳이라도 빠지면 1920px을 넘는 화면에서 축이 갈린다** — `#work`만 중앙 정렬돼 좌측이 `(vw-1920)/2` 만큼 더 들어갔다(2560에서 Hero 96px 대 `#work` 416px, 사용자 제보). 예전에 Hero·Contact를 제외했던 건 `.text-fit-display`가 `100vw`로 역산해 글자가 컨테이너를 넘었기 때문인데, 지금은 그 계산이 `min(100vw, var(--container-content))`다(`globals.css`). **둘 중 하나만 바꾸면 안 된다.** 목록과 상세는 **같은 값**을 써야 Flip 클론이 맞는다.
 - **큰 디스플레이 텍스트는 잉크로 정렬한다(P33).** 레이아웃 박스를 같은 x에 세워도 글자마다 셀 안 여백(사이드베어링)이 달라 큰 크기에서는 눈에 보인다 — 실측 `PROJECT` 0.084em(100.8px에서 8.47px), `CONTACT` 0.058em, 한글 헤드라인 0.06em(201.6px에서 12.1px). 음수 `-ml`로 상쇄해 잉크를 축에 맞춘다. **문자열의 첫 글자가 바뀌면 `measureText`의 `actualBoundingBoxLeft`로 다시 잰다.** 46px 이하(목록 제목 등)는 2.6px이라 보정하지 않는다 — 프로젝트마다 첫 글자가 달라 값을 고정할 수 없고 눈에도 안 띈다.
@@ -126,7 +127,7 @@ src/
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+관통+커서광원+PROJECT·CONTACT 앵커 버튼, RoleLine 동봉 / SCROLL 힌트 없음)
-               Projects(목록 시퀀스+게이지+Flip 진입)
+               Projects(목록 시퀀스+게이지+Flip 진입 / 행 진입 = clipPath 커튼→기간→제목)
                ProjectDetail.tsx(상세 — 상단 복귀(absolute)+메타·제목·개요 한 진입+본문 8열/스택·링크 4열)
                Contact.tsx(리빌 드리프트+이메일 SplitText+마그네틱 COPY 버튼)
                AccentLink.tsx(메타 링크 + DrawSVG 밑줄 — Contact·상세 공용, wireUnderlines 동봉)
