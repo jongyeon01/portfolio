@@ -315,6 +315,42 @@ body,
   pointer-events: none;
 }
 
+/* 커스텀 커서 — 좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다(#flip-clone과 같은 규약).
+   z-60 = 프리로더(50) 위. 프리로더 커튼 위에서도 커서는 보여야 한다.
+   pointer-events는 반드시 none — 자기 자신이 히트 테스트에 잡히면
+   pointerover의 closest가 커서를 짚어 판정이 굳는다.
+   기본이 hidden이라 JS가 없거나 터치 기기(finePointer 미충족)면 숨은 채 남는다 —
+   GSAP의 autoAlpha가 첫 pointermove에서 visible로 되돌린다 */
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  pointer-events: none;
+  visibility: hidden;
+  /* 합성 레이어로 승격 — 커서 이동이 페인트를 유발하지 않게 한다.
+     이게 없으면 커서가 지나가는 자리마다 그 아래의 종이 질감(body의 타일 배경)과
+     #ambient의 반투명 그라디언트 3겹이 매 프레임 다시 래스터되고, 그 비용이
+     프레임을 떨어뜨려 "감도가 느리다 / 끊으면 휙휙"으로 보인다.
+     승격하면 이동이 레이어 transform으로 끝나고 도트↔화살표 전환의 scale까지
+     이 레이어 안에서 처리된다. 32px 한 겹이라 메모리 비용은 무시할 수준이다 */
+  will-change: transform;
+}
+
+/* 네이티브 커서 숨김 — 커스텀 커서가 실제로 기동한 뒤에만 붙는 속성이다.
+   자손 선택자가 필요하다: UA 스타일시트가 a:any-link에 cursor: pointer를 주므로
+   html에만 걸면 링크 위에서 네이티브 화살표가 되살아난다.
+   레이어 밖 규칙이라 같은 명시도의 Tailwind 유틸(cursor-*)보다 우선한다 */
+[data-cursor="custom"],
+[data-cursor="custom"] * {
+  cursor: none;
+}
+
 /* Flip 비행 중에는 상세 히어로를 감춘다(§6.2 P29).
    목적지는 같은 src라 캐시에서 즉시 최종 자리에 그려지는데, 클론은 DUR.hero
    동안 날아온다 — 감추지 않으면 그 시간 내내 같은 이미지가 두 장 겹친다.

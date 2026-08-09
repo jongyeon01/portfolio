@@ -28,6 +28,8 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **고정 요소는 ScrollSmoother wrapper 바깥**: 앰비언트 광원(`#ambient`)·프리로더·커서·Contact. `transform`이 걸린 `#smooth-content` 안에 두면 `position: fixed`의 기준계가 붕괴한다 — **의사요소도 마찬가지**.
 - **ScrollSmoother는 `isDesktop` 분기에서만 기동**한다(`SmoothScroll.tsx`). 켜지는 순간 wrapper가 `fixed`가 되어 흐름에서 빠지므로 **wrapper 바깥의 `static` 요소는 문서 최상단에 깔려 사라진다** — 그래서 같은 분기가 `#contact`를 `is-fixed`로 만들고 `#contact-spacer` 높이를 Contact 실측값(`ResizeObserver`)으로 채운다. 모바일·reduced는 네이티브 스크롤.
 - **커서 추적 광원은 제거했다(2026-08-09, 사용자 판단 — "주황색 스프레이가 따라온다").** 남은 것은 `#ambient` 본체의 **고정** 3중 그라디언트뿐이다. 지운 짝은 둘이고 **한쪽만 지우면 안 된다**: `globals.css`의 `@media (pointer: fine) { #ambient::after }`와 `Hero.tsx`의 `pointermove → --mx/--my` quickTo. JS만 지우면 그라디언트가 폴백 `0`(좌상단)에 굳고, CSS만 지우면 리스너가 죽은 변수를 갱신한다. `#ambient`가 `z-20`으로 콘텐츠 **위**에 얹혀 있어 목록 대표 이미지(화면 절반을 차지하는 어두운 사진) 위에서 알파 7%가 특히 도드라졌다. **다시 넣는다면 `MQ.finePointer`도 함께 돌아온다** — 지금 그 키의 소비자는 Contact 마그네틱 하나다.
+- **커스텀 커서(`Cursor.tsx`)는 `layout.tsx`에 마운트한다** — 상세 라우트에도 링크가 있어 메인 전용인 프리로더·ScrollSmoother와 소비 범위가 다르다. `<body>` 직속이라 wrapper 바깥 조건도 만족한다. `z-60`(프리로더 50 위 — 커튼 위에서도 커서는 보여야 한다). `MQ.finePointer` 게이트이고 초기 `visibility: hidden`은 CSS가 잡아 **JS가 없거나 터치면 숨은 채 남는다**. 네이티브 커서를 끄는 `[data-cursor="custom"]`은 **JS가 기동한 뒤에만** 붙인다(CSS 미디어 쿼리로 두면 JS가 죽었을 때 아무 커서도 없다) 그리고 **자손 선택자가 필수다** — UA가 `a:any-link`에 `cursor: pointer`를 줘서 html에만 걸면 링크 위에서 네이티브 화살표가 되살아난다. 판정은 `pointerover`로 한다(경계 통과 시에만 발화 — `pointermove`마다 `closest`를 도는 것보다 싸고 링크 자식으로 들어가도 유지된다). `document`의 `pointerleave`는 **bubble로 걸면** 창을 벗어날 때만 발화한다(실측 `target === document` 1건) — capture로 걸면 요소 간 이동에서도 터진다.
+- **커서 위치에는 이징도, rAF 합류도 걸지 않는다(2026-08-09, 사용자 제보 2회).** 감도가 OS 포인터와 1:1이어야 한다 — 세 번 되돌렸다: ① `DUR.quick` lerp → "느리고 끊으면 휙 휙"(뒤처졌다 몰아서 따라붙는다) ② `gsap.quickTo`에 `duration: 0` → **트윈이 갱신을 멈춘다**(실측 포인터 500,500인데 커서 170,126에 굳음). reduced는 트윈이 아니라 `gsap.set`으로 간다 ③ `gsap.ticker`로 쓰기 합류 → **오히려 지연을 만든다**: 티커는 ScrollSmoother와 공유하는 루프라 그 프레임의 rAF가 지난 뒤 도착한 이벤트는 한 프레임(8~16ms)을 통째로 기다린다. 이벤트 쪽 적체는 없다(브라우저가 고빈도 입력을 합쳐 최신 샘플만 넘긴다). **정답은 핸들러에서 즉시, `quickSetter("css")`로 x·y를 한 번에** — 둘로 나누면 이벤트당 transform을 두 번 다시 그린다(실측 200 이벤트 → 400 쓰기 → 211). 남는 비용은 페인트뿐이고 `#cursor`의 **`will-change: transform`**이 막는다(승격이 없으면 커서가 지나가는 자리마다 종이 질감과 `#ambient` 그라디언트 3겹이 매 프레임 다시 래스터된다). 실측 프레임 간격은 커서 켬 16.6ms 대 끔 16.7ms로 **구분 불가**다.
 - **배경 질감은 종이(벨럼) 재질이다(2026-08-09). 오버레이가 아니라 배경이다.** 배경이 `#000` 단색이라 밋밋하다는 제보에서 시작했다 — 실측으로 그 영역은 **평균 0.00 / 표준편차 0.00**, 수학적으로 완전 평탄한 검정이었다. 질감을 22종까지 실제 페이지에 주입해 세 차례 대조했고, 사용자가 "배경 패턴이 아니라 재질"을 원해 최종 선택됐다. **전면 오버레이(`body::after`)로 얹으면 안 된다** — 격자를 그렇게 넣었을 때 대표 이미지 위로도 지나가 사진에 모기장을 씌운 꼴이 됐다(실측: 사진 영역 열간 최대 점프 60.5 대 배경으로 내리면 13.6 = 사진 자신의 변화량).
 - **질감을 거는 곳은 `body`와 커튼 둘이다.** `#contact`과 상세 `<main>`은 `mx-auto max-w-content`인 중앙 컨테이너라 전폭이 아니지만(1920px 초과에서 좌우 경계가 드러난다) **둘 다 자기 배경색이 없어 `body`가 비쳐 보인다** — 그래서 `body` 한 곳이 리빌 푸터와 상세 라우트를 동시에 덮고, `body`를 가리는 유일한 불투명 층인 커튼만 `data-texture`를 따로 갖는다(`page.tsx`). **셋에 중복으로 걸면 안 된다**: 비쳐 보이는 `body` 질감 위에 오프셋이 다른 두 겹이 겹친다. 두 층의 타일 원점은 문서 좌표에서 같아 **정지 상태 위상차 0px**이고, 스크롤 중에만 ScrollSmoother lerp만큼(커튼은 transform, `body` 배경은 네이티브) 리빌 경계에서 **15px** 어긋난다 — 눈에는 안 잡힌다. **요소 박스에 고정되는 형태(등고선·앰비언트 메시)는 이 2층 배치에서 쓸 수 없다** — 커튼과 `body`의 중심이 달라 경계에서 어긋난다. 타일 패턴·재질만 가능하다.
 - **`feTurbulence` 타일의 이음매는 `filterUnits='userSpaceOnUse'`로 필터 영역을 타일과 같게 못 박아 잡는다.** 기본 필터 영역은 대상 사각형의 **−10%/+20%**라 200px 타일에서 실제 영역이 240px가 되어 `stitchTiles`가 타일과 어긋난다. 실측(경계 인접 열 점프의 z-score): 장섬유 **14.37 → −1.14**, 거친 노이즈 7.64 → 1.98, 잔 입자 1.88 → −1.04. **1차 대조에서 콘크리트·종이 결을 "이음매 때문에 탈락"으로 판정한 것은 재질의 문제가 아니라 이 설정 문제였다** — 노이즈 계열을 손볼 때마다 이 속성을 확인한다.
@@ -126,7 +128,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 .github/workflows/ci.yml(lint → test → build, 시크릿 없음)
 vitest.config.mts(@/ 별칭만, include는 src/**/*.test.ts)
 src/
-  app/         layout.tsx(폰트 3종 + metadata/OG/twitter) page.tsx(메인 최종 골격)
+  app/         layout.tsx(폰트 3종 + metadata/OG/twitter + Cursor 마운트) page.tsx(메인 최종 골격)
                error.tsx(라우트 에러 경계 — prop은 retry) global-error.tsx(layout 대체, html/body 자체 보유)
                not-found.tsx(404 — notFound()와 없는 경로 공용)
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
@@ -142,6 +144,7 @@ src/
                ProjectImage.tsx(대표 이미지 프레임 — 목록·상세 공용, Flip 전제)
                SmoothScroll.tsx(스무더 기동, 렌더 결과 없음)
                Preloader.tsx(진행률·커튼·잠금, wrapper 바깥 z-50)
+               Cursor.tsx(커스텀 커서 — accent 도트 ↔ FaArrowCircleRight, layout 마운트 z-60)
                ui/button.tsx(cva — accent/outline/bare × md/sm/none)
                ui/badge.tsx(cva — 데이터 표식, variant는 §13.8이 정한 하나뿐)
   data/        profile.ts, projects.ts (링크 3곳·썸네일 2장만 자리표시자, 나머지는 실데이터)
