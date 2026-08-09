@@ -431,10 +431,9 @@ body,
        (2560에서 Hero 96px 대 #work 416px, 사용자 제보).
        상한을 컨테이너로 묶으면 세 섹션에 같은 컨테이너를 씌워도 글자가 넘지 않는다 */
     calc(
-      (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) *
-        var(--display-fill, 1) /
-        (var(--fit-ch, 8) * var(--display-char-width, 1.08))
-    ),
+        (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) * var(--display-fill, 1) /
+          (var(--fit-ch, 8) * var(--display-char-width, 1.08))
+      ),
     /* 상한이 15rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
        여백이 계속 늘어난다(실측 1440×960에서 role↔헤드라인 139px).
        21vh를 함께 걸면 폭 기준 계산이 커도 세로 예산을 넘지 못한다 —

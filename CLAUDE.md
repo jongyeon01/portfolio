@@ -60,6 +60,10 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **OG에 한글이 있으면 폰트 파일을 반드시 동봉한다.** `next/og`가 번들하는 건 `Geist-Regular.ttf`(라틴 전용) **하나뿐**이다. OG는 **빌드 머신에서 굽는 정적 PNG**라 로컬 macOS에서는 시스템 한글 폰트로 폴백해 멀쩡히 보이지만 **Vercel(리눅스) 배포본만 두부가 된다.** `src/app/og-display-kr.subset.ttf`(Black Han Sans 서브셋, 975KB→9.4KB)를 `fonts`로 넘긴다 — **`fonts`를 주면 satori 기본 폰트가 대체되므로 라틴 글자까지 같은 폰트에 넣어야** 이름·역할 줄이 살아남는다. 재생성 명령은 `docs/history.md`.
 - **`querySelector(...)!`를 쓰지 않는다.** `!`는 `strict`를 그 지점에서만 끈다 — 마크업에서 id를 지우면 **컴파일은 통과하고 null에 트윈이 걸려 연출이 통째로 죽는다**(프리로더에서는 커튼이 안 걷혀 K16 페일세이프 10초를 기다려야 화면이 나온다). 요소를 모아 잡고 하나라도 없으면 연출만 건너뛴다(`Hero.tsx`·`Preloader.tsx`의 널 가드). ESLint `@typescript-eslint/no-non-null-assertion`으로 못 박으려 했으나 `eslint.config.mjs`가 훅으로 보호돼 있어 **아직 규칙은 없다 — 사람이 지킨다.**
 - **테스트는 순수 로직만**(`src/**/*.test.ts`, Vitest). DOM·GSAP 연출은 §9 눈 검증이 맡는다 — jsdom으로 흉내 내면 통과해도 화면이 깨진 걸 못 잡는다. 현재 대상은 `cn()`의 토큰 병합(실제로 두 번 깨졌던 조합)과 `projects` 데이터 무결성(슬러그 유일성·썸네일 실재)이다.
+- **첫 페인트 전에 돌아야 하는 일은 `layout.tsx`의 인라인 스크립트가 맡는다(2026-08-09, P37).** `<body>`의 **첫 자식**이라 `#preloader` 마크업이 파싱되기 전에 실행된다. 세 가지를 한다: ① 이번 세션에 프리로더를 봤으면 `body[data-preloaded]`를 세워 `globals.css`가 커튼을 `display:none` 한다 ② `history.scrollRestoration='manual'` ③ URL의 해시를 `replaceState`로 지우고 `hashchange`도 잡는다. **React 이펙트로 미루면 전부 늦다** — 커튼은 번쩍이고(K14와 같은 이유), 스크롤 복원은 이미 끝난 뒤다. 표식을 `<html>`이 아니라 `<body>`에 두는 건 body에만 `suppressHydrationWarning`이 걸려 있어서다(html로 올리면 억제 범위를 넓혀야 한다). `sessionStorage`는 프라이빗 모드에서 throw하므로 감싸고, 실패하면 첫 방문으로 떨어진다(커튼이 보이는 쪽이 안전한 기본값).
+- **재방문(`seen`)에서는 Hero 진입도 함께 건너뛴다 — 커튼만 걷으면 깜빡인다(P37).** 진입 타임라인은 `from`/`fromTo`라 `immediateRender`로 **생성 순간** 시작값(서브·CTA `autoAlpha 0`)이 DOM에 박히는데 그 생성은 `fonts.ready` 뒤다. 커튼이 그 순서를 가리고 있었을 뿐이다 — 실측(재방문 1440) Hero가 4프레임(0~57ms) 온전히 보이다가 **t=72ms에 서브·CTA가 사라져 944ms를 숨어 있다가** 다시 올라왔다. `releaseHeroIntro(true)`는 `registerHeroIntro`가 생성 직후 같은 틱에 `finish()`를 불러 그 숨김을 페인트 없이 통과시킨다. **커튼을 없애는 어떤 경로든 이 짝이 따라온다.**
+- **`Preloader.tsx`의 `instant = returning || seen`은 "커튼 없이 즉시 통과"만 뜻한다 — 스크롤은 `returning`으로 갈린다.** 복귀는 `landOnList`가 떠났던 행으로 되돌리므로 0으로 밀면 안 되고, 재방문은 0으로 밀어야 "새로고침하면 Hero"가 성립한다. `unlock()`의 조건을 `instant`로 바꾸면 두 요구가 한꺼번에 깨진다.
+- **Hero 앵커(`#work`/`#contact`)와 상세의 `/#work`는 `href`를 남겨 두므로 핸들러가 붙기 전에 눌리면 주소에 해시가 남는다.** `jump()`·`backToList`는 `preventDefault` 하지만 **하이드레이션 전에는 그 핸들러가 없다** — 커튼을 건너뛰는 재방문에서 그 창이 특히 넓다. 그래서 위 스크립트가 해시를 지운다. 실측: 하이드레이션 뒤 클릭·Enter·상세 왕복 어느 경로에서도 해시는 안 붙는다(전부 `/`). **직접 `/#work`로 들어오면 주소는 깨끗해지지만 브라우저가 이미 예약한 프래그먼트 스크롤은 남는다**(실측 phone 1857 / tablet 1690 / reduced 900, 데스크톱은 스무더가 네이티브 앵커를 죽여 0) — 다음 새로고침에 저절로 Hero로 돌아온다.
 - **`suppressHydrationWarning`은 `layout.tsx`의 `<body>` **한 곳뿐**이다(2026-08-09).** 확장 프로그램이 React 로드 전에 body에 속성을 꽂아 하이드레이션 경고를 만든다(제보: ColorZilla의 `cz-shortcut-listen`). **우리 코드는 무죄임을 먼저 재고 붙였다** — 확장 없는 브라우저에서 경고 0건, SSR `<body>` 속성은 `className` 하나뿐(런타임 `style="height:…"`는 ScrollSmoother가 하이드레이션 **후에** 걸어 비교 대상이 아니다). **자식 컴포넌트로 퍼뜨리지 마라**: 이 prop은 한 단계만 억제해서 지금은 자손 미스매치가 그대로 잡히는데(실측: `#preloader`에 같은 속성을 주입하면 경고 1건 그대로 발생), 아래로 번지면 진짜 미스매치가 묻힌다.
 - **에러 화면은 `error.tsx`/`global-error.tsx`/`not-found.tsx` 3종.** Next 16의 에러 경계 prop은 `reset`이 아니라 **`retry`**다(구버전 문서와 다르다 — `node_modules/next/dist/docs/01-app/01-getting-started/10-error-handling.md`). `global-error.tsx`는 루트 layout을 **대체**하므로 자체 `<html>`/`<body>`가 필수고 layout이 주던 폰트 변수가 없다 — 그래서 거기서만 디스플레이 서체를 쓰지 않고 `globals.css`를 직접 import한다.
 - 애니메이션은 **GSAP만**. framer-motion·Lenis·three.js 등 추가 금지(스크롤은 ScrollSmoother).
@@ -136,7 +140,8 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 .github/workflows/ci.yml(lint → test → build, 시크릿 없음)
 vitest.config.mts(@/ 별칭만, include는 src/**/*.test.ts)
 src/
-  app/         layout.tsx(폰트 3종 + metadata/OG/twitter + Cursor 마운트) page.tsx(메인 최종 골격)
+  app/         layout.tsx(폰트 3종 + metadata/OG/twitter + Cursor 마운트 + 첫 페인트 전 인라인 스크립트)
+               page.tsx(메인 최종 골격 — SmoothScroll이 Preloader보다 **위**)
                error.tsx(라우트 에러 경계 — prop은 retry) global-error.tsx(layout 대체, html/body 자체 보유)
                not-found.tsx(404 — notFound()와 없는 경로 공용)
                globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
