@@ -8,7 +8,7 @@
 // **문구를 바꾸면 반드시 다시 잰다(§13.4 P24).**
 // Black Han Sans 실측(1440px, letter-spacing -0.03em 포함):
 // 한글 글자는 0.81em, 공백이 낀 줄은 7자 평균 0.73em이다.
-// 추측값 0.97/0.87로 두면 --display-fill과 오차가 상쇄돼 실제 채움이
+// 추측값 0.97/0.87로 두면 --text-scale과 오차가 상쇄돼 실제 채움이
 // 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
 export const statement = [
   { text: "움직임으로", charWidth: 0.81 },
