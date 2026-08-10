@@ -35,41 +35,7 @@
   --font-sans: var(--font-outfit), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-plex-mono), "Apple SD Gothic Neo", ui-monospace, monospace;
 
-  /* 타입 스케일(§13.3) — 크기·행간·자간·굵기를 유틸 하나가 다 붙인다 */
-
-  /* 기본값. 실제 크기는 .text-fit-display가 글자 수로 역산한다(§13.4) */
-  --text-display-hero: clamp(2rem, 13vw, 15rem);
-  --text-display-hero--line-height: 0.85;
-  --text-display-hero--letter-spacing: -0.03em;
-  --text-display-hero--font-weight: 800;
-
-  --text-display-section: clamp(2.5rem, 7vw, 7rem);
-  --text-display-section--line-height: 0.9;
-  --text-display-section--letter-spacing: -0.025em;
-  --text-display-section--font-weight: 700;
-
-  /* 상한 5rem — 3rem에서 멈추면 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
-     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 아래 --container-content와 한 쌍 */
-  --text-display-item: clamp(1.75rem, 3.2vw, 5rem);
-  --text-display-item--line-height: 1;
-  --text-display-item--letter-spacing: -0.015em;
-  --text-display-item--font-weight: 700;
-
-  --text-lead: clamp(1.0625rem, 1.4vw, 1.375rem);
-  --text-lead--line-height: 1.55;
-
-  --text-body: 1rem;
-  --text-body--line-height: 1.65;
-
-  --text-meta: 0.75rem;
-  --text-meta--line-height: 1.4;
-  --text-meta--letter-spacing: 0.12em;
-  --text-meta--font-weight: 500;
-
-  --text-micro: 0.6875rem;
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.14em;
-  --text-micro--font-weight: 400;
+  /* 타입 스케일은 아래 @theme inline 블록에 있다 — 이 블록에 두면 안 된다(§13.4) */
 
   /* 여백(§13.5) — 8/16/24/40/64/96/160px는 Tailwind 기본 스케일이 이미 표현한다.
      clamp 값만 토큰으로 둔다 */
@@ -83,6 +49,61 @@
      Hero·Contact에는 걸지 않는다: 두 곳의 디스플레이 타입은 100vw 기준으로
      크기를 역산하므로(.text-fit-display) 컨테이너를 씌우면 글자가 넘친다 */
   --container-content: 120rem;
+}
+
+/* 타입 스케일(§13.3) — 크기·행간·자간·굵기를 유틸 하나가 다 붙인다.
+   조절 손잡이는 --text-scale **하나뿐**이고 컴포넌트 className에서 건다:
+   `text-display-section [--text-scale:0.9]`, `lg:[--text-scale:0.75]`.
+   상속되므로 컨테이너에 걸면 그 안 텍스트가 함께 움직인다.
+   아래 .text-fit-display도 **같은 변수**를 곱한다 — 계산식이 글자 수 역산이든
+   vw clamp든 컴포넌트에서 만지는 이름은 하나다.
+
+   **`inline`이 필수다.** 일반 @theme은 토큰을 :root에 내보내는데, 커스텀
+   프로퍼티 값 안의 var()는 **선언된 곳에서 치환된다** — :root에는
+   --text-scale이 없으니 폴백 1로 굳어 컴포넌트 지정이 통째로 무시된다.
+   .text-fit-display가 계산을 :root가 아닌 소비 지점에 둔 것과 같은 함정이다.
+   inline은 값을 유틸 규칙 안에 그대로 박아 넣어 var()가 그 요소에서 풀린다.
+   대가: 토큰이 :root에 안 실려 var(--text-body) 같은 직접 참조가 불가능하다
+   (현재 0건 — 전부 유틸로만 쓴다. 참조를 새로 만들려면 이 블록을 되돌려야 한다) */
+@theme inline {
+  /* hero만 --text-scale을 곱하지 않는다. 이 티어의 크기는 화면에 안 쓰인다 —
+     h1의 자식 .text-fit-display가 font-size를 덮으므로 Hero의 손잡이는 그쪽이
+     맡는다. 대신 이 값이 SplitText 마스크 패딩 `0.12em`의 **em 기준**이다
+     (Hero.tsx). 지금은 줄만 scale을 받아 패딩이 상대적으로 커지는데, 여기에도
+     곱하면 패딩이 같은 비율로 줄어 실측 여유(500px 폭에서 0.6px)가 음수로 갈 수
+     있다 — 헤드라인 윗면이 잘리는 그 버그다. 곱하지 않는 것이 안전한 쪽이다 */
+  --text-display-hero: clamp(2rem, 13vw, 15rem);
+  --text-display-hero--line-height: 0.85;
+  --text-display-hero--letter-spacing: -0.03em;
+  --text-display-hero--font-weight: 800;
+
+  --text-display-section: calc(clamp(2.5rem, 7vw, 7rem) * var(--text-scale, 1));
+  --text-display-section--line-height: 0.9;
+  --text-display-section--letter-spacing: -0.025em;
+  --text-display-section--font-weight: 700;
+
+  /* 상한 5rem — 3rem에서 멈추면 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
+     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 위 --container-content와 한 쌍 */
+  --text-display-item: calc(clamp(1.75rem, 3.2vw, 5rem) * var(--text-scale, 1));
+  --text-display-item--line-height: 1;
+  --text-display-item--letter-spacing: -0.015em;
+  --text-display-item--font-weight: 700;
+
+  --text-lead: calc(clamp(1.0625rem, 1.4vw, 1.375rem) * var(--text-scale, 1));
+  --text-lead--line-height: 1.55;
+
+  --text-body: calc(1rem * var(--text-scale, 1));
+  --text-body--line-height: 1.65;
+
+  --text-meta: calc(0.75rem * var(--text-scale, 1));
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: 0.12em;
+  --text-meta--font-weight: 500;
+
+  --text-micro: calc(0.6875rem * var(--text-scale, 1));
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.14em;
+  --text-micro--font-weight: 400;
 }
 
 /* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
@@ -255,9 +276,17 @@ body,
    크기를 줄이면서 LCP 요소 자리는 Hero 서브카피로 넘어갔다(K12 무효화) —
    실측 LCP 67ms(카운터) → 2212ms(#hero-sub). 기준 2.5s는 통과하지만
    마진이 288ms뿐이라, 이 값을 더 줄일 때는 §9 LCP를 다시 잰다.
-   카운터가 LCP를 되찾으려면 폰트가 95px 이상이어야 한다(면적 실측 기준) */
+   카운터가 LCP를 되찾으려면 폰트가 95px 이상이어야 한다(면적 실측 기준).
+
+   --text-scale은 타입 스케일과 **같은 손잡이**다(2026-08-10). 여기는 Tailwind
+   티어가 아니라 ID 규칙이라 @theme inline이 필요 없다 — 규칙 자체가 소비
+   지점이라 var()가 이 요소의 캐스케이드에서 풀린다. 소비처는 Preloader.tsx의
+   #preloader-count className.
+   **이 손잡이로 크기를 바꿀 때도 위 LCP 주의가 그대로 적용된다** — 키워서
+   95px을 넘기면 LCP 요소가 카운터로 되돌아오고, 줄이는 쪽은 이미 #hero-sub이
+   LCP라 지표가 안 바뀐다(대신 288ms 마진을 카운터로 회수할 기회를 잃는다) */
 #preloader-count {
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: calc(clamp(2.25rem, 5vw, 3.5rem) * var(--text-scale, 1));
   font-weight: 800;
   line-height: 0.85;
   letter-spacing: -0.03em;
@@ -418,8 +447,10 @@ body,
      macOS 오버레이 스크롤바에서는 이 여유가 남을 뿐 해가 없다.
      컨테이너 쿼리 단위(cqw)가 더 정확하지만 container-type이 layout containment를
      걸어 position:fixed 자손의 기준계를 뺏는다 — P15와 같은 함정이라 쓰지 않는다 */
-  /* --display-fill = 거터 폭을 몇 할까지 채울지(기본 1 = 거터에 닿는다).
-     글자 실측폭인 --display-char-width와 의미가 달라 변수를 나눈다 —
+  /* --text-scale = 거터 폭을 몇 할까지 채울지(기본 1 = 거터에 닿는다).
+     **위 @theme inline의 clamp 티어와 같은 변수다** — 곱하는 자리만 다르고
+     (여기는 분자, 저기는 결과) 컴포넌트에서 만지는 이름은 하나다.
+     글자 실측폭인 --display-char-width와는 의미가 달라 변수를 나눈다 —
      크기만 줄이려고 char-width를 올리면 문자열별 튜닝값이 뭉개진다.
      하한 1.5rem이 계산을 누르면 거터를 잠식하므로 375px에서 검산할 것 */
   font-size: clamp(
@@ -431,14 +462,14 @@ body,
        (2560에서 Hero 96px 대 #work 416px, 사용자 제보).
        상한을 컨테이너로 묶으면 세 섹션에 같은 컨테이너를 씌워도 글자가 넘지 않는다 */
     calc(
-        (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) * var(--display-fill, 1) /
+        (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) * var(--text-scale, 1) /
           (var(--fit-ch, 8) * var(--display-char-width, 1.08))
       ),
     /* 상한이 15rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
        여백이 계속 늘어난다(실측 1440×960에서 role↔헤드라인 139px).
        21vh를 함께 걸면 폭 기준 계산이 커도 세로 예산을 넘지 못한다 —
        720에서 151px, 960에서 202px, 1200 이상에서 15rem이 다시 상한이 된다.
-       Hero가 --display-fill을 크게 잡을 수 있는 근거가 이 상한이다 */
+       Hero가 --text-scale을 크게 잡을 수 있는 근거가 이 상한이다 */
     min(15rem, 21vh)
   );
 }

@@ -228,7 +228,7 @@ export default function Contact() {
       {/* 이메일 자체가 디스플레이 타입 — 권유 문구를 두지 않는다(§13.9).
           --display-char-width 0.73은 이 문자열의 실측 평균 글자폭(em).
           숫자·I·1이 많아 대문자 단어(1.08)보다 좁다 — §13.4의 문자열별 튜닝.
-          **크기를 줄일 때는 char-width가 아니라 --display-fill을 건드린다**
+          **크기를 줄일 때는 char-width가 아니라 --text-scale을 건드린다**
           (§13.4): 실측폭에 손대면 문자열별 튜닝값이 뜻을 잃는다. 사용자 요청으로
           4px씩 두 단계 줄였고 0.90이 그 값이다 — 1440 기준 79.7 → 75.7 → 71.7px.
           유동 스케일이라 폭마다 감소량이 비례한다(1920에서는 106.6 → 96.0) —
@@ -242,7 +242,7 @@ export default function Contact() {
         ref={email}
         href={`mailto:${profile.email}`}
         style={{ "--fit-ch": profile.email.length } as CSSProperties}
-        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [--display-fill:0.90] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
+        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [--text-scale:0.90] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
       >
         {profile.email}
       </a>
