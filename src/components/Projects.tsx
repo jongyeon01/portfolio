@@ -249,7 +249,11 @@ export default function Projects() {
           서지만 모노스페이스 대문자 P는 셀 안쪽 0.084em(100.8px에서 8.47px)에서
           잉크가 시작해 **혼자 들여쓴 것처럼 보인다**(사용자 제보). canvas
           actualBoundingBoxLeft 실측값이며 첫 글자가 바뀌면 다시 잰다 */}
-      <p className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+      {/* --text-scale 0.80 — 헤드라인 상한을 12rem으로 내린 뒤 라벨만 그대로라
+          둘의 비율이 2.14 → 1.71로 좁혀졌다(2560에서 헤드라인 192 대 라벨 112).
+          0.80이면 89.6px으로 그 비율이 정확히 복원된다. CONTACT 라벨과 **같은
+          값이어야 한다**(§13.3 같은 규격). -ml은 em이라 저절로 따라 줄어든다 */}
+      <p className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]">
         PROJECT
       </p>
 

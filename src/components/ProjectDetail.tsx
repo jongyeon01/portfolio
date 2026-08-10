@@ -204,9 +204,12 @@ export default function ProjectDetail({ project }: { project: Project }) {
         </p>
         {/* text-balance — 제목이 두 줄로 넘어갈 때 마지막 줄에 단어 하나만
             남는 고아를 막는다(짧은 제목에서는 아무 일도 하지 않는다) */}
+        {/* --text-scale 0.80 — 메인의 PROJECT·CONTACT 라벨과 같은 값이다
+            (사용자 판단). 같은 티어를 쓰는 error·not-found는 안 따라간다 —
+            그쪽은 라벨이 아니라 그 화면의 유일한 문구다 */}
         <h1
           data-title
-          className="mt-6 text-balance font-display text-display-section uppercase"
+          className="mt-6 text-balance font-display text-display-section uppercase [--text-scale:0.80]"
         >
           {project.title}
         </h1>
