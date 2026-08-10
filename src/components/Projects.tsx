@@ -3,8 +3,8 @@
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { gsap, useGSAP, MQ, DUR, EASE } from "@/lib/gsap";
-import { flipToDetail, landOnList } from "@/lib/flip-route";
+import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import { flipToDetail, isReturning, landOnList } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -20,6 +20,9 @@ export default function Projects() {
   const root = useRef<HTMLElement>(null);
   const router = useRouter();
   const total = projects.length;
+  // 행별 진입 타임라인 — 클릭 시 그 행의 것만 끝내야 해서 slug로 찾는다.
+  // useGSAP 안에서 만들고 openDetail(바깥)에서 읽으므로 ref가 통로다
+  const entrances = useRef(new Map<string, gsap.core.Timeline>());
 
   // 행 클릭 — 대표 이미지를 상세 자리로 띄우면서 동시에 라우트를 민다(§6.2 ④).
   // modifier·중클릭은 가로채지 않는다. 새 탭으로 열려야 한다
@@ -37,6 +40,11 @@ export default function Projects() {
     const frame = event.currentTarget.querySelector<HTMLElement>("[data-frame]");
     if (!frame) return;
 
+    // 진입이 아직 도는 중에 눌리면 **accent 판이 사진을 덮은 채로** 클론이
+    // 떠난다 — 상세 히어로에는 판이 없어 착지 순간 오렌지가 사라진다.
+    // 그 자리에서 진입을 끝내 두 페이지를 맞춘다
+    entrances.current.get(slug)?.progress(1);
+
     event.preventDefault();
     flipToDetail(frame); // reduced면 클론 없이 통과한다
     router.push(`/projects/${slug}`);
@@ -47,6 +55,9 @@ export default function Projects() {
       // 상세에서 돌아온 클론을 이 목록의 제 행에 착지시킨다(§6.2 역방향).
       // 분기 밖에 둔다 — 도착 처리는 MQ와 무관하고, reduced에서는 애초에
       // 클론이 만들어지지 않아 이 호출이 조용히 지나간다
+      // **복귀 여부는 여기서 동기로 굳힌다(P34).** landOnList가 착지를 마치며
+      // pendingSlug를 지우므로, 나중에 읽으면 이미 false다
+      const returning = isReturning();
       if (root.current) landOnList(root.current);
 
       const mm = gsap.matchMedia();
@@ -115,18 +126,104 @@ export default function Projects() {
           });
         }
 
-        // **행 진입 연출은 두지 않는다(2026-08-09, 사용자 판단).** 목록은 스크롤에
-        // 들어오는 대로 보인다. 여기 있던 것들은 함께 사라졌다: SplitText 분할,
-        // fonts.ready 대기(K6는 쪼갤 게 있을 때만 필요하다), 복귀 경로의
-        // progress(1), 그리고 진입 전 행이 안 보이던 시간을 메우던 focusin 핸들러.
-        // **다시 넣는다면 그 넷이 함께 돌아온다.** 진입이 프레임 안쪽만 움직이도록
-        // 짜야 하는 이유는 P34에 남아 있다 — 행 박스가 흔들리면 복귀 Flip의
-        // 목적지가 따라 움직여 클론이 제자리에 붙박인 채 걷힌다.
-        // 남은 연출은 이 섹션의 다른 축들이다: 위 게이지 레일·호버 밝기,
-        // ProjectImage의 패럴랙스, flip-route의 라우트 전환(R4 요건)
+        // **accent 와이프 — 행 진입 연출(2026-08-10, 사용자 선택 "A안").**
+        // 사진 자리를 채운 accent 판이 좌 → 우로 빠져나가며 사진을 두고 가고,
+        // 기간·제목은 각자의 마스크 안에서 왼쪽에서 밀려들어온다.
+        // 세 번 걷어냈던 예전 진입들과 갈리는 지점은 셋이다:
+        // ① **프레임 박스를 한 픽셀도 안 건드린다** — 움직이는 건 프레임 안쪽
+        //    판과 clip-path뿐이라 복귀 Flip 목적지가 흔들리지 않는다(P34).
+        // ② **검은 면적이 0이다** — 빈 자리를 accent가 메운다. 예전 커튼
+        //    리빌(②안)은 그 자리를 검정으로 남겨 여기서 죽었다.
+        // ③ **clip-path는 기하를 안 건드린다** — 패럴랙스는 오프셋이 스크롤
+        //    내내 살아 있어 상세와 영영 어긋났지만(ProjectImage), 이건 열리고
+        //    나면 상세와 완전히 같은 상태다.
+        // 텍스트 마스크는 줄 단위라 글자를 쪼개지 않는다 — SplitText·
+        // fonts.ready는 따라오지 않는다. **focusin도 필요 없다**: 숨기는 수단이
+        // opacity가 아니라 부모의 overflow라 자손이 포커스 가능한 채로 남는다.
+        // 예전 부채 중 복귀의 progress(1)만 남고 아래 returning 가드가 맡는다.
+        // 트리거를 행이 아니라 **프레임**으로 잡고 `top 85%`에서 연다.
+        // **이 값은 세틀 줌의 `top 70%`를 그대로 쓰면 안 된다 — 성질이 정반대다.**
+        // 줌은 "안 보이는 동안 소모되면 손해"라 늦출수록 이득이었지만, 와이프는
+        // 판이 화면에 있는 내내 오렌지로 남으므로 **늦출수록 오렌지가 오래 선다**
+        // (70%에서 실측: 사진이 39% 보일 때까지 판이 그대로 = 270px짜리 오렌지
+        // 덩어리가 먼저 자리를 잡는다). 85%면 프레임이 135px 올라온 시점에
+        // 시작해, 사진이 계속 올라오는 동안 판이 걷혀 두 움직임이 겹친다.
+        // 더 당기면(`top bottom`) 판이 화면 밖에서 다 빠져 연출이 안 보인다.
+        // §핵심 원칙의 "진입 연출은 top bottom"은 **안 걸려서 화면이 텅 비는
+        // 것**을 막는 규칙이라 여기엔 적용되지 않는다: 안 걸리면 판이 치워진
+        // 기본 상태로 사진이 그냥 보인다
+        rows.forEach((row) => {
+          const frame = row.querySelector<HTMLElement>("[data-frame]");
+          const photo = frame?.querySelector<HTMLElement>("[data-photo]");
+          const wipe = frame?.querySelector<HTMLElement>("[data-wipe]");
+          const lines = gsap.utils.toArray<HTMLElement>("[data-line]", row);
+          const slug = row.dataset.row;
+          if (!frame || !photo || !wipe || !lines.length || !slug) return;
+
+          // 판을 켜는 건 여기다. 마크업은 opacity 0으로 오고(JS가 죽거나
+          // reduced면 그대로 남아 사진이 그냥 보인다 — K10), 이 분기에
+          // 닿아야만 덮인 상태가 된다. **transform으로 기본값을 주면 안 된다**:
+          // GSAP이 기존 transform을 baseline으로 보존해 자기 값과 더해버린다
+          // (ProjectImage의 실측 기록). opacity는 그 축과 겹치지 않는다
+          gsap.set(wipe, { opacity: 1 });
+
+          // from이 아니라 fromTo — refresh가 트윈을 재렌더하면 그때의 중간값이
+          // 종착점으로 굳어 판이 화면 밖까지 못 간다(§핵심 원칙)
+          const tl = gsap.timeline({
+            scrollTrigger: { trigger: frame, start: "top 85%" },
+          });
+
+          tl.fromTo(
+            lines,
+            { xPercent: -105 },
+            {
+              xPercent: 0,
+              duration: DUR.hero * 0.75,
+              ease: EASE.settle,
+              stagger: STAGGER.line,
+            },
+            0,
+          );
+
+          // 판과 클립은 같은 이징·같은 시작이되 **클립이 3% 짧다.** 둘이
+          // 정확히 같은 속도면 두 모서리가 겹쳐 반올림 한 번에 어두운 실틈이
+          // 드러난다 — 사진이 늘 판보다 조금 앞서 열려야 그 틈이 판 뒤에 숨는다.
+          // **판의 도착점은 101%가 아니라 100%다.** 101%면 같은 진행률에서
+          // 판이 사진보다 프레임 폭의 1%만큼 더 나가, duration을 줄여 만든
+          // 앞섬을 그대로 까먹는다(실측 진행 중 최대 9px 틈). 100%면 왼쪽
+          // 모서리가 프레임 오른쪽 끝에 정확히 닿아 그때 사진은 이미 다 열려 있다
+          tl.fromTo(
+            wipe,
+            { xPercent: 0 },
+            { xPercent: 100, duration: DUR.hero, ease: EASE.settle },
+            0.12,
+          );
+          tl.fromTo(
+            photo,
+            { clipPath: "inset(0% 100% 0% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: DUR.hero * 0.97,
+              ease: EASE.settle,
+            },
+            0.12,
+          );
+
+          entrances.current.set(slug, tl);
+
+          // 복귀 착지 중에는 목적지가 멈춰 있어야 한다(P34). 프레임 박스는
+          // 안 움직여도 판이 덮은 채면 클론을 걷는 순간 오렌지가 사라진다
+          if (returning) tl.progress(1);
+        });
+
+        // 이 섹션의 다른 연출 축: 위 게이지 레일·호버 밝기,
+        // flip-route의 라우트 전환(R4 요건)
 
         return () => {
           listeners.abort();
+          // 타임라인은 matchMedia 컨텍스트가 되돌리지만 Map은 우리 것이다 —
+          // 안 비우면 죽은 타임라인 참조가 남아 클릭 가드가 헛돈다
+          entrances.current.clear();
         };
       });
 
@@ -219,17 +316,30 @@ export default function Projects() {
                   히어로까지 같이 가야 Flip 클론이 안 튄다(ProjectImage).
                   uppercase를 걸지 않는다: 이 문자열은 숫자와 한글('현재')뿐이라
                   대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
-              <p className="font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text">
-                {`${project.period.start} – ${project.period.end ?? "현재"}`}
-              </p>
-              {/* transform은 걸지 않는다 — SplitText mask:"lines" 래퍼가
-                  overflow:clip이라 가로로 밀면 글자가 잘린다. 색만 바꾼다 */}
-              <h2
-                data-title
-                className="mt-4 font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
-              >
-                {project.title}
-              </h2>
+              {/* 마스크 래퍼 — 진입이 왼쪽에서 밀려들어오는 통로다.
+                  간격(mt-4)은 래퍼가 갖는다: 안쪽에 두면 transform 대상과 같은
+                  요소가 되어 마진이 이동에 딸려 다닌다.
+                  **opacity로 숨기지 않는 게 핵심이다** — 부모의 overflow가
+                  가리므로 안쪽 링크 텍스트가 포커스 가능한 채로 남는다(§접근성).
+                  h2에 hover transform을 걸지 않는 이유는 그대로다: 이 마스크가
+                  overflow:hidden이라 가로로 밀면 글자가 잘린다. 색만 바꾼다 */}
+              <div className="overflow-hidden">
+                <p
+                  data-line
+                  className="font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text"
+                >
+                  {`${project.period.start} – ${project.period.end ?? "현재"}`}
+                </p>
+              </div>
+              <div className="mt-4 overflow-hidden">
+                <h2
+                  data-line
+                  data-title
+                  className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
+                >
+                  {project.title}
+                </h2>
+              </div>
               {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 오버스캔 박스라
                   호버 트윈과 같은 요소에 겹치면 안 된다.
                   hover에서 완전히 밝아진다: 행 전체가 클릭 타깃인데 제목 색만
@@ -237,8 +347,11 @@ export default function Projects() {
                   transform이 아니라 opacity인 이유는 위와 같다.
                   mt-6 — 제목이 이 사진을 가리키는 관계라 붙여 둔다. 행 사이는
                   mt-32라 세 요소가 한 덩어리로 갈린다 */}
+              {/* wipe — 목록만 accent 판을 갖는다. 상세에 주면 걷을 트윈이
+                  없어 판이 사진을 영영 덮는다(ProjectImage) */}
               <ProjectImage
                 project={project}
+                wipe
                 className="mt-6 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
               />
             </Link>
