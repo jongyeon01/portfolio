@@ -17,10 +17,13 @@ import type { Project } from "@/data/projects";
 export default function ProjectImage({
   project,
   priority = false,
+  wipe = false,
   className = "",
 }: {
   project: Project;
   priority?: boolean;
+  /** accent 와이프 판을 함께 렌더한다 — 목록 전용(§6.2 행 진입). */
+  wipe?: boolean;
   className?: string;
 }) {
   return (
@@ -29,8 +32,10 @@ export default function ProjectImage({
       className={`relative aspect-video w-full overflow-hidden ${className}`}
     >
       {/* 크롭은 이미지가 아니라 이 박스가 갖는다 — 이미지에 CSS로 높이만 주면
-          next/image가 종횡비 붕괴로 경고한다. fill이라 width/height가 필요 없다 */}
-      <div className="absolute inset-x-0 top-[-18%] h-[136%]">
+          next/image가 종횡비 붕괴로 경고한다. fill이라 width/height가 필요 없다.
+          목록 진입에서 이 박스의 clip-path가 왼쪽에서 열린다(Projects.tsx) —
+          기하는 그대로라 위 크롭 계약은 건드리지 않는다 */}
+      <div data-photo="" className="absolute inset-x-0 top-[-18%] h-[136%]">
         <Image
           src={project.thumbnail}
           alt={project.title}
@@ -41,6 +46,33 @@ export default function ProjectImage({
           className="object-cover"
         />
       </div>
+
+      {/* accent 판 — 진입 전 사진 자리를 채우고 좌 → 우로 빠져나간다.
+          **검은 화면 조건은 이 판이 지킨다**: 요소가 밖에서 들어오면 도착 전
+          그 자리가 비는데 이 사이트에서 빈 자리는 곧 검정이고 대표 사진은
+          화면 절반이다(예전 커튼 리빌이 죽은 지점). 빈 자리를 accent로 메운다.
+          **기본 클래스가 '치워진' 상태다** — JS가 죽거나 reduced 분기라 트윈이
+          안 만들어지면 판이 화면 밖에 남아 사진이 그냥 보인다(K10).
+          진입 전 '덮은' 상태는 fromTo의 시작값이 박아 넣는다.
+          **안전 기본값을 transform 계열로 주면 안 된다(2026-08-10, 실측 2회).**
+          GSAP은 요소의 기존 transform을 baseline으로 **보존한 뒤** 자기 값을
+          얹는다 — 실측 인라인 스타일이
+          `transform: translate(101%, 0%) translate(1302.9px, 0px)`였다.
+          `%` 단위는 px로 흡수되지 않아 앞에 그대로 남으므로, Tailwind의
+          `translate-x-[101%]`(translate 속성)든 `[transform:...]`(transform
+          속성)든 **둘 다 GSAP 값과 더해진다**: `xPercent:0`인데 판이 1303px
+          밖에 서 있었고, 그 결과 진입 전 사진 자리가 통째로 검정이었다 —
+          피하려던 바로 그 상태다. 그래서 기본값은 `opacity`로 준다(GSAP이
+          다루는 축과 겹치지 않는다). 진입 분기에서 `gsap.set`이 1로 켠다.
+          **상세에는 렌더하지 않는다**(wipe 기본 false) — 그쪽엔 트윈이 없어
+          판이 걷히지 않은 채 사진을 영영 덮는다 */}
+      {wipe && (
+        <span
+          data-wipe=""
+          aria-hidden
+          className="absolute inset-0 bg-accent opacity-0"
+        />
+      )}
     </div>
   );
 }
