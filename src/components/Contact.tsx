@@ -1,20 +1,11 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { FaFileLines, FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
-import {
-  gsap,
-  useGSAP,
-  SplitText,
-  Observer,
-  MQ,
-  DUR,
-  EASE,
-  STAGGER,
-} from "@/lib/gsap";
-import AccentLink, { Underline, wireUnderlines } from "@/components/AccentLink";
+import { gsap, useGSAP, Observer, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import { Button } from "@/components/ui/button";
 import { links, profile } from "@/data/profile";
 
@@ -40,27 +31,40 @@ const MAGNET_PULL = 12;
  * Contact — ScrollSmoother wrapper 바깥의 리빌 푸터(§5.3, §6.3).
  * position: fixed는 SmoothScroll의 isDesktop 분기가 클래스로 부여한다.
  * CSS 기본값은 static이라 모바일·reduced에서는 문서 흐름에 그대로 놓인다.
+ *
+ * **이메일 주소를 화면에 렌더하지 않는다(2026-08-10, 사용자 요청 —
+ * 레퍼런스 manishkr.xyz).** 예전에는 주소 자체가 이 섹션의 디스플레이
+ * 타이포였고, 그 한 줄이 `.text-fit-display`·SplitText 마스크·글자폭 실측
+ * 상수(`--fit-ch`·`--display-char-width`)를 전부 끌고 다녔다 — 소문자
+ * 디센더가 마스크에 잘리던 버그의 뿌리도 거기였다. 주소를 빼면서 그 계보가
+ * 통째로 사라졌다. **되살리려면 §13.4의 실측부터 다시 해야 한다.**
  */
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
-  const email = useRef<HTMLAnchorElement>(null);
   const copyButton = useRef<HTMLButtonElement>(null);
   // 배지 되돌림 예약. 연타하면 앞선 예약이 새 배지를 조기에 걷는다
   const badgeReset = useRef<GSAPTween | null>(null);
-  const [copied, setCopied] = useState(false);
+  // idle | copied | failed — 실패를 조용히 삼키면 안 된다(아래 참조)
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   function copyEmail() {
+    const flash = (next: "copied" | "failed") => {
+      setStatus(next);
+      badgeReset.current?.kill();
+      badgeReset.current = gsap.delayedCall(DUR.copyFeedback, () =>
+        setStatus("idle"),
+      );
+    };
+
     navigator.clipboard.writeText(profile.email).then(
-      () => {
-        setCopied(true);
-        badgeReset.current?.kill();
-        badgeReset.current = gsap.delayedCall(DUR.copyFeedback, () =>
-          setCopied(false),
-        );
-      },
-      // 비보안 컨텍스트·권한 거부로 실패하면 배지를 띄우지 않는다 —
-      // 이메일은 화면에 그대로 있어 직접 선택하거나 mailto로 갈 수 있다
-      () => {},
+      () => flash("copied"),
+      // **실패를 반드시 표시한다.** 클립보드는 비보안 컨텍스트(HTTP)·권한
+      // 거부에서 거절되는데, 예전에는 주소가 화면에 있어 조용히 삼켜도
+      // 사용자가 직접 긁어 갈 수 있었다. 지금은 주소도 mailto 폴백도 없어
+      // (사용자 판단, 2026-08-10) 이 버튼이 유일한 경로다 — 아무 반응이
+      // 없으면 사용자는 버튼이 고장 났는지 복사가 됐는지 알 수 없다.
+      // 라벨만 바꾸므로 주소는 여전히 노출되지 않는다
+      () => flash("failed"),
     );
   }
 
@@ -145,52 +149,48 @@ export default function Contact() {
           });
         }
 
-        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
-        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
-        let cancelled = false;
-        let split: SplitText | undefined;
+        // 섹션 진입 — 라벨 → CTA 줄 → 링크가 차례로 올라온다. 예전에는 이메일
+        // 한 줄만 연출을 갖고 나머지는 그냥 켜져 있었다.
+        // **`autoAlpha`가 아니라 `opacity`다**: CTA·링크 줄에 포커스 가능한
+        // 자손이 있는데 autoAlpha는 visibility:hidden을 함께 걸어 탭 순서에서
+        // 빼버린다(핵심 원칙). 대신 focusin에서 진입을 즉시 끝낸다.
+        // **폰트를 기다리지 않는다** — 글자를 쪼개거나 재지 않아 K6와 무관하다
+        const revealItems = el.querySelectorAll("[data-reveal]");
         let intro: GSAPTimeline | undefined;
 
-        document.fonts.ready.then(() => {
-          if (cancelled || !email.current) return;
-
-          // 이메일에는 공백이 없어 words가 하나다 — 통짜 마스크 리빌로 떨어진다.
-          // 문구가 여러 단어로 바뀌면 STAGGER.line이 그대로 시차를 낸다
-          split = SplitText.create(email.current, {
-            type: "words",
-            mask: "words",
+        if (revealItems.length) {
+          intro = gsap.timeline({
+            scrollTrigger: {
+              trigger,
+              // 고정 푸터는 커튼 뒤에서 위부터 드러난다 — 스페이서가 뷰포트
+              // 70%에 닿을 때면 라벨이 막 나올 참이라 연출이 헛돌지 않는다.
+              // 문서 흐름인 모바일은 평소 진입선을 쓴다
+              start: spacer ? "top 70%" : "top 85%",
+              once: true,
+            },
           });
+          intro.fromTo(
+            revealItems,
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: DUR.base,
+              ease: EASE.settle,
+              stagger: STAGGER.line,
+            },
+          );
 
-          intro = gsap
-            .timeline({
-              scrollTrigger: {
-                trigger,
-                // 고정 푸터는 커튼 뒤에서 위부터 드러난다 — 스페이서가 뷰포트
-                // 70%에 닿을 때면 이메일 줄이 막 나올 참이라 연출이 헛돌지 않는다.
-                // 문서 흐름인 모바일은 평소 진입선을 쓴다
-                start: spacer ? "top 70%" : "top 85%",
-                once: true,
-              },
-            })
-            .fromTo(
-              split.words,
-              { yPercent: 100 },
-              {
-                yPercent: 0,
-                duration: DUR.base,
-                ease: EASE.settle,
-                stagger: STAGGER.line,
-              },
-            );
-        });
+          el.addEventListener("focusin", () => intro?.progress(1), {
+            signal: listeners.signal,
+          });
+        }
 
         return () => {
-          cancelled = true;
           listeners.abort();
           magnet?.kill();
           intro?.scrollTrigger?.kill();
           intro?.kill();
-          split?.revert();
         };
       });
 
@@ -205,12 +205,9 @@ export default function Contact() {
   );
 
   // 좌측 축 — Hero까지 좌측으로 통일해 세 섹션이 한 축에 선다(레퍼런스
-  // brandonbartram.dev와 같은 구성). 이메일은 거터를 가득 채우는 전폭이라
-  // 정렬의 영향을 받지 않는다.
+  // brandonbartram.dev와 같은 구성).
   // max-w-content는 #work와 같은 값이어야 한다 — 안 걸면 1920px을 넘는 화면에서
-  // #work만 중앙 정렬되어 좌측 축이 갈린다. 예전엔 이메일이 100vw로 크기를
-  // 역산해 컨테이너를 씌우면 글자가 넘쳤지만, 지금은 .text-fit-display가
-  // min(100vw, --container-content)를 쓴다(globals.css)
+  // #work만 중앙 정렬되어 좌측 축이 갈린다
   return (
     <footer
       id="contact"
@@ -218,57 +215,46 @@ export default function Contact() {
       className="mx-auto max-w-content px-gutter pt-section pb-section-end"
     >
       {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
-          accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다) */}
-      {/* 잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
-          글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다 */}
-      <p className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent">
+          accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다).
+          **이메일이 빠진 지금은 이 줄이 섹션의 유일한 디스플레이 타이포다** —
+          크기를 더 줄이면 Contact만 위계가 주저앉는다.
+          잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
+          글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다.
+          --text-scale 0.80은 #work의 PROJECT 라벨과 **같은 값이어야 한다** */}
+      <p
+        data-reveal
+        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]"
+      >
         CONTACT
       </p>
 
-      {/* 이메일 자체가 디스플레이 타입 — 권유 문구를 두지 않는다(§13.9).
-          --display-char-width 0.73은 이 문자열의 실측 평균 글자폭(em).
-          숫자·I·1이 많아 대문자 단어(1.08)보다 좁다 — §13.4의 문자열별 튜닝.
-          **크기를 줄일 때는 char-width가 아니라 --text-scale을 건드린다**
-          (§13.4): 실측폭에 손대면 문자열별 튜닝값이 뜻을 잃는다. 사용자 요청으로
-          4px씩 두 단계 줄였고 0.90이 그 값이다 — 1440 기준 79.7 → 75.7 → 71.7px.
-          유동 스케일이라 폭마다 감소량이 비례한다(1920에서는 106.6 → 96.0) —
-          기준 폭은 이 레포가 내내 쓰는 1440이다. 375·390에서는 원래 clamp
-          하한(1.5rem)이 계산을 눌러 24px이라 이 값이 아무 영향도 주지 않는다
-          (실측 전후 동일). 더 줄이면 라벨(100.8px)과의 격차가 커진다 —
-          이름표가 주역보다 커지는 지점을 넘지 않게 본다.
-          밑줄은 AccentLink의 2px SVG가 아니라 글자 크기에 비례하는
-          text-decoration이 맞다 — 15rem 텍스트에 2px 실선은 티가 나지 않는다 */}
-      <a
-        ref={email}
-        href={`mailto:${profile.email}`}
-        style={{ "--fit-ch": profile.email.length } as CSSProperties}
-        className="mt-24 block text-fit-display font-display text-display-section uppercase [--display-char-width:0.73] [--text-scale:0.90] [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] hover:text-accent hover:underline hover:underline-offset-[0.12em] active:opacity-70"
-      >
-        {profile.email}
-      </a>
-
-      {/* 복사 피드백(§6.3). mailto가 열리지 않는 환경에서도 주소를 가져갈 수 있다.
+      {/* CTA — 주소를 렌더하지 않고 버튼이 클립보드에 넣는다(§6.3).
           aria-live로 라벨 교체를 스크린리더에도 알린다.
+          variant accent는 원색 채움이 아니라 **틴트**라 §13.8을 지킨다. 이 섹션의
+          정적 accent는 CONTACT 라벨과 이 버튼 둘뿐이다(예산 3개 이내).
 
-          밑줄을 링크와 공유하는 이유: 이 규격(mono·meta·muted)은 아래 링크 목록과
-          같아서, 밑줄이 없으면 정지 상태에서 라벨과 구분되지 않는다. 데스크톱은
-          마그네틱 추종이 어포던스를 대신하지만 터치에는 그 신호가 없다.
-          accent 채움이 아니라 밑줄이라 §13.8을 위반하지 않는다 */}
-      <Button
-        ref={copyButton}
-        type="button"
-        variant="bare"
-        size="none"
-        onClick={copyEmail}
-        aria-live="polite"
-        data-underline-link
-        className="relative mt-10 inline-block"
-      >
-        {copied ? "COPIED" : "COPY"}
-        <Underline />
-      </Button>
+          **래퍼 div를 없애면 안 된다.** 진입이 `y`를 애니메이트하는데 버튼에는
+          마그네틱이 같은 `y`를 quickTo로 잡고 있어, `data-reveal`을 버튼에 직접
+          걸면 둘이 같은 속성을 다툰다(Hero STACK이 래퍼를 둔 것과 같은 이유).
+          **mailto 폴백은 사용자 판단으로 제거했다(2026-08-10)** — 그래서
+          클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
+      <div data-reveal className="mt-16">
+        <Button
+          ref={copyButton}
+          type="button"
+          variant="accent"
+          onClick={copyEmail}
+          aria-live="polite"
+        >
+          {status === "copied"
+            ? "COPIED"
+            : status === "failed"
+              ? "COPY FAILED"
+              : "COPY EMAIL"}
+        </Button>
+      </div>
 
-      <ul className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
+      <ul data-reveal className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
         {links.map((link) => {
           const Icon = linkIcons[link.label];
           return (

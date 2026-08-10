@@ -77,14 +77,27 @@
   --text-display-hero--letter-spacing: -0.03em;
   --text-display-hero--font-weight: 800;
 
-  --text-display-section: calc(clamp(2.5rem, 7vw, 7rem) * var(--text-scale, 1));
+  /* 계수 6vw는 아래 --text-display-item(3.2vw)과 **한 쌍이다**(2026-08-10 감사).
+     라벨은 --text-scale 0.8로 소비되므로 실효 4.8vw이고 4.8 ÷ 3.2 = 1.50 —
+     유동 구간에서 라벨:제목 비율이 폭과 무관하게 고정된다. 7vw이던 시절엔
+     이 비율이 1.14 → 1.75 → 1.12로 **왕복했다**: 두 티어의 하한 해제 지점과
+     상한 도달 지점이 어긋나 구간이 다섯으로 쪼개졌고, 비율이 일정한 건
+     875~1600px 하나뿐이었다. 상한 도달도 맞췄다 — 라벨 89.6px는 1867px,
+     제목 60px는 1875px에서 걸려 8px 차이로 사실상 동시다.
+     **한쪽 계수를 바꾸면 반드시 다른 쪽도 바꾼다.** */
+  --text-display-section: calc(clamp(2.5rem, 6vw, 7rem) * var(--text-scale, 1));
   --text-display-section--line-height: 0.9;
   --text-display-section--letter-spacing: -0.025em;
   --text-display-section--font-weight: 700;
 
-  /* 상한 5rem — 3rem에서 멈추면 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
-     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 위 --container-content와 한 쌍 */
-  --text-display-item: calc(clamp(1.75rem, 3.2vw, 5rem) * var(--text-scale, 1));
+  /* 상한 3.75rem(60px) — 위 --text-display-section과 **한 쌍이다**. 라벨 실효
+     상한 89.6px ÷ 1.50 = 59.7 ≈ 60px이라 둘이 같은 폭(1867/1875)에서 멈춘다.
+     **3rem으로는 안 된다**: 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
+     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 60px은 그 값보다 25% 크고
+     2560에서 제목:이미지가 2.5%다. 5rem이던 시절엔 제목이 2500px까지 자라
+     1600px에서 멈추는 라벨을 따라잡아 **2560에서 89.6 대 80 = 1.12**로 둘이
+     같은 크기로 읽혔다(사용자 화면 판정). 위 --container-content와도 한 쌍 */
+  --text-display-item: calc(clamp(1.75rem, 3.2vw, 3.75rem) * var(--text-scale, 1));
   --text-display-item--line-height: 1;
   --text-display-item--letter-spacing: -0.015em;
   --text-display-item--font-weight: 700;
@@ -95,7 +108,15 @@
   --text-body: calc(1rem * var(--text-scale, 1));
   --text-body--line-height: 1.65;
 
-  --text-meta: calc(0.75rem * var(--text-scale, 1));
+  /* meta만 유동이다 — 이건 읽는 글이 아니라 **라벨**이라 디스플레이 쪽에 붙는다
+     (2026-08-10 감사). 고정 12px일 때 2560에서 hero:meta가 16:1이라 목록 행의
+     기간 `2025.03 – 현재`가 80px 제목 옆에서 사라졌다. 12 → 16px으로 12:1이 된다.
+     **body는 여전히 고정이다**(읽는 글은 어디서든 16px이어야 한다).
+     딸린 효과: micro(11px 고정)와의 간격이 1.09 → 1.45로 벌어져 두 티어가
+     비로소 구분된다. **micro를 meta에 흡수하지 않은 이유**는 소비자가 게이지
+     숫자 2곳만이 아니라 badge.tsx의 sm 사이즈와 global-error의 digest까지
+     4곳이라, 흡수하면 배지 기하와 에러 화면이 함께 움직이기 때문이다 */
+  --text-meta: calc(clamp(0.75rem, 0.9vw, 1rem) * var(--text-scale, 1));
   --text-meta--line-height: 1.4;
   --text-meta--letter-spacing: 0.12em;
   --text-meta--font-weight: 500;
@@ -441,8 +462,14 @@ body,
    기본값을 이 규칙 안에 선언하면 안 된다 — 이 규칙은 레이어 밖이라
    Tailwind 유틸(@layer utilities)의 문자열별 지정을 눌러버린다. var() 폴백으로 둔다 */
 .text-fit-display {
-  /* 하한은 1.5rem — 이보다 높으면 좁은 뷰포트에서 하한이 계산을 눌러
-     긴 줄이 거터를 잠식한다. 상한 15rem은 §13.3 그대로 */
+  /* 하한 1.5rem — 이보다 높으면 좁은 뷰포트에서 하한이 계산을 눌러
+     긴 줄이 거터를 잠식한다.
+     **소비자는 이제 Hero 헤드라인 3줄뿐이다(2026-08-10).** Contact 이메일이
+     이 유틸을 함께 쓰다가 주소를 화면에서 빼면서 빠졌고, 그때 이메일의
+     줄바꿈을 막으려 1.125rem까지 내렸던 값을 원래대로 되돌렸다.
+     Hero는 이 하한에 원리상 안 닿는다 — 375에서 가장 작은 줄이 53px,
+     320px에서도 44px이다. **다시 소비자를 늘리면 그 문자열의 자연폭을
+     실측해(nowrap으로 100px 기준) 하한이 거터를 넘지 않는지 검산한다.** */
   /* 100vw는 클래식 스크롤바 폭(Windows·Firefox)을 포함하므로 그만큼을 뺀다.
      macOS 오버레이 스크롤바에서는 이 여유가 남을 뿐 해가 없다.
      컨테이너 쿼리 단위(cqw)가 더 정확하지만 container-type이 layout containment를
@@ -465,12 +492,22 @@ body,
         (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) * var(--text-scale, 1) /
           (var(--fit-ch, 8) * var(--display-char-width, 1.08))
       ),
-    /* 상한이 15rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
+    /* 상한이 rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
        여백이 계속 늘어난다(실측 1440×960에서 role↔헤드라인 139px).
        21vh를 함께 걸면 폭 기준 계산이 커도 세로 예산을 넘지 못한다 —
-       720에서 151px, 960에서 202px, 1200 이상에서 15rem이 다시 상한이 된다.
-       Hero가 --text-scale을 크게 잡을 수 있는 근거가 이 상한이다 */
-    min(15rem, 21vh)
+       720에서 151px, 960에서 202px, 그 위에서 rem 상한이 다시 주도한다.
+       Hero가 --text-scale을 크게 잡을 수 있는 근거가 이 상한이다.
+
+       **큰 화면의 크기를 정하는 건 --text-scale이 아니라 여기다(2026-08-10).**
+       실측 1920×1080에서 폭 계산이 317px인데 화면은 226.8px(=21vh),
+       2560×1266은 240px(=옛 15rem 상한)이었다 — scale을 0.75에서 더 내려도
+       **0.567 아래로 가기 전엔 화면이 한 픽셀도 안 바뀐다.** 그래서 "큰 화면에서
+       너무 크다"(사용자 제보)는 이 상한으로 잡는다. 15rem → 12rem으로 내려
+       2560에서 240 → 192px(−20%), 1920에서 226.8 → 192px(−15%)가 되고
+       **1440×900은 21vh(189)와 폭 계산(180.8)이 먼저라 그대로다** — 큰 화면만
+       골라 줄이는 값이 12rem이다. 더 내리면(10rem=160) 노트북까지 따라 줄어든다.
+       이메일도 같은 규칙을 쓰지만 계산값이 2560에서 92px이라 상한에 안 닿는다 */
+    min(12rem, 21vh)
   );
 }
 
