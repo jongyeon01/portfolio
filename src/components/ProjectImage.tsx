@@ -42,7 +42,14 @@ export default function ProjectImage({
           fill
           sizes="100vw"
           unoptimized
-          priority={priority}
+          // **`priority`를 그대로 넘기면 안 된다 — Next 16에서 deprecated이고
+          // 경고 없이 무시된다**(Hero 프로필 사진에서 실측으로 발견: 붙여도
+          // `loading="lazy"`가 그대로였다). 상세 히어로가 이 prop을 켜는데
+          // 실제로는 조용히 lazy로 로드되고 있었다. prop 이름은 그대로 둔다 —
+          // 호출부가 말하는 "이건 먼저 받아야 한다"는 의도는 여전히 맞고
+          // 변환만 여기서 한다
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           className="object-cover"
         />
       </div>
