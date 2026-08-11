@@ -16,7 +16,10 @@ export async function generateMetadata({
   if (!project) return {};
 
   return {
-    title: `${project.title} | Portfolio`,
+    // SITE.name을 참조한다 — "| Portfolio"로 하드코딩돼 있어 **상세 페이지에만
+    // 이름이 빠져 있었다**(루트는 "김종연's Portfolio"). 검색 결과에 뜨는 건
+    // 페이지별 title이라 상세만 익명이 되면 그 페이지가 누구 것인지 안 보인다
+    title: `${project.title} | ${SITE.name}`,
     description: project.overview,
     // 루트가 canonical "/"를 선언하므로 상세도 자기 경로를 줘야 한다 —
     // 안 주면 상속되어 전 상세가 "/"를 정규 URL로 가리키고, 크롤러가

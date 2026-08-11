@@ -496,6 +496,23 @@ export default function Hero() {
                 width={413}
                 height={531}
                 unoptimized
+                // **이 사진이 LCP 요소다(2026-08-11 실측: 84ms, size 132412).**
+                // 기본값이 `loading="lazy"`라 그냥 두면 LCP 요소가 lazy로
+                // 로드된다 — localhost는 페치가 2ms라 안 드러나지만 실제
+                // 네트워크에서는 IntersectionObserver가 뷰포트를 판정한 뒤,
+                // 즉 레이아웃이 확정된 뒤에야 요청이 나간다.
+                //
+                // **`priority`를 쓰면 안 된다 — Next 16에서 deprecated이고
+                // 조용히 무시된다.** 실제로 붙여 보고 빌드했더니 경고 한 줄
+                // 없이 `loading="lazy"`·`fetchpriority` 없음·preload 목록에도
+                // 이 파일이 없었다(실측). 문서가 권하는 대체가 이 둘이다
+                // (`preload`는 이 둘 중 하나라도 쓰면 무시되므로 함께 걸지 않는다).
+                //
+                // §9의 "priority는 상세 히어로에만" 원칙은 **LCP가 Hero
+                // 타이포였을 때** 대역폭 경합을 막으려던 것이다 — 지금은 이
+                // 사진이 LCP 자신이라 다툴 상대가 없다
+                loading="eager"
+                fetchPriority="high"
                 className="w-32 md:w-44 xl:w-full"
               />
             </div>
