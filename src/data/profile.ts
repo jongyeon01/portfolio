@@ -1,5 +1,6 @@
 // 값은 전부 자리표시자(§10-2). 스키마는 고정이므로 값만 교체하면 된다.
-// Hero에는 이미지가 없다 — 타이포그래피 전용(§6.1)
+// **Hero에 프로필 사진이 생겼다(2026-08-11)** — "타이포그래피 전용"은 폐기됐다.
+// 경로는 데이터가 아니라 마크업이 갖는다(`public/profile.webp`, 소비자 한 곳)
 
 // Hero 스테이트먼트: 한 줄이 한 요소. accent는 정확히 하나만(§13.8).
 // charWidth = 그 줄의 **실측 평균 글자폭(em)**. 글자 수만으로 크기를 역산하면
@@ -35,7 +36,25 @@ export const links = [
   { label: "GitHub", href: "https://github.com/kjjyyy01" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327/" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
-  // TODO(콘텐츠): 배포 URL 미정 — projects.ts의 resume Live 링크와 **같은 값**이
-  // 들어가야 한다(둘 다 같은 사이트를 가리킨다). 한쪽만 고치면 어긋난다
-  { label: "Resume", href: "https://example.com" },
+] as const;
+
+// 이력서는 링크 목록에서 **버튼으로 승격했다**(2026-08-10). 채용 담당자에게
+// 이건 GitHub·Blog와 동급이 아니라 ATS에 넣고 팀에 돌려야 하는 실물이라,
+// 목록에 묻히면 한 번 더 찾게 만든다. 두 곳에 두면 중복이라 links에서 뺐다
+// TODO(콘텐츠): 배포 URL 미정 — projects.ts의 resume Live 링크와 **같은 값**이
+// 들어가야 한다(둘 다 같은 사이트를 가리킨다). 한쪽만 고치면 어긋난다
+export const resumeUrl = "https://example.com";
+
+// Contact 우측 정보 블록. 채용 담당자가 스크리닝에서 실제로 채우는 칸들이라
+// 없으면 확인 메일이 한 번 더 오간다.
+// **첫 줄과 둘째 줄을 나눈 것이 핵심이다** — 한 줄에 섞으면 "구직 중"이라는
+// 가장 중요한 신호가 나열 속에 묻힌다. 채용 담당자는 첫 줄만 읽고 판단하고
+// 나머지 사람은 둘째 줄에서 자기 자리를 찾는다.
+// 항목을 넷보다 늘리지 않는다 — 더 나열하면 "무엇이든"과 같은 말이 되어
+// 항목을 가르는 의미가 사라진다(그래서 "기타 질문"은 넣지 않았다)
+export const availability = [
+  { term: "채용", desc: "새로운 기회를 찾고 있습니다 · 즉시 가능" },
+  { term: "그 외", desc: "협업 · 프로젝트 문의 · 커피챗도 환영합니다" },
+  { term: "지역", desc: "서울 · 원격 협의" },
+  { term: "회신", desc: "보통 24시간 내" },
 ] as const;
