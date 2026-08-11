@@ -18,6 +18,10 @@ export async function generateMetadata({
   return {
     title: `${project.title} | Portfolio`,
     description: project.overview,
+    // 루트가 canonical "/"를 선언하므로 상세도 자기 경로를 줘야 한다 —
+    // 안 주면 상속되어 전 상세가 "/"를 정규 URL로 가리키고, 크롤러가
+    // 상세 페이지들을 홈의 중복으로 보고 색인에서 뺀다
+    alternates: { canonical: `/projects/${slug}` },
     // siteName·locale을 다시 적는 이유: Next의 중첩 metadata는 openGraph를
     // 필드 단위로 병합하지 않고 **통째로 교체**한다. 여기서 openGraph를
     // 선언하는 순간 루트의 두 값이 함께 사라진다(빌드 HTML 실측으로 확인).

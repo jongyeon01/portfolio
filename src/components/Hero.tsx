@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import {
   gsap,
@@ -96,7 +97,9 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
 }
 
 /**
- * Hero (§6.1) — 풀뷰포트, 타이포그래피 전용(이미지 없음).
+ * Hero (§6.1) — 풀뷰포트. **타이포그래피 전용은 폐기됐다(2026-08-11)**:
+ * 헤드라인이 남긴 우측 여백에 프로필 사진이 선다(xl 이상 absolute, 미만은
+ * 헤드라인 위 흐름). 자세한 근거는 사진 마크업의 주석에 있다.
  * 등장 트리거는 마운트가 아니라 프리로더 퇴장이다. 타임라인을 paused로
  * 만들어 handoff에 등록하고, 프리로더가 커튼 도중에 재생시킨다.
  *
@@ -159,6 +162,9 @@ export default function Hero() {
         // strokeDasharray none = DrawSVG가 한 번도 안 돎). 선은 CSS 기본값인
         // 실선이라 화면이 안 깨져 눈으로는 안 드러났다
         const roleLineEl = el.querySelector<SVGLineElement>("[data-role-line] line");
+        // 프로필 사진 — 장식이라 없어도 Hero는 살아야 한다. 필수 가드에 넣으면
+        // 사진을 빼기로 했을 때 진입이 통째로 죽는다(RoleLine에서 겪은 함정)
+        const portraitEl = q("#hero-portrait");
         const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
         const stackEl = q("#hero-stack");
@@ -317,8 +323,11 @@ export default function Hero() {
             // 같이 들어오면 디스플레이와 경쟁한다.
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
+            // 사진은 이 묶음의 **맨 앞**이다 — 헤드라인 시차가 끝나갈 무렵
+            // 얼굴이 먼저 들어오고 서브·CTA가 뒤따른다. 별도 트윈으로 빼면
+            // duration·ease가 갈라져 한 흐름으로 안 읽힌다(§핵심 원칙)
             .fromTo(
-              [subEl, ctaEl, stackEl],
+              portraitEl ? [portraitEl, subEl, ctaEl, stackEl] : [subEl, ctaEl, stackEl],
               { autoAlpha: 0, y: 16 },
               {
                 autoAlpha: 1,
@@ -446,7 +455,51 @@ export default function Hero() {
         <div className="my-auto flex flex-col gap-16" data-speed="clamp(1.12)">
           {/* 헤드라인과 서브는 한 덩어리다. 20 → 32px — role이 상단 바로
               빠져나가 이 묶음이 둘로 줄었으므로 그만큼 벌려도 뭉치지 않는다 */}
-          <div className="flex flex-col gap-8">
+          <div className="relative flex flex-col gap-8">
+            {/* 프로필 — 헤드라인이 컨테이너를 다 안 채워 생긴 우측 여백에 얹는다.
+                `--text-scale 0.75`(lg)라 줄이 콘텐츠 폭의 75%만 쓰고, 실측(1440)
+                가장 긴 2번째 줄 기준으로 **334×482px**이 남는다(1·3번 줄에서는
+                539px까지 벌어지는 계단형).
+                **우측 배치는 흐름 밖(absolute)이어야 한다** — grid로 폭을 떼어
+                주면 `.text-fit-display`가 `min(100vw, --container-content)`로
+                역산해 컬럼과 무관하게 커져 넘치고, 흐름에 넣으면 세로 예산이
+                깨진다(1280×720은 CTA↔STACK 여유가 33.4px뿐이다).
+                **경계는 `lg`가 아니라 `xl`(1280)이다** — `lg`(1024)로 두면
+                태블릿이 우측 배치에 걸리는데 폭이 모자라 겹친다(1024×1366 실측:
+                줄 잉크 우측 723 대 사진 좌측 710 = **13px 겹침**, 게다가 그 자리는
+                상의가 아니라 얼굴 높이다). 1024는 `--text-scale`이 lg 티어로
+                넘어가도 헤드라인이 화면의 70%를 써서 남는 25%로는 부족하다.
+                기준이 폭인 이유는 제약이 터치가 아니라 **자리**라서다 — 사진에는
+                hover도 클릭도 없어 `MQ` 3분기를 끌어올 이유가 없다.
+                xl 미만은 헤드라인 **위** 흐름으로 내려온다(사용자 요청: 태블릿도
+                같은 배치). 그 구간은 세로가 넉넉해 폭만 md에서 한 번 키운다.
+                폭을 %로 주는 건 헤드라인이 늘 콘텐츠 폭의 75%를 쓰기 때문이다
+                (px로 박으면 화면마다 남는 여유가 달라진다).
+                **래퍼가 위치를, 안쪽 img가 진입 트윈을 맡는다** — 한 요소에 겹치면
+                정렬용 transform과 GSAP의 y가 같은 축을 다툰다(STACK 래퍼와 같은
+                이유). 그래서 세로 중앙도 translate가 아니라 flex로 잡는다.
+                data-speed는 주지 않는다 — 부모 묶음의 1.12를 그대로 함께 탄다.
+                **28%는 겹침을 허용한 값이다.** 겹침 0의 상한은 25%(실측 1440에서
+                간격 20px)이고, 28%면 2번째 줄과 20px 겹치지만 그 자리는 사진의
+                **검은 상의**라 헤드라인 잉크와 충돌하지 않는다(얼굴은 사진
+                가운데에 있어 좌측 20px 밖이다). DOM에서 h1보다 앞에 두는 것도
+                이래서다 — 겹치면 글자가 위로 온다. 32.5%(1440에서 420px)까지
+                키웠다가 "너무 크다"로 되돌렸다(사용자 판단).
+                `max-w`가 원본 폭(413px) 아래라 업스케일도 없다.
+                **문구를 바꾸면 이 여유부터 다시 잰다**: 2번째 줄이 지금보다 길어
+                지면 겹침이 얼굴까지 올라온다(줄 잉크 우측 실측 818/1022/820) */}
+            <div className="xl:absolute xl:inset-y-0 xl:right-0 xl:flex xl:w-[28%] xl:max-w-[360px] xl:items-center">
+              <Image
+                id="hero-portrait"
+                src="/profile.webp"
+                alt={profile.nameKo}
+                width={413}
+                height={531}
+                unoptimized
+                className="w-32 md:w-44 xl:w-full"
+              />
+            </div>
+
             {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
                 넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
                 글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
@@ -470,7 +523,20 @@ export default function Hero() {
                 P32(윗면 잘림)의 원인이었다 — 단색은 color로 칠해져 그 경로를
                 아예 타지 않는다. 글로우만 globals.css가 따로 얹는다.
                 accent는 정확히 한 줄에만 걸린다(§13.8) */}
-            <h1
+            {/* **페이지의 진짜 제목은 여기 있다(2026-08-10, SEO).** 화면의
+                헤드라인은 브랜드 스테이트먼트라 이름도 직함도 없고, 게다가
+                줄이 각각 block span이라 크롤러가 읽는 텍스트가 공백 없이
+                "움직임으로구조를 말하는인터페이스"로 붙어 나왔다(빌드 HTML 실측).
+                줄 사이에 공백 텍스트 노드를 끼우는 수선은 두 가지 이유로 버렸다:
+                SplitText가 이 요소 전체에 `type:"lines,chars"`로 걸려 있어 노드를
+                늘리는 게 위험하고, 고쳐 봐야 **이름이 없다는 문제는 그대로**다.
+                사람 이름이 채용 담당자의 주 검색 경로다.
+                시각 헤드라인은 아래 div로 내렸다 — SplitText·진입·스크럽이 전부
+                `#hero-headline` **id**로 잡으므로 태그가 바뀌어도 무관하다 */}
+            <h1 className="sr-only">
+              {profile.nameKo} — 프론트엔드 개발자 포트폴리오
+            </h1>
+            <div
               id="hero-headline"
               className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75]"
             >
@@ -503,7 +569,7 @@ export default function Hero() {
                   {line.text}
                 </span>
               ))}
-            </h1>
+            </div>
             {/* 좌측 축. 한 줄로 늘리지 않는다 — 헤드라인이 커진 만큼 서브가
                 전폭으로 뻗으면 두 덩어리가 같은 무게로 다툰다. 읽는 문장은
                 52ch에서 끊는 편이 낫다(§4.1 measure) */}
@@ -555,8 +621,16 @@ export default function Hero() {
             타임라인의 fromTo({y:16} → {y:0})와 이펙트가 같은 y를 다툰다
             (ScrollSmoother.js:451이 매 업데이트마다 y를 덮어쓴다). 래퍼가
             스크롤 오프셋을, 안쪽이 진입 오프셋을 맡으면 겹치지 않는다.
-            flex-col의 자식이라 래퍼는 레이아웃에 투명하다 */}
-        <div data-speed="clamp(1.12)">
+            flex-col의 자식이라 래퍼는 레이아웃에 투명하다.
+
+            **`mt-10`은 xl 미만 전용 하한이다(2026-08-10, 사용자 제보).** 간격은
+            원래 `my-auto`가 남는 세로를 이 묶음 바깥으로 몰아서 생기는데, 사진이
+            흐름에 들어오면서 그 남는 세로가 말라 STACK이 CTA에 붙었다(실측
+            375×667 **0px**, 768×1024 37px — sub↔CTA 64px보다 좁아 한 덩어리로
+            읽혔다). auto 마진은 음수가 없어 세로가 포화되면 그대로 0이 된다.
+            xl 이상은 사진이 흐름 밖이라 이 고갈이 없어 `mt-0`으로 되돌린다 —
+            데스크톱에 걸면 auto 잔여 위에 40px이 더 얹혀 하단만 벌어진다 */}
+        <div className="mt-10 xl:mt-0" data-speed="clamp(1.12)">
         <div
           id="hero-stack"
           className="flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-meta uppercase"

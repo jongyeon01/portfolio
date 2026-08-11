@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import type { IconType } from "react-icons";
-import { FaFileLines, FaGithub, FaLinkedin } from "react-icons/fa6";
+import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
 import { gsap, useGSAP, Observer, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
-import { Button } from "@/components/ui/button";
-import { links, profile } from "@/data/profile";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { availability, links, profile, resumeUrl } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
 // 키를 links의 label 유니온으로 묶어 누락 시 빌드가 깨지게 한다 —
@@ -16,10 +16,7 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   Blog: SiVelog,
-  // 이력서는 브랜드 마크가 없다. 같은 줄의 셋이 전부 '채워진' 글리프라
-  // 아웃라인 계열(Fi*·FaReg*)을 섞으면 획 두께가 저 혼자 얇아 튄다 —
-  // 같은 fa6의 solid를 쓴다
-  Resume: FaFileLines,
+  // 이력서는 여기 없다 — 링크 목록이 아니라 CTA 줄의 버튼으로 승격했다(profile.ts)
 };
 
 // 마그네틱 사양(§6.3) — 반경 안에서만 따라가고 반경 끝에서 최대 12px 밀린다.
@@ -212,7 +209,16 @@ export default function Contact() {
     <footer
       id="contact"
       ref={root}
-      className="mx-auto max-w-content px-gutter pt-section pb-section-end"
+      // lg 이상에서 2열이다. 좌측은 '할 일'(라벨·버튼·링크), 우측은 '판단할
+      // 정보'(availability)라 읽는 사람이 자기 쪽을 고를 수 있다.
+      // **컬럼 비는 auto_1fr이다.** 1fr_auto로 두면 좌측이 남는 폭을 다 먹어
+      // 우측이 화면 끝까지 밀리고, 좌측 덩어리(라벨 ~280px)와 600px 넘게
+      // 떨어져 두 블록이 따로 논다(실측 1440에서 937px + 288px). auto면 좌측이
+      // 자기 내용만큼만 차지해 우측이 바로 옆에 서고 한 화면으로 읽힌다.
+      // 1fr_1fr로 반씩 나누는 것도 안 된다 — 네 줄짜리 텍스트가 넓은 칸에서 흩어진다.
+      // 좁은 화면은 1열이고 DOM 순서가 그대로 읽힌다(라벨 → CTA → 정보 → 링크):
+      // '누를 것 → 판단 → 다른 경로' 순서라 order 유틸이 필요 없다
+      className="mx-auto grid max-w-content px-gutter pt-section pb-section-end lg:grid-cols-[auto_1fr] lg:items-start lg:gap-x-16"
     >
       {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
           accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다).
@@ -221,12 +227,14 @@ export default function Contact() {
           잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
           글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다.
           --text-scale 0.80은 #work의 PROJECT 라벨과 **같은 값이어야 한다** */}
-      <p
+      {/* h2다(2026-08-10, SEO) — #work의 PROJECT 라벨과 같은 계층이어야 한다.
+          data-reveal은 그대로라 진입 스태거가 그대로 잡는다 */}
+      <h2
         data-reveal
-        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]"
+        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80] lg:col-start-1"
       >
         CONTACT
-      </p>
+      </h2>
 
       {/* CTA — 주소를 렌더하지 않고 버튼이 클립보드에 넣는다(§6.3).
           aria-live로 라벨 교체를 스크린리더에도 알린다.
@@ -238,7 +246,10 @@ export default function Contact() {
           걸면 둘이 같은 속성을 다툰다(Hero STACK이 래퍼를 둔 것과 같은 이유).
           **mailto 폴백은 사용자 판단으로 제거했다(2026-08-10)** — 그래서
           클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
-      <div data-reveal className="mt-16">
+      <div
+        data-reveal
+        className="mt-16 flex flex-wrap items-center gap-4 lg:col-start-1"
+      >
         <Button
           ref={copyButton}
           type="button"
@@ -252,9 +263,47 @@ export default function Contact() {
               ? "COPY FAILED"
               : "COPY EMAIL"}
         </Button>
+        {/* 이력서는 목록이 아니라 여기 선다 — 채용 담당자에게 PDF는 링크가 아니라
+            받아 가야 하는 서류다. **`<a>`에는 Button이 아니라 buttonVariants()를
+            건다**(shadcn 링크 규약, 핵심 원칙). variant는 outline이어야 한다:
+            같은 줄에 accent 버튼이 이미 있어 §13.8 예산(라벨 + COPY = 2)을
+            더 쓰면 안 된다 — outline은 그 줄의 짝으로 정의된 규격이다 */}
+        <a
+          href={resumeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          RESUME (PDF)
+        </a>
       </div>
 
-      <ul data-reveal className="mt-24 flex flex-wrap gap-x-10 gap-y-6">
+      {/* 채용 정보(profile.ts). 제목도 구분선도 없다(사용자 판단, 2026-08-10) —
+          네 줄의 term 열 자체가 이미 라벨 노릇을 해서 위에 제목을 또 얹으면
+          같은 말이 두 번이 된다.
+          **lg에서 `row-span-3` + `self-end`가 한 쌍이다**(2026-08-10, 사용자 요청).
+          좌측 세 덩어리(라벨·CTA·링크 목록) 전체에 걸친 뒤 하단에 붙어야 이
+          블록의 바닥이 **링크 목록 바닥과 같은 선**에 선다. 둘 중 하나만 쓰면
+          어긋난다: span 없이 self-end면 1행(라벨 행) 안에서만 내려가 라벨 바닥에
+          맞고, self-end 없이 span만 주면 세 행 상단에 그대로 남는다.
+          **좌측에 덩어리를 더하거나 빼면 이 숫자를 함께 고친다** — span이 행 수와
+          어긋나면 바닥이 엉뚱한 요소에 맞춰진다 */}
+      <dl
+        data-reveal
+        className="mt-16 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-meta lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-[42ch] lg:self-end"
+      >
+        {availability.map((item) => (
+          <div key={item.term} className="col-span-2 grid grid-cols-subgrid">
+            <dt className="whitespace-nowrap text-text-muted">{item.term}</dt>
+            <dd className="m-0 text-text">{item.desc}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul
+        data-reveal
+        className="mt-24 flex flex-wrap gap-x-10 gap-y-6 lg:col-start-1"
+      >
         {links.map((link) => {
           const Icon = linkIcons[link.label];
           return (

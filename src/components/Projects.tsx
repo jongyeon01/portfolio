@@ -253,9 +253,13 @@ export default function Projects() {
           둘의 비율이 2.14 → 1.71로 좁혀졌다(2560에서 헤드라인 192 대 라벨 112).
           0.80이면 89.6px으로 그 비율이 정확히 복원된다. CONTACT 라벨과 **같은
           값이어야 한다**(§13.3 같은 규격). -ml은 em이라 저절로 따라 줄어든다 */}
-      <p className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]">
+      {/* 섹션 이름표는 h2다(2026-08-10, SEO) — p였을 때 문서 아웃라인이
+          h1에서 프로젝트 제목으로 곧장 건너뛰어 섹션 경계가 안 잡혔다.
+          제목 계층만 바꾸고 스타일은 그대로다(preflight가 h2 기본 크기·굵기를
+          이미 리셋해 둬서 여기 클래스가 그대로 이긴다) */}
+      <h2 className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]">
         PROJECT
-      </p>
+      </h2>
 
       {/* 진행 게이지 — 좌측 거터의 레일(§6.2). 카운터를 라인 위아래로 나눠
           싣는 이유: lg 거터가 51~96px이라 `01 / 02` 한 줄이 물리적으로 안 들어간다.
@@ -336,13 +340,16 @@ export default function Projects() {
                 </p>
               </div>
               <div className="mt-4 overflow-hidden">
-                <h2
+                {/* 섹션 라벨이 h2가 됐으므로 개별 항목은 h3다 — 같은 레벨로
+                    두면 목록 전체가 섹션과 형제가 되어 계층이 평평해진다.
+                    GSAP은 data-line·data-title로 잡아 태그와 무관하다 */}
+                <h3
                   data-line
                   data-title
                   className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
                 >
                   {project.title}
-                </h2>
+                </h3>
               </div>
               {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 오버스캔 박스라
                   호버 트윈과 같은 요소에 겹치면 안 된다.

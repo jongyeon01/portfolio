@@ -6,9 +6,14 @@
  * 상세가 자기 `openGraph`를 선언하는 순간 루트의 `siteName`·`locale`이
  * 함께 사라지므로, 상세도 같은 값을 다시 줘야 한다 — 그 값을 여기 한 곳에 둔다.
  */
+// **이름이 들어가야 한다(2026-08-10).** 예전 값은 "Portfolio | Frontend
+// Developer" / "프론트엔드 개발자 포트폴리오"였는데, 채용 담당자가 검색하는
+// 것은 사람 이름인데 제목에도 설명에도 이름이 없어 같은 문구를 쓰는 수천 개
+// 포트폴리오와 구분되지 않았다. description은 검색 스니펫에 그대로 나가는
+// 문장이라 13자로는 아무것도 전달하지 못한다
 export const SITE = {
-  name: "Portfolio | Frontend Developer",
-  description: "프론트엔드 개발자 포트폴리오",
+  name: "김종연's Portfolio",
+  description: "프론트엔드 개발자 김종연의 포트폴리오",
   locale: "ko_KR",
 };
 
