@@ -471,8 +471,11 @@ export default function Hero() {
                 넘어가도 헤드라인이 화면의 70%를 써서 남는 25%로는 부족하다.
                 기준이 폭인 이유는 제약이 터치가 아니라 **자리**라서다 — 사진에는
                 hover도 클릭도 없어 `MQ` 3분기를 끌어올 이유가 없다.
-                xl 미만은 헤드라인 **위** 흐름으로 내려온다(사용자 요청: 태블릿도
-                같은 배치). 그 구간은 세로가 넉넉해 폭만 md에서 한 번 키운다.
+                **xl 미만은 렌더하지 않는다(2026-08-12, 사용자 요청 — 모바일·
+                태블릿 숨김).** 예전의 "헤드라인 위 흐름" 배치는 폐기됐다 —
+                그와 함께 md 폭 조절(w-32/md:w-44)과 세로 예산 고갈 문제
+                (375×667 +79px 넘침)도 사라졌다. STACK 앞 mt-10 하한은
+                남는다(최소 간격 보증이라 해가 없다).
                 폭을 %로 주는 건 헤드라인이 늘 콘텐츠 폭의 75%를 쓰기 때문이다
                 (px로 박으면 화면마다 남는 여유가 달라진다).
                 **래퍼가 위치를, 안쪽 img가 진입 트윈을 맡는다** — 한 요소에 겹치면
@@ -488,7 +491,7 @@ export default function Hero() {
                 `max-w`가 원본 폭(413px) 아래라 업스케일도 없다.
                 **문구를 바꾸면 이 여유부터 다시 잰다**: 2번째 줄이 지금보다 길어
                 지면 겹침이 얼굴까지 올라온다(줄 잉크 우측 실측 818/1022/820) */}
-            <div className="xl:absolute xl:inset-y-0 xl:right-0 xl:flex xl:w-[28%] xl:max-w-[360px] xl:items-center">
+            <div className="hidden xl:absolute xl:inset-y-0 xl:right-0 xl:flex xl:w-[28%] xl:max-w-[360px] xl:items-center">
               <Image
                 id="hero-portrait"
                 src="/profile.webp"
@@ -513,7 +516,7 @@ export default function Hero() {
                 // 사진이 LCP 자신이라 다툴 상대가 없다
                 loading="eager"
                 fetchPriority="high"
-                className="w-32 md:w-44 xl:w-full"
+                className="w-full"
               />
             </div>
 
