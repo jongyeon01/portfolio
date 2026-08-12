@@ -286,7 +286,7 @@ export default function Contact() {
           rel="noreferrer"
           className={buttonVariants({ variant: "outline" })}
         >
-          RESUME (PDF)
+          RESUME
         </a>
       </div>
 
