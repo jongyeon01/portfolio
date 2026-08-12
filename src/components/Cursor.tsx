@@ -121,15 +121,15 @@ export default function Cursor() {
     // 초기 visibility는 globals.css가 hidden으로 잡는다 — JS가 없거나
     // 터치 기기면 그대로 숨은 채 남는다
     <div id="cursor" ref={root} aria-hidden>
-      <span data-cursor-dot className="size-2.5 rounded-full bg-accent" />
+      <span data-cursor-dot className="size-3 rounded-full bg-accent" />
       {/* FaArrowCircleRight는 원에서 화살표를 '도려낸' 모양이라 그 구멍으로 뒤
-          텍스트가 그대로 비친다 — 뒤판을 깔아 막는다. 원(28px)보다 작은 24px라
+          텍스트가 그대로 비친다 — 뒤판을 깔아 막는다. 원(30px)보다 작은 26px라
           accent 테두리 밖으로 새지 않고, 화살표는 bg 색으로 읽힌다.
           아이콘에 relative가 필요하다: 뒤판이 positioned라 그냥 두면 정적인
           아이콘 위에 덮인다(같은 스태킹 컨텍스트에서 positioned가 먼저 위로 온다) */}
-      <span data-cursor-arrow className="absolute flex size-7 items-center justify-center">
-        <span className="absolute size-6 rounded-full bg-bg" />
-        <FaArrowCircleRight className="relative size-7 text-accent" />
+      <span data-cursor-arrow className="absolute flex size-7.5 items-center justify-center">
+        <span className="absolute size-6.5 rounded-full bg-bg" />
+        <FaArrowCircleRight className="relative size-7.5 text-accent" />
       </span>
     </div>
   );
