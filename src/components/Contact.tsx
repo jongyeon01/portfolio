@@ -198,7 +198,8 @@ export default function Contact() {
       </h2>
 
       {/* 초대 문구(시안) */}
-      <p data-reveal className="mt-6 text-text-muted">
+      {/* 하단 행 메타 값(text-text)과 같은 흰색 — muted면 배경에 묻힌다(2026-08-12) */}
+      <p data-reveal className="mt-6 text-text">
         {contactTagline}
       </p>
 
