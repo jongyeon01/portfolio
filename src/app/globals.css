@@ -2,14 +2,16 @@
    문서에 예시로 적힌 클래스명이 죽은 CSS로 컴파일된다 */
 @import "tailwindcss" source("../");
 
-/* 컬러 토큰 — resume/src/app/globals.css:3-11 원본 이식 (변경 금지) */
+/* 컬러 토큰 — resume에서 이식했으나 2026-08-12 사용자 지시로 순검정·순백 계열을
+   완화(#121212/#FAFAFA). resume과 값이 갈라졌다 — 통일하려면 resume도 맞춘다 */
 :root {
-  --color-bg: #000000;
-  --color-bg-elevated: #0a0a0a;
-  --color-text: #f0f0f0;
-  /* #737373은 검정 배경에서 4.42:1로 WCAG AA(4.5:1) 미달 — 1스텝 올려 4.56:1.
-     resume 원본도 같은 값으로 함께 올렸다(2026-08-04). R1 문자열 일치 유지 */
-  --color-text-muted: #757575;
+  --color-bg: #121212;
+  /* elevated는 bg보다 밝아야 한다 — bg를 올리며 함께 올렸다(현재 소비자 0곳) */
+  --color-bg-elevated: #1a1a1a;
+  --color-text: #fafafa;
+  /* #757575는 #121212 배경에서 4.07:1로 WCAG AA(4.5:1) 미달 — #828282로 올려
+     4.88:1(질감이 배경을 들어올리는 몫까지 여유 확보) */
+  --color-text-muted: #828282;
   --color-accent: #f17400;
   /* 헤어라인 단일 토큰 — 임의값(white/10) 대신 이것만 사용 */
   --color-border: rgba(255, 255, 255, 0.14);

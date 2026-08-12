@@ -60,9 +60,9 @@ if (
  * 계속 유효하게 남아야 하기 때문이다(예외를 UI로 새어 나가게 하지 않는다).
  */
 export const OG_COLOR = {
-  bg: "#000000", // --color-bg
-  text: "#f0f0f0", // --color-text
-  muted: "#757575", // --color-text-muted
+  bg: "#121212", // --color-bg
+  text: "#fafafa", // --color-text
+  muted: "#828282", // --color-text-muted
   accent: "#f17400", // --color-accent
 };
 
