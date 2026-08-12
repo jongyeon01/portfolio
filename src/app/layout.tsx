@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Syne, Outfit, IBM_Plex_Mono, Black_Han_Sans } from "next/font/google";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
+import ScrollTopButton from "@/components/ScrollTopButton";
 import { links, profile } from "@/data/profile";
 import { SITE } from "@/lib/site";
 
@@ -177,6 +178,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         {children}
+        {/* 커서처럼 layout 마운트 — 상세 라우트에서도 최상단 이동이 필요하다 */}
+        <ScrollTopButton />
         <Cursor />
       </body>
     </html>

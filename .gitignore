@@ -51,5 +51,8 @@ progress.txt
 # Playwright MCP 검증 산출물(콘솔 로그·스냅샷) — 재생성 가능
 .playwright-mcp/
 
+# OMC 눈 검증 스크린샷 — 재생성 가능
+.omc-screenshots/
+
 # 작업 기록 — 로컬 전용
 docs/

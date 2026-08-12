@@ -6,8 +6,9 @@ import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
 import { gsap, useGSAP, Observer, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
+import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { availability, links, profile, resumeUrl } from "@/data/profile";
+import { contactMeta, contactTagline, links, profile, resumeUrl, workStatus } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
 // 키를 links의 label 유니온으로 묶어 누락 시 빌드가 깨지게 한다 —
@@ -209,16 +210,10 @@ export default function Contact() {
     <footer
       id="contact"
       ref={root}
-      // lg 이상에서 2열이다. 좌측은 '할 일'(라벨·버튼·링크), 우측은 '판단할
-      // 정보'(availability)라 읽는 사람이 자기 쪽을 고를 수 있다.
-      // **컬럼 비는 auto_1fr이다.** 1fr_auto로 두면 좌측이 남는 폭을 다 먹어
-      // 우측이 화면 끝까지 밀리고, 좌측 덩어리(라벨 ~280px)와 600px 넘게
-      // 떨어져 두 블록이 따로 논다(실측 1440에서 937px + 288px). auto면 좌측이
-      // 자기 내용만큼만 차지해 우측이 바로 옆에 서고 한 화면으로 읽힌다.
-      // 1fr_1fr로 반씩 나누는 것도 안 된다 — 네 줄짜리 텍스트가 넓은 칸에서 흩어진다.
-      // 좁은 화면은 1열이고 DOM 순서가 그대로 읽힌다(라벨 → CTA → 정보 → 링크):
-      // '누를 것 → 판단 → 다른 경로' 순서라 order 유틸이 필요 없다
-      className="mx-auto grid max-w-content px-gutter pt-section pb-section-end lg:grid-cols-[auto_1fr] lg:items-start lg:gap-x-16"
+      // 1열이다(2026-08-11, 사용자 제공 시안 — 2열 auto_1fr 폐기).
+      // 제목 → 초대 문구 → CTA → 하단 행(링크 좌 / 위치·회신 메타 우) 순서로
+      // 위에서 아래로 읽힌다 — 판단 재료가 행동 버튼보다 먼저 온다
+      className="mx-auto max-w-content px-gutter pt-section pb-section-end"
     >
       {/* 섹션 이름표 규격은 #work와 같다 — meta·muted는 눈에 안 걸려 한 단 키우고
           accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다).
@@ -227,14 +222,31 @@ export default function Contact() {
           잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
           글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다.
           --text-scale 0.80은 #work의 PROJECT 라벨과 **같은 값이어야 한다** */}
+      {/* 구직 상태 오버라인(시안 A) — 전환은 profile.ts의 workStatus 두 줄 맞바꿈.
+          open이면 accent(§13.8 예산 3 상한), 아니면 회색 */}
+      <p
+        data-reveal
+        className={cn(
+          "mb-4 font-mono text-meta uppercase tracking-widest",
+          workStatus.open ? "text-accent" : "text-text-muted",
+        )}
+      >
+        {workStatus.label}
+      </p>
+
       {/* h2다(2026-08-10, SEO) — #work의 PROJECT 라벨과 같은 계층이어야 한다.
           data-reveal은 그대로라 진입 스태거가 그대로 잡는다 */}
       <h2
         data-reveal
-        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80] lg:col-start-1"
+        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]"
       >
         CONTACT
       </h2>
+
+      {/* 초대 문구(시안) */}
+      <p data-reveal className="mt-6 text-text-muted">
+        {contactTagline}
+      </p>
 
       {/* CTA — 주소를 렌더하지 않고 버튼이 클립보드에 넣는다(§6.3).
           aria-live로 라벨 교체를 스크린리더에도 알린다.
@@ -248,7 +260,7 @@ export default function Contact() {
           클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
       <div
         data-reveal
-        className="mt-16 flex flex-wrap items-center gap-4 lg:col-start-1"
+        className="mt-10 flex flex-wrap items-center gap-4"
       >
         <Button
           ref={copyButton}
@@ -278,44 +290,36 @@ export default function Contact() {
         </a>
       </div>
 
-      {/* 채용 정보(profile.ts). 제목도 구분선도 없다(사용자 판단, 2026-08-10) —
-          네 줄의 term 열 자체가 이미 라벨 노릇을 해서 위에 제목을 또 얹으면
-          같은 말이 두 번이 된다.
-          **lg에서 `row-span-3` + `self-end`가 한 쌍이다**(2026-08-10, 사용자 요청).
-          좌측 세 덩어리(라벨·CTA·링크 목록) 전체에 걸친 뒤 하단에 붙어야 이
-          블록의 바닥이 **링크 목록 바닥과 같은 선**에 선다. 둘 중 하나만 쓰면
-          어긋난다: span 없이 self-end면 1행(라벨 행) 안에서만 내려가 라벨 바닥에
-          맞고, self-end 없이 span만 주면 세 행 상단에 그대로 남는다.
-          **좌측에 덩어리를 더하거나 빼면 이 숫자를 함께 고친다** — span이 행 수와
-          어긋나면 바닥이 엉뚱한 요소에 맞춰진다 */}
-      <dl
+      {/* 하단 행(시안) — 좌: 다른 경로(링크), 우: 판단 메타(위치·회신).
+          헤어라인은 별도 노드가 아니라 이 컨테이너 자신의 border-t다
+          (Separator 금지, 핵심 원칙). 좁은 화면은 wrap으로 메타가 링크
+          아래로 내려온다 */}
+      <div
         data-reveal
-        className="mt-16 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-meta lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-[42ch] lg:self-end"
+        className="mt-24 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-border pt-8"
       >
-        {availability.map((item) => (
-          <div key={item.term} className="col-span-2 grid grid-cols-subgrid">
-            <dt className="whitespace-nowrap text-text-muted">{item.term}</dt>
-            <dd className="m-0 text-text">{item.desc}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <ul
-        data-reveal
-        className="mt-24 flex flex-wrap gap-x-10 gap-y-6 lg:col-start-1"
-      >
-        {links.map((link) => {
-          const Icon = linkIcons[link.label];
-          return (
-            <li key={link.label}>
-              <AccentLink href={link.href} external>
-                <Icon aria-hidden />
-                {link.label}
-              </AccentLink>
-            </li>
-          );
-        })}
-      </ul>
+        <ul className="flex flex-wrap gap-x-10 gap-y-6">
+          {links.map((link) => {
+            const Icon = linkIcons[link.label];
+            return (
+              <li key={link.label}>
+                <AccentLink href={link.href} external>
+                  <Icon aria-hidden />
+                  {link.label}
+                </AccentLink>
+              </li>
+            );
+          })}
+        </ul>
+        <dl className="flex flex-wrap gap-x-8 gap-y-3 text-meta">
+          {contactMeta.map((item) => (
+            <div key={item.term} className="flex gap-2">
+              <dt className="text-text-muted">{item.term}</dt>
+              <dd className="m-0 text-text">{item.desc}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </footer>
   );
 }
