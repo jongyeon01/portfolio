@@ -17,6 +17,36 @@ export const SITE = {
   locale: "ko_KR",
 };
 
+// Vercel이 프로덕션 도메인을 VERCEL_PROJECT_PRODUCTION_URL로 주입하므로
+// .env도 대시보드 설정도 필요 없고, 커스텀 도메인을 붙여도 따라간다.
+// layout(metadataBase)과 sitemap.ts가 함께 쓴다 — 절대 URL의 단일 출처.
+export const siteUrl =
+  // ① 명시 설정이 언제나 이긴다. **Vercel 밖(Netlify·Cloudflare·자체 서버)으로
+  //    옮기면 아래 ②가 비어 localhost로 굳어 canonical·OG가 통째로 깨진다** —
+  //    그때 배포처에 이 변수 하나만 넣으면 된다. 커스텀 도메인을 Vercel에서
+  //    쓰더라도 ②가 프로젝트 기본 도메인을 줄 수 있으니 여기로 못 박는다
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  // ② Vercel이 프로덕션 도메인을 자동 주입한다(.env도 대시보드 설정도 불필요).
+  //    프리뷰 배포에서도 프로덕션 도메인이 들어와 OG 링크가 한곳을 가리킨다
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : // ③ 로컬 개발
+      "http://localhost:3000");
+
+// **조용히 깨지는 것을 막는다.** canonical이 localhost로 나가면 화면은 멀쩡하고
+// 크롤러만 잘못된 주소를 받아 색인이 어긋난다 — 몇 달 뒤에야 드러나는 종류의
+// 사고라 빌드 로그에 남긴다. throw하지 않는 이유는 로컬 `npm run build`도
+// production 모드라 개발 흐름이 막히기 때문이다
+if (
+  process.env.NODE_ENV === "production" &&
+  siteUrl.startsWith("http://localhost")
+) {
+  console.warn(
+    "[SEO] siteUrl이 localhost다 — canonical·OG·JSON-LD가 전부 잘못된 주소로 나간다. " +
+      "배포처에 NEXT_PUBLIC_SITE_URL을 설정하라(예: https://example.com).",
+  );
+}
+
 /**
  * OG 카드 전용 색.
  *

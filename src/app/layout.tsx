@@ -4,7 +4,7 @@ import "./globals.css";
 import Cursor from "@/components/Cursor";
 import ScrollTopButton from "@/components/ScrollTopButton";
 import { links, profile } from "@/data/profile";
-import { SITE } from "@/lib/site";
+import { SITE, siteUrl } from "@/lib/site";
 
 // 디스플레이 — resume와 동일 서체로 통일. 가변폰트라 weight 생략
 const syne = Syne({
@@ -42,37 +42,6 @@ const plexMono = IBM_Plex_Mono({
 });
 
 // 상세 라우트의 OG 이미지가 상대 경로라 기준 URL이 필요하다.
-// Vercel이 프로덕션 도메인을 VERCEL_PROJECT_PRODUCTION_URL로 주입하므로
-// .env도 대시보드 설정도 필요 없고, 커스텀 도메인을 붙여도 따라간다.
-// 프리뷰 배포에서도 프로덕션 도메인이 들어와 OG 링크가 한곳을 가리킨다.
-// 로컬에는 이 변수가 없어 localhost로 떨어진다.
-const siteUrl =
-  // ① 명시 설정이 언제나 이긴다. **Vercel 밖(Netlify·Cloudflare·자체 서버)으로
-  //    옮기면 아래 ②가 비어 localhost로 굳어 canonical·OG가 통째로 깨진다** —
-  //    그때 배포처에 이 변수 하나만 넣으면 된다. 커스텀 도메인을 Vercel에서
-  //    쓰더라도 ②가 프로젝트 기본 도메인을 줄 수 있으니 여기로 못 박는다
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  // ② Vercel이 프로덕션 도메인을 자동 주입한다(.env도 대시보드 설정도 불필요).
-  //    프리뷰 배포에서도 프로덕션 도메인이 들어와 OG 링크가 한곳을 가리킨다
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : // ③ 로컬 개발
-      "http://localhost:3000");
-
-// **조용히 깨지는 것을 막는다.** canonical이 localhost로 나가면 화면은 멀쩡하고
-// 크롤러만 잘못된 주소를 받아 색인이 어긋난다 — 몇 달 뒤에야 드러나는 종류의
-// 사고라 빌드 로그에 남긴다. throw하지 않는 이유는 로컬 `npm run build`도
-// production 모드라 개발 흐름이 막히기 때문이다
-if (
-  process.env.NODE_ENV === "production" &&
-  siteUrl.startsWith("http://localhost")
-) {
-  console.warn(
-    "[SEO] siteUrl이 localhost다 — canonical·OG·JSON-LD가 전부 잘못된 주소로 나간다. " +
-      "배포처에 NEXT_PUBLIC_SITE_URL을 설정하라(예: https://example.com).",
-  );
-}
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: SITE.name,
@@ -98,6 +67,8 @@ export const metadata: Metadata = {
     title: SITE.name,
     description: SITE.description,
   },
+  // Search Console 소유권 확인(HTML 태그 방식) — <meta name="google-site-verification">
+  verification: { google: "F2W0gESLkRXhcEiQabYfJ8ctiCo3pCnfCmD5zA6rEIQ" },
 };
 
 /**
