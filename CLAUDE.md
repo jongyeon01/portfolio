@@ -173,6 +173,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **
 - **h1은 `sr-only`이고 시각 헤드라인은 `div`다(2026-08-10, SEO).** 화면의 스테이트먼트는 브랜드 문구라 이름도 직함도 없고, 줄이 각각 block span이라 크롤러가 읽는 텍스트가 **공백 없이 붙어 나왔다**(빌드 HTML 실측 `움직임으로구조를 말하는인터페이스`). 줄 사이에 공백 텍스트 노드를 끼우는 수선은 두 가지 이유로 버렸다 — SplitText가 `#hero-headline` 전체에 `type:"lines,chars"`로 걸려 노드를 늘리는 게 위험하고, 고쳐도 **이름이 없다는 문제는 그대로**다(사람 이름이 채용 담당자의 주 검색 경로다). **`id="hero-headline"`을 유지하는 게 조건이다** — SplitText·진입·파편 스크럽이 전부 그 id로 잡아 태그 변경과 무관하다(실측: div로 내린 뒤에도 3줄 분할·진입 정상). 이름은 h1 · `SITE` · JSON-LD 세 곳에서 잡힌다.
 - **섹션 이름표는 `h2`, 목록 항목 제목은 `h3`다(2026-08-10).** 라벨이 `p`였을 때 아웃라인이 h1에서 프로젝트 제목(h2)으로 곧장 건너뛰어 섹션 경계가 안 잡혔다. GSAP은 `[data-line]`·`[data-title]` **속성**으로 잡으므로 태그를 바꿔도 연출이 안 깨진다. 현재 계층: h1 1개 → h2 2개(PROJECT·CONTACT) → h3 = 프로젝트 제목.
 - **구조화 데이터는 `layout.tsx`의 `personLd` 하나다(JSON-LD `Person`).** 개인 포트폴리오에서 구조화 데이터의 값어치는 대부분 `sameAs`에서 나온다 — 흩어진 계정(GitHub·LinkedIn·Blog)을 묶어야 검색엔진이 한 사람의 엔티티로 인식한다. **값을 재타이핑하지 않는다**(`profile.ts`가 단일 출처, `links`를 그대로 `sameAs`로 map). `name`은 `nameKo`다 — 이름 검색이 한글로 이뤄진다. `next/script`가 아니라 평범한 `<script>`인 건 실행 코드가 아니라 **읽히는 데이터**라 로딩 전략이 필요 없고 첫 HTML에 있어야 해서다.
+- **`siteUrl`은 `lib/site.ts`에 산다(2026-08-12 이동) — layout(metadataBase)·sitemap.ts·robots.ts가 함께 쓴다.** Search Console 소유권 확인은 `layout.tsx` metadata의 `verification.google` 한 줄이다.
 - **`siteUrl`은 3단 폴백이고 `NEXT_PUBLIC_SITE_URL`이 최우선이다(2026-08-10).** `metadataBase`·canonical·OG·JSON-LD가 전부 이 값 하나에 매달려 있는데, 예전엔 Vercel 자동 주입(`VERCEL_PROJECT_PRODUCTION_URL`)만 봐서 **Vercel 밖(Netlify·Cloudflare·자체 서버)에 배포하면 localhost로 굳어 통째로 깨졌다.** 지금은 ① 명시 변수 ② Vercel 자동 ③ localhost 순이라 Vercel을 쓰는 한 설정이 필요 없고, 옮기면 변수 하나만 넣으면 된다(실측: `NEXT_PUBLIC_SITE_URL=https://jongyeon.dev`로 canonical·`og:url`·JSON-LD `url`·상세 canonical이 전부 그 값으로 바뀐다). **프로덕션 빌드에서 localhost가 잡히면 빌드 로그에 경고를 찍는다** — 화면은 멀쩡하고 크롤러만 잘못된 주소를 받는 종류의 사고라 몇 달 뒤에야 드러난다. `throw`하지 않는 건 로컬 `npm run build`도 production 모드라 개발 흐름이 막히기 때문이다.
 - **canonical은 루트와 상세 **둘 다** 선언한다.** 루트만 `/`를 주면 상세가 그걸 상속해 전 상세가 홈을 정규 URL로 가리키고, 크롤러가 상세를 홈의 중복으로 보아 색인에서 뺀다. 상세는 `generateMetadata`에서 `/projects/${slug}`를 준다.
 - **`SITE.name`·`description`에는 이름이 들어간다.** "Portfolio | Frontend Developer" 같은 값은 같은 문구를 쓰는 수천 개 포트폴리오와 구분되지 않는다 — 채용 담당자가 검색하는 것은 사람 이름이다. `description`은 검색 스니펫에 그대로 나가는 문장이라 짧으면 아무것도 전달하지 못한다.
@@ -198,7 +199,7 @@ src/
                page.tsx(메인 최종 골격 — SmoothScroll이 Preloader보다 **위**)
                error.tsx(라우트 에러 경계 — prop은 retry) global-error.tsx(layout 대체, html/body 자체 보유)
                not-found.tsx(404 — notFound()와 없는 경로 공용)
-               globals.css(토큰+타입스케일) robots.ts(전면 허용, sitemap 없음)
+               globals.css(토큰+타입스케일) robots.ts(전면 허용 + sitemap 참조) sitemap.ts(메인+상세 슬러그)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
                icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.4KB)
