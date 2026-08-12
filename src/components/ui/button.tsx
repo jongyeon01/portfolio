@@ -21,9 +21,11 @@ export const buttonVariants = cva(
         // 태그·배지와 같은 accent 틴트 규격
         accent:
           "rounded-[5px] border border-accent/25 bg-accent/[0.07] text-text hover:border-accent/50 hover:text-accent",
-        // 헤어라인만 — 같은 줄에 accent가 이미 있을 때의 짝
+        // 같은 줄에 accent가 이미 있을 때의 짝. 글자는 본문과 같은 흰색이다 —
+        // muted(회색)로 두면 CTA가 배경에 묻힌다(2026-08-12, 사용자 제보).
+        // accent 예산은 hover에만 쓴다
         outline:
-          "rounded-[5px] border border-border text-text-muted hover:border-accent/50 hover:text-text",
+          "rounded-[5px] border border-text/30 text-text hover:border-accent/50 hover:text-accent",
         // 테두리 없는 텍스트 버튼. 밑줄·마그네틱 같은 자체 어포던스가 있을 때
         bare: "text-text hover:text-accent",
       },
