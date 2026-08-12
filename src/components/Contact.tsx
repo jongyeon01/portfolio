@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
-import { gsap, useGSAP, Observer, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,11 +20,6 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   // 이력서는 여기 없다 — 링크 목록이 아니라 CTA 줄의 버튼으로 승격했다(profile.ts)
 };
 
-// 마그네틱 사양(§6.3) — 반경 안에서만 따라가고 반경 끝에서 최대 12px 밀린다.
-// 거리는 시간이 아니라 공간 상수라 lib/gsap.ts의 DUR에 두지 않는다
-const MAGNET_RADIUS = 120;
-const MAGNET_PULL = 12;
-
 /**
  * Contact — ScrollSmoother wrapper 바깥의 리빌 푸터(§5.3, §6.3).
  * position: fixed는 SmoothScroll의 isDesktop 분기가 클래스로 부여한다.
@@ -39,7 +34,6 @@ const MAGNET_PULL = 12;
  */
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
-  const copyButton = useRef<HTMLButtonElement>(null);
   // 배지 되돌림 예약. 연타하면 앞선 예약이 새 배지를 조기에 걷는다
   const badgeReset = useRef<GSAPTween | null>(null);
   // idle | copied | failed — 실패를 조용히 삼키면 안 된다(아래 참조)
@@ -104,48 +98,9 @@ export default function Contact() {
           );
         }
 
-        // 마그네틱 버튼 — 따라갈 커서가 있는 기기 전용(§6.3)
-        let magnet: Observer | undefined;
-        const button = copyButton.current;
-        if (ctx.conditions?.finePointer && button) {
-          const moveX = gsap.quickTo(button, "x", {
-            duration: DUR.base,
-            ease: EASE.settle,
-          });
-          const moveY = gsap.quickTo(button, "y", {
-            duration: DUR.base,
-            ease: EASE.settle,
-          });
-
-          magnet = Observer.create({
-            target: window,
-            type: "pointer",
-            onMove: (self) => {
-              const box = button.getBoundingClientRect();
-              // 지금 걸린 변위를 빼고 잰다 — rect는 transform을 포함하므로
-              // 그대로 쓰면 버튼이 자기 이동량을 되먹어 커서에서 계속 달아난다
-              const restX =
-                box.left +
-                box.width / 2 -
-                (gsap.getProperty(button, "x") as number);
-              const restY =
-                box.top +
-                box.height / 2 -
-                (gsap.getProperty(button, "y") as number);
-              const dx = (self.x ?? 0) - restX;
-              const dy = (self.y ?? 0) - restY;
-
-              if (Math.hypot(dx, dy) > MAGNET_RADIUS) {
-                moveX(0);
-                moveY(0);
-                return;
-              }
-              // 반경 끝에서 정확히 MAGNET_PULL만큼 밀린다
-              moveX((dx * MAGNET_PULL) / MAGNET_RADIUS);
-              moveY((dy * MAGNET_PULL) / MAGNET_RADIUS);
-            },
-          });
-        }
+        // 마그네틱(커서 추종)은 제거했다(2026-08-12, 사용자 판단 — "산만하다").
+        // 되살린다면 Observer + quickTo(x/y) 쌍이었고, 버튼 rect에서 걸린
+        // transform을 빼고 재야 한다(자기 이동량 되먹임 방지) — git 이력 참조.
 
         // 섹션 진입 — 라벨 → CTA 줄 → 링크가 차례로 올라온다. 예전에는 이메일
         // 한 줄만 연출을 갖고 나머지는 그냥 켜져 있었다.
@@ -186,7 +141,6 @@ export default function Contact() {
 
         return () => {
           listeners.abort();
-          magnet?.kill();
           intro?.scrollTrigger?.kill();
           intro?.kill();
         };
@@ -253,9 +207,9 @@ export default function Contact() {
           variant accent는 원색 채움이 아니라 **틴트**라 §13.8을 지킨다. 이 섹션의
           정적 accent는 CONTACT 라벨과 이 버튼 둘뿐이다(예산 3개 이내).
 
-          **래퍼 div를 없애면 안 된다.** 진입이 `y`를 애니메이트하는데 버튼에는
-          마그네틱이 같은 `y`를 quickTo로 잡고 있어, `data-reveal`을 버튼에 직접
-          걸면 둘이 같은 속성을 다툰다(Hero STACK이 래퍼를 둔 것과 같은 이유).
+          래퍼 div가 `data-reveal`(진입 y)을 맡는다 — 예전엔 버튼의 마그네틱
+          quickTo와 같은 축을 다투지 않기 위한 필수 구조였고, 마그네틱이 빠진
+          지금도 RESUME과 한 줄로 묶는 레이아웃 역할이 남는다.
           **mailto 폴백은 사용자 판단으로 제거했다(2026-08-10)** — 그래서
           클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
       <div
@@ -263,7 +217,6 @@ export default function Contact() {
         className="mt-10 flex flex-wrap items-center gap-4"
       >
         <Button
-          ref={copyButton}
           type="button"
           variant="accent"
           onClick={copyEmail}
