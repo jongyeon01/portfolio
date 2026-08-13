@@ -92,6 +92,15 @@ const personLd = {
   sameAs: links.map((link) => link.href),
 };
 
+// 검색 결과의 사이트 이름(site name) 신호 — 구글의 1순위 출처다.
+// 없으면 *.vercel.app 하위도메인이라 모체 브랜드 "Vercel"로 폴백한다(실제 발생)
+const webSiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  url: siteUrl,
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -119,6 +128,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteLd) }}
         />
         {/* **첫 페인트 전에 돌아야 하는 두 가지.** body의 첫 자식이라 #preloader
             마크업이 파싱되기 전에 실행된다 — React 이펙트로 미루면 늦는다.

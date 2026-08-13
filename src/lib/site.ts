@@ -12,7 +12,7 @@
 // 포트폴리오와 구분되지 않았다. description은 검색 스니펫에 그대로 나가는
 // 문장이라 13자로는 아무것도 전달하지 못한다
 export const SITE = {
-  name: "김종연's Portfolio",
+  name: "김종연 포트폴리오", // 2026-08-13 사용자 지정 — 's 표기 제거, 검색 사이트 이름과 통일
   description: "프론트엔드 개발자 김종연의 포트폴리오",
   locale: "ko_KR",
 };
