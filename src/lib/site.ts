@@ -63,7 +63,7 @@ export const OG_COLOR = {
   bg: "#121212", // --color-bg
   text: "#fafafa", // --color-text
   muted: "#828282", // --color-text-muted
-  accent: "#f17400", // --color-accent
+  accent: "#e8863a", // --color-accent
 };
 
 // OG 표준 규격. opengraph-image.tsx가 `size`로도 내보내고 ImageResponse에도 넘긴다
