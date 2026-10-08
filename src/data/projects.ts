@@ -23,14 +23,13 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: "portfolio",
-    title: "PORTFOLIO",
-    period: { start: "2025.03" },
+    slug: "stackd",
+    title: "stackd",
+    period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["NEXT.JS", "GSAP", "TYPESCRIPT"],
-    thumbnail: "/projects/project-test-image1.jpg",
-    overview:
-      "스크롤 전체를 하나의 타임라인으로 다룬 포트폴리오. 가장 어려웠던 건 연출이 아니라, 모션을 껐을 때도 같은 정보가 남게 만드는 일이었습니다.",
+    thumbnail: "/projects/thumbnail.jpg",
+    overview: "실제 개발자들이 어떤 상황에서, 어떤 순서로 도구를 쓰는지 워크플로우를 카드 한 장으로 공유하는 서비스.",
     body: [
       "스크롤을 애니메이션의 트리거가 아니라 재생 헤드로 다뤘습니다. 사용자가 속도를 지배하므로 어느 지점에서 멈춰도 화면이 완결된 상태여야 했고, 그래서 모든 구간을 '중간에 멈춰도 읽히는가'로 검사했습니다.",
       "가장 많이 고쳐 쓴 부분은 모션을 줄인 환경 대응입니다. 핀과 스크럽을 걷어내는 것만으로는 부족했고, 초기 상태를 CSS가 아니라 GSAP이 잡게 바꾼 뒤에야 요소가 영영 보이지 않는 경우가 사라졌습니다.",
@@ -42,9 +41,9 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "resume",
-    title: "RESUME",
-    period: { start: "2024.11", end: "2024.12" },
+    slug: "scored",
+    title: "scored",
+    period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["NEXT.JS", "TAILWIND"],
     thumbnail: "/projects/project-test-image2.jpg",
@@ -53,6 +52,9 @@ export const projects: Project[] = [
       "이력서는 위에서 아래로 읽히지 않습니다. 채용 담당자는 관심 있는 항목으로 바로 뜁니다. 그래서 섹션마다 독립적으로 완결되게 만들고, 앞을 읽어야 이해되는 문장을 없앴습니다.",
       "색 토큰을 여섯 개로 묶어 두었더니 이후 포트폴리오와 시각적으로 통일하는 데 그대로 재사용할 수 있었습니다.",
     ],
-    links: [{ label: "Live", href: "https://example.com" }],
+    links: [
+      { label: "Live", href: "https://example.com" },
+      { label: "Repository", href: "https://github.com/kjjyyy01/portfolio" },
+    ],
   },
 ];
