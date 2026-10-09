@@ -28,7 +28,7 @@ export const projects: Project[] = [
     period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["NEXT.JS", "GSAP", "TYPESCRIPT"],
-    thumbnail: "/projects/thumbnail.jpg",
+    thumbnail: "/projects/thumbnail-stackd.jpg",
     overview: "실제 개발자들이 어떤 상황에서, 어떤 순서로 도구를 쓰는지 워크플로우를 카드 한 장으로 공유하는 서비스.",
     body: [
       "스크롤을 애니메이션의 트리거가 아니라 재생 헤드로 다뤘습니다. 사용자가 속도를 지배하므로 어느 지점에서 멈춰도 화면이 완결된 상태여야 했고, 그래서 모든 구간을 '중간에 멈춰도 읽히는가'로 검사했습니다.",
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["NEXT.JS", "TAILWIND"],
-    thumbnail: "/projects/project-test-image2.jpg",
+    thumbnail: "/projects/thumbnail-scored.jpg",
     overview: "읽는 순서를 강제하지 않는 단일 페이지 이력서.",
     body: [
       "이력서는 위에서 아래로 읽히지 않습니다. 채용 담당자는 관심 있는 항목으로 바로 뜁니다. 그래서 섹션마다 독립적으로 완결되게 만들고, 앞을 읽어야 이해되는 문장을 없앴습니다.",
