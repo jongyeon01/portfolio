@@ -27,15 +27,12 @@ export default function ProjectImage({
   className?: string;
 }) {
   return (
-    <div
-      data-frame=""
-      className={`relative aspect-video w-full overflow-hidden ${className}`}
-    >
+    <div data-frame="" className={`relative aspect-video w-full overflow-hidden ${className}`}>
       {/* 크롭은 이미지가 아니라 이 박스가 갖는다 — 이미지에 CSS로 높이만 주면
           next/image가 종횡비 붕괴로 경고한다. fill이라 width/height가 필요 없다.
           목록 진입에서 이 박스의 clip-path가 왼쪽에서 열린다(Projects.tsx) —
           기하는 그대로라 위 크롭 계약은 건드리지 않는다 */}
-      <div data-photo="" className="absolute inset-x-0 top-[-18%] h-[136%]">
+      <div data-photo="" className="absolute inset-x-0 top-[-23%] h-[136%]">
         <Image
           src={project.thumbnail}
           alt={project.title}
@@ -73,13 +70,7 @@ export default function ProjectImage({
           다루는 축과 겹치지 않는다). 진입 분기에서 `gsap.set`이 1로 켠다.
           **상세에는 렌더하지 않는다**(wipe 기본 false) — 그쪽엔 트윈이 없어
           판이 걷히지 않은 채 사진을 영영 덮는다 */}
-      {wipe && (
-        <span
-          data-wipe=""
-          aria-hidden
-          className="absolute inset-0 bg-accent opacity-0"
-        />
-      )}
+      {wipe && <span data-wipe="" aria-hidden className="absolute inset-0 bg-accent opacity-0" />}
     </div>
   );
 }
