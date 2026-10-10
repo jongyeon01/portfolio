@@ -36,8 +36,8 @@ export const projects: Project[] = [
       "타이포그래피는 컨테이너 폭에서 크기를 역산합니다. 문자열마다 값을 손으로 맞추는 대신 글자 수로 계산해, 문구가 바뀌어도 다시 조정할 일이 없습니다.",
     ],
     links: [
-      { label: "Live", href: "https://example.com" },
-      { label: "Repository", href: "https://github.com/kjjyyy01/portfolio" },
+      { label: "Live", href: "https://stackd.kr" },
+      { label: "Repository", href: "https://github.com/kjjyyy01/stackd" },
     ],
   },
   {
@@ -53,8 +53,8 @@ export const projects: Project[] = [
       "색 토큰을 여섯 개로 묶어 두었더니 이후 포트폴리오와 시각적으로 통일하는 데 그대로 재사용할 수 있었습니다.",
     ],
     links: [
-      { label: "Live", href: "https://example.com" },
-      { label: "Repository", href: "https://github.com/kjjyyy01/portfolio" },
+      { label: "Live", href: "https://scored.kr" },
+      { label: "Repository", href: "https://github.com/kjjyyy01/scored" },
     ],
   },
 ];
