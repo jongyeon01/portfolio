@@ -47,7 +47,7 @@ export const projects: Project[] = [
     role: "SOLO",
     stack: ["NEXT.JS", "TYPESCRIPT", "TAILWINDCSS", "SHADCN/UI"],
     thumbnail: "/thumbnail-scored.jpg",
-    overview: "읽는 순서를 강제하지 않는 단일 페이지 이력서.",
+    overview: "터미널 한 줄이면, 내 AI 코딩 성적표가 나온다",
     body: [
       "이력서는 위에서 아래로 읽히지 않습니다. 채용 담당자는 관심 있는 항목으로 바로 뜁니다. 그래서 섹션마다 독립적으로 완결되게 만들고, 앞을 읽어야 이해되는 문장을 없앴습니다.",
       "색 토큰을 여섯 개로 묶어 두었더니 이후 포트폴리오와 시각적으로 통일하는 데 그대로 재사용할 수 있었습니다.",
