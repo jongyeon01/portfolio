@@ -75,7 +75,7 @@ export default function ScrollTopButton() {
       aria-label="맨 위로"
       onClick={toTop}
       // 초기 invisible: JS가 없으면 이 버튼은 스크롤도 못 옮기니 숨은 채가 맞다.
-      // z-40 — Flip 클론(z-30) 위, 프리로더(z-50) 아래
+      // z-40 — Flip 클론(z-30) 위, 커서(z-60) 아래
       className={cn(
         buttonVariants({ variant: "outline", size: "none" }),
         "invisible fixed right-6 bottom-6 z-40 flex size-12 items-center justify-center bg-bg",

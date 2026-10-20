@@ -47,9 +47,8 @@ let releaseSmoother = false;
 const CONTENT = "#smooth-content";
 
 /**
- * 상세에서 목록으로 돌아오는 중인가. 프리로더가 커튼을 건너뛰고 Hero가 진입을
- * 즉시 끝내는 판단에 쓴다 — 이미 본 사람에게 커튼을 다시 칠 이유가 없고,
- * 그 2.7초 동안 클론이 목적지를 못 찾고 떠 있게 된다(실측)
+ * 상세에서 목록으로 돌아오는 중인가. Hero 진입과 목록 행 진입을 재생 없이
+ * 즉시 끝내는 판단에 쓴다 — 이미 본 연출이고, 도는 동안 착지 좌표가 흔들린다
  */
 export function isReturning() {
   return pendingSlug !== undefined;
@@ -209,9 +208,9 @@ export function flipToList(frame: HTMLElement, slug: string) {
  * 네이티브 앵커가 죽어 있다(실측: 해시가 있어도 scrollTop 0으로 착지).
  */
 export function landOnList(section: HTMLElement) {
-  // pendingSlug는 여기서 지우지 않는다 — 프리로더가 isReturning()으로 읽어
-  // 커튼과 scrollTo(0)를 건너뛰는데, 실행 순서상 이 함수가 먼저 돌 수 있다.
-  // 먼저 지우면 프리로더가 첫 방문으로 오인해 스크롤을 0으로 밀어버린다(실측)
+  // pendingSlug는 여기서 지우지 않는다 — Hero가 isReturning()으로 읽어 진입을
+  // 건너뛰는데, 실행 순서상 이 함수가 먼저 돌 수 있다. 먼저 지우면 Hero가 첫
+  // 방문으로 오인해 진입을 처음부터 재생한다
   const slug = pendingSlug;
   if (!slug || landing) return;
 

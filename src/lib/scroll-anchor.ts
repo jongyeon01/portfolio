@@ -70,7 +70,7 @@ export function keepScrollAnchor(selector: string = CANDIDATES) {
     | undefined;
 
   // 스크롤 주인이 따로 있는 구간에서는 손대지 않는다. 셋 다 이 레포가 이미
-  // 쓰는 표식이다: 스무더 paused = 프리로더 잠금(P16)이거나 Flip 착지의
+  // 쓰는 표식이다: 스무더 paused = Flip 착지의
   // holdSmoother(P35), data-landing/flipping = 라우트 전환 중.
   // 여기서 스크롤을 건드리면 landOnList의 복원과 정면으로 싸운다(P34)
   const busy = () => {
@@ -148,7 +148,7 @@ export function keepScrollAnchor(selector: string = CANDIDATES) {
   // resize는 뷰포트가 바뀌는 모든 경로를 덮는다 — 모니터 이동·창 리사이즈·
   // F11·개발자도구·모바일 주소창. 이 시점에 잡아야 핀이 살아 있는 옛 좌표다.
   // 앵커는 복원에서 비우므로, 리사이즈 없이 도는 refresh(Contact의
-  // ResizeObserver·프리로더 해제·Hero의 rAF)는 빈 앵커를 만나 그냥 지나간다
+  // ResizeObserver·Hero의 rAF)는 빈 앵커를 만나 그냥 지나간다
   window.addEventListener("resize", capture);
   ScrollTrigger.addEventListener("refresh", restore);
 

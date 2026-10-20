@@ -15,7 +15,7 @@ import {
 } from "@/lib/gsap";
 import { profile, statement } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { registerHeroIntro } from "@/lib/handoff";
+import { isReturning } from "@/lib/flip-route";
 import { buttonVariants } from "@/components/ui/button";
 
 // ScrambleText가 정착할 문자열과 마크업이 **같은 상수**여야 한다 —
@@ -32,7 +32,7 @@ const stack = [...new Set(projects.flatMap((project) => project.stack))];
  *
  * `non-scaling-stroke`를 붙이면 안 된다: `preserveAspectRatio="none"`이라
  * 스케일이 비균등한데(가로선은 늘 그렇다) 브라우저가 대시 길이를 세로
- * 스케일로 나눠 패턴이 타일링되고 막대가 여러 조각으로 끊긴다(프리로더
+ * 스케일로 나눠 패턴이 타일링되고 막대가 여러 조각으로 끊긴다(옛 프리로더
  * 진행 라인에서 실측한 함정).
  * `strokeWidth`는 px가 아니라 **사용자 단위**다 — viewBox 높이 1이 렌더
  * 높이 1px(`h-px`)에 대응해 1이 곧 1px이다.
@@ -100,8 +100,9 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
  * Hero (§6.1) — 풀뷰포트. **타이포그래피 전용은 폐기됐다(2026-08-11)**:
  * 헤드라인이 남긴 우측 여백에 프로필 사진이 선다(xl 이상 absolute, 미만은
  * 헤드라인 위 흐름). 자세한 근거는 사진 마크업의 주석에 있다.
- * 등장 트리거는 마운트가 아니라 프리로더 퇴장이다. 타임라인을 paused로
- * 만들어 handoff에 등록하고, 프리로더가 커튼 도중에 재생시킨다.
+ * 등장은 fonts.ready 직후 스스로 재생한다. 그 전까지는 CSS가 #hero-inner를
+ * 숨겨 둔다(globals.css) — 안 그러면 마크업 그대로의 Hero가 보이다가 시작값으로
+ * 숨었다 다시 올라온다.
  *
  * **핀·스크럽·관통은 제거했다(2026-08-09).** 예전에는 120vh 동안 핀으로
  * 붙박고 chars가 흩어지며 사라졌는데, 그러면 핀이 끝난 뒤 **투명해진 Hero가
@@ -129,6 +130,9 @@ export default function Hero() {
 
   useGSAP(
     () => {
+      // 복귀 여부는 동기로 굳힌다(P34) — landOnList가 착지를 마치며
+      // pendingSlug를 지우므로 fonts.ready 뒤에 읽으면 이미 false다
+      const returning = isReturning();
       const mm = gsap.matchMedia();
 
       mm.add(MQ, (ctx) => {
@@ -168,9 +172,9 @@ export default function Hero() {
         const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
         const stackEl = q("#hero-stack");
-        // 등록을 건너뛰어도 프리로더는 멈추지 않는다 — releaseHeroIntro는
-        // intro가 null이면 그냥 빠져나온다(handoff.ts:37)
+        // 연출만 건너뛰고 Hero는 드러낸다 — 진입 전 숨김은 CSS가 건다
         if (!inner || !headline || !roleEl || !subEl || !ctaEl || !stackEl) {
+          if (inner) gsap.set(inner, { visibility: "visible" });
           return;
         }
 
@@ -201,7 +205,7 @@ export default function Hero() {
          * 쓰기 때문에, 진행 중에 걸면 날아가는 글자의 중간값이 스크럽의
          * 시작값으로 굳는다. `to`가 아니라 `fromTo`인 것도 같은 이유다 —
          * `ScrollTrigger.refresh()`가 재렌더해도 시작값이 안 흔들린다.
-         * 멱등이어야 한다: 정상 완료·handoff의 `finish()`·`takeOver` 세 경로가
+         * 멱등이어야 한다: 정상 완료·복귀 즉시 종료·`takeOver` 세 경로가
          * 모두 여기를 지난다.
          */
         function buildScatter() {
@@ -247,8 +251,8 @@ export default function Hero() {
          *
          * 마스크 해제는 남는다. 마스크 박스는 line box라 글자보다 낮아서
          * accent 글로우가 그 직사각형에 잘리기 때문이다(실측) — 진입이 끝나면
-         * 풀어야 한다. 정상 완료와 handoff의 `finish()`(progress(1) + onComplete
-         * 수동 호출) 두 경로가 다 지나므로 멱등이어야 한다.
+         * 풀어야 한다. 정상 완료와 복귀 즉시 종료(progress(1) + 직접 호출)
+         * 두 경로가 다 지나므로 멱등이어야 한다.
          * split.revert()가 래퍼째 걷어내므로 되돌릴 필요는 없다.
          */
         function releaseMasks() {
@@ -264,8 +268,8 @@ export default function Hero() {
          * 안 그러면 그동안 쌓인 스크롤 진행률이 스크럽 생성 순간 한 프레임에
          * 반영돼 글자가 튄다.
          *
-         * `progress(1)`은 `onComplete`를 부르지 않으므로(handoff의 `finish()`와
-         * 같은 함정) `releaseMasks()`를 직접 잇는다 — 그 안에서 멱등하게
+         * `progress(1)`은 `onComplete`를 부르지 않으므로(복귀 경로와 같은
+         * 함정) `releaseMasks()`를 직접 잇는다 — 그 안에서 멱등하게
          * 스크럽까지 만들어진다.
          */
         function takeOver() {
@@ -274,9 +278,7 @@ export default function Hero() {
           releaseMasks();
         }
 
-        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
-        // fonts.ready는 프리로더의 진행률 항목이기도 해서 정상 경로에서는
-        // 커튼이 걷히기 전에 끝난다
+        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6)
         document.fonts.ready.then(() => {
           if (cancelled) return;
 
@@ -355,7 +357,15 @@ export default function Hero() {
             );
           }
 
-          registerHeroIntro(intro);
+          // 시작값이 박힌 뒤에 드러낸다 — 먼저 풀면 Hero가 한 번 번쩍인다
+          gsap.set(inner, { visibility: "visible" });
+          // 상세에서 돌아온 길이면 재생 없이 끝낸다 — 이미 본 진입이다
+          if (returning) {
+            intro.progress(1);
+            releaseMasks();
+          } else {
+            intro.play();
+          }
           // 진입 중 스크롤 유입 대비(P30). once라 정상 경로에서는 진입이
           // 끝난 뒤 첫 스크롤에 소비되고 가드에 걸려 아무 일도 안 한다
           window.addEventListener("scroll", takeOver, { once: true, passive: true });
@@ -363,7 +373,6 @@ export default function Hero() {
 
         return () => {
           cancelled = true;
-          registerHeroIntro(null);
           intro?.kill();
           window.removeEventListener("scroll", takeOver);
           // 타임라인을 죽여도 ScrollTrigger는 따로 남는다 — 둘 다 걷어야 한다.
