@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
-import { gsap, useGSAP, SplitText, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { flipToList } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
@@ -24,10 +24,9 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
  * ScrollSmoother wrapper가 없다: 상세까지 물리면 라우트 전환마다
  * wrapper를 재생성해야 한다(§5.2 함정 5).
  *
- * 스무더가 없으므로 data-speed 패럴랙스도 핀도 쓰지 않는다 — 네이티브 스크롤 위의
- * fonts.ready 게이트(K6)와 3분기만 적용한다(Phase 5).
- * 히어로 이미지는 메인 Flip 클론이 안착하는 자리라 어떤 트윈도 걸지 않는다:
- * 첫 페인트에 최종 위치·크기로 있어야 클론을 걷는 순간 튀지 않는다(§6.2).
+ * 스무더가 없으므로 data-speed 패럴랙스도 핀도 쓰지 않는다.
+ * **진입 애니메이션은 없다(2026-10-20 제거)** — 히어로·메타·제목·개요는 첫
+ * 페인트부터 최종 상태다. 히어로는 복귀 Flip 클론의 출발점이라 트윈을 걸지 않는다.
  */
 export default function ProjectDetail({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
@@ -74,7 +73,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         // 본문 문단은 **한 트리거에 stagger**로 묶는다. 문단마다 트리거를 걸면
         // 이 페이지 길이(1440에서 약 2000px)로는 넷이 거의 동시에 걸려,
         // 트리거 넷을 쓰고도 눈에는 한 번의 페이드로 보였다.
-        // 개요(data-lead)는 여기 없다 — 제목 바로 아래라 아래 intro에 합류한다.
+        // 개요(data-lead)는 여기 없다 — 제목과 함께 첫 화면부터 정적으로 선다.
         // once — 되감기면 오르내릴 때마다 문단이 다시 뛴다.
         // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
         const paragraphs = gsap.utils.toArray<HTMLElement>("[data-para]", el);
@@ -99,70 +98,12 @@ export default function ProjectDetail({ project }: { project: Project }) {
             ]
           : [];
 
-        // 웹폰트가 정착한 뒤에 쪼갠다 — 폴백 폰트로 재면 줄바꿈이 어긋난다(K6).
-        // 이 시점에 만든 트윈은 matchMedia 컨텍스트가 못 잡으므로 직접 걷는다
-        let cancelled = false;
-        let split: SplitText | undefined;
-        let intro: GSAPTimeline | undefined;
-
-        document.fonts.ready.then(() => {
-          if (cancelled) return;
-
-          const title = el.querySelector<HTMLElement>("[data-title]");
-          const meta = el.querySelector<HTMLElement>("[data-meta]");
-          const lead = el.querySelector<HTMLElement>("[data-lead]");
-          if (!title || !meta || !lead) return;
-
-          split = SplitText.create(title, { type: "lines", mask: "lines" });
-
-          // 메타는 통짜 페이드, 제목은 줄 마스크(§6.4). 히어로 이미지 바로 아래라
-          // Flip으로 들어오면 이미지는 제자리에 선 채 이 둘만 뒤따른다.
-          //
-          // 본문(85%)과 달리 진입선이 "top bottom"인 이유: 전폭 16:9 히어로가
-          // 첫 화면을 거의 다 먹어 제목은 늘 접힘 언저리에 선다. 85%로 재면
-          // 1440x1080에서 제목이 그 선보다 42px 아래라(실측) 착지 직후 이미지
-          // 밑이 텅 빈 채 남는다 — 스크롤 연출이 아니라 진입 연출이므로
-          // 화면에 걸리는 순간 재생한다
-          intro = gsap
-            .timeline({
-              scrollTrigger: { trigger: meta, start: "top bottom", once: true },
-            })
-            .fromTo(
-              meta,
-              { autoAlpha: 0 },
-              { autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
-            )
-            .fromTo(
-              split.lines,
-              { yPercent: 100 },
-              {
-                yPercent: 0,
-                duration: DUR.base,
-                ease: EASE.settle,
-                stagger: STAGGER.line,
-              },
-              "<",
-            )
-            // 개요는 제목 바로 아래라 같은 진입에 얹는다 — 따로 트리거를 걸면
-            // 제목이 다 선 뒤에도 그 한 줄만 늦게 따라 붙는다
-            .fromTo(
-              lead,
-              { y: 24, autoAlpha: 0 },
-              { y: 0, autoAlpha: 1, duration: DUR.base, ease: EASE.settle },
-              `-=${DUR.base / 2}`,
-            );
-        });
-
         return () => {
-          cancelled = true;
           listeners.abort();
           fades.forEach((fade) => {
             fade.scrollTrigger?.kill();
             fade.kill();
           });
-          intro?.scrollTrigger?.kill();
-          intro?.kill();
-          split?.revert();
         };
       });
 
