@@ -21,9 +21,8 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
 
 /**
  * ProjectDetail — /projects/[slug]의 본문 (§6.4).
- * ScrollSmoother wrapper도 프리로더도 없다: 상세까지 물리면 라우트 전환마다
- * wrapper를 재생성해야 하고(§5.2 함정 5), 프리로더의 진행률 대상(썸네일 전체)은
- * 이 화면과 무관하다(§4).
+ * ScrollSmoother wrapper가 없다: 상세까지 물리면 라우트 전환마다
+ * wrapper를 재생성해야 한다(§5.2 함정 5).
  *
  * 스무더가 없으므로 data-speed 패럴랙스도 핀도 쓰지 않는다 — 네이티브 스크롤 위의
  * fonts.ready 게이트(K6)와 3분기만 적용한다(Phase 5).
@@ -53,8 +52,8 @@ export default function ProjectDetail({ project }: { project: Project }) {
     flipToList(frame, project.slug); // reduced면 클론 없이 통과한다
     // 해시 없이 보낸다 — 스무더가 body.style.height를 잡아 네이티브 앵커가
     // 죽어 있어(flip-route.ts) `/#work`는 주소만 목록을 가리키고 실제로는
-    // 아무 일도 안 했다. 그 주소를 복사해 새로 열면 프리로더가 첫 방문으로
-    // 보고 맨 위로 보낸다. 스크롤 복원은 landOnList가 맡는다.
+    // 아무 일도 안 했다. 그 주소를 복사해 새로 열면 첫 방문으로 보고 맨 위로
+    // 보낸다. 스크롤 복원은 landOnList가 맡는다.
     // href는 `/#work` 그대로 둔다 — JS 없는 경로·중클릭·새 탭의 유일한 길이고,
     // 거기서는 스무더가 없어 네이티브 앵커가 정상 동작한다
     router.push("/");

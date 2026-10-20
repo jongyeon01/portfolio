@@ -10,6 +10,10 @@ import { keepScrollAnchor } from "@/lib/scroll-anchor";
  */
 export default function SmoothScroll() {
   useGSAP(() => {
+    // 1차 방어는 layout.tsx의 첫 페인트 전 스크립트다. 하이드레이션 중 Next
+    // 라우터의 replaceState가 auto로 되돌려(실측) 여기서 한 번 더 못 박는다
+    history.scrollRestoration = "manual";
+
     // **3분기 바깥이다.** 뷰포트 높이가 바뀌면 vh에 매인 문서가 늘고 줄어
     // 같은 스크롤값이 다른 콘텐츠를 가리킨다 — 데스크톱에서는 모니터 이동,
     // 모바일에서는 주소창 접힘이 같은 경로다. Hero 핀은 reduced만 걸러

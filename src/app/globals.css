@@ -133,9 +133,7 @@
 
 /* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
 
-/* 모션 줄이기 — resume 원본 이식.
-   #preloader는 재선언하지 않는다: K16 페일세이프는 duration 0s/delay 10s라
-   duration만 덮는 이 블록이 조기 발화시키지 못한다(§8 K16) */
+/* 모션 줄이기 — resume 원본 이식 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -156,10 +154,9 @@
    scrollbar-gutter로는 못 고친다 — gutter는 overflow:hidden에 예약되지 않는다.
 
    **그 전파 차단의 이면: body overflow는 스크롤 잠금 수단이 될 수 없다.**
-   2026-08-09까지 Preloader.tsx가 그걸 잠금으로 믿고 있었고 프리로더 내내
-   스크롤이 그대로 됐다(실측 휠 1400 → scrollY 1400). 지금 프리로더는
-   레이아웃을 안 건드리는 입력 차단(스무더 paused / ScrollTrigger.observe)으로
-   막는다 — 그래서 이 규칙과 충돌하지 않는다. 다시 body를 잠그려 하지 마라 */
+   2026-08-09까지 옛 프리로더가 그걸 잠금으로 믿고 있었고 그동안 스크롤이
+   그대로 됐다(실측 휠 1400 → scrollY 1400). 스크롤을 잠가야 하면 레이아웃을
+   안 건드리는 입력 차단(스무더 paused / ScrollTrigger.observe)을 쓴다 */
 html {
   overflow-y: scroll;
   /* Hero 관통이 #hero-inner를 scale 1.35로 키우면 좌우로 넘친 만큼 페이지가
@@ -255,87 +252,22 @@ body,
   background-size: 200px 200px;
 }
 
-/* 프리로더 — wrapper 바깥 최상위 레이어(§5.3).
-   서버 마크업에 포함되므로 초기 표시 상태를 CSS가 준다 — JS 마운트를
-   기다리면 Hero가 한 프레임 새어 나온다(K14) */
-#preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  /* 세로도 중앙 — 하단에 몰면 시선이 화면 밑으로 끌려간다.
-     중앙이면 커튼이 걷힐 때 같은 자리의 Hero 헤드라인으로 시선이 이어진다 */
-  justify-content: center;
-  /* 중앙 축(§13.5 P18) — Hero로 인계되므로 축이 같아야 한다.
-     다르면 커튼이 걷히는 순간 정렬이 튄다 */
-  align-items: center;
-  text-align: center;
-  /* 카운터·라인이 작아진 만큼 간격도 좁힌다 — 1.5rem이면 둘이 흩어져 보인다 */
-  gap: 1rem;
-  padding: var(--spacing-gutter);
-  background-color: var(--color-bg);
-  /* GSAP이 아래쪽 inset을 0% → 100%로 밀어 커튼을 걷는다 */
-  clip-path: inset(0 0 0% 0);
-  /* K16 페일세이프 — JS 예외·청크 실패로 GSAP 퇴장이 영영 안 오면
-     10초 뒤 CSS가 강제로 걷는다. 정상 퇴장은 그전에 끝난다 */
-  animation: preloader-failsafe 0s linear 10s forwards;
-}
-
-@keyframes preloader-failsafe {
-  to {
-    opacity: 0;
+/* Hero 진입 전 숨김 — 마크업 그대로의 Hero가 보이다가 진입 시작값으로 숨었다
+   다시 올라오는 번쩍임을 막는다. 진입 타임라인이 시작값을 박은 직후 Hero.tsx가
+   인라인 visibility로 푼다. JS가 없거나 reduced면 진입이 없으므로 걸지 않는다.
+   JS가 죽어도 Hero가 영영 숨지 않게 3초 뒤 CSS가 강제로 드러낸다(애니메이션은
+   인라인 스타일보다 우선이지만 종착값이 visible이라 정상 경로와 충돌하지 않는다) */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  #hero-inner {
     visibility: hidden;
-    pointer-events: none;
+    animation: hero-failsafe 0s linear 3s forwards;
   }
 }
 
-/* JS가 없는 환경에서 프리로더는 콘텐츠를 가리기만 한다 */
-@media (scripting: none) {
-  #preloader {
-    display: none;
+@keyframes hero-failsafe {
+  to {
+    visibility: visible;
   }
-}
-
-/* 자릿수가 바뀔 때 폭이 흔들리지 않도록 tabular-nums.
-   크기를 줄이면서 LCP 요소 자리는 Hero 서브카피로 넘어갔다(K12 무효화) —
-   실측 LCP 67ms(카운터) → 2212ms(#hero-sub). 기준 2.5s는 통과하지만
-   마진이 288ms뿐이라, 이 값을 더 줄일 때는 §9 LCP를 다시 잰다.
-   카운터가 LCP를 되찾으려면 폰트가 95px 이상이어야 한다(면적 실측 기준).
-
-   --text-scale은 타입 스케일과 **같은 손잡이**다(2026-08-10). 여기는 Tailwind
-   티어가 아니라 ID 규칙이라 @theme inline이 필요 없다 — 규칙 자체가 소비
-   지점이라 var()가 이 요소의 캐스케이드에서 풀린다. 소비처는 Preloader.tsx의
-   #preloader-count className.
-   **이 손잡이로 크기를 바꿀 때도 위 LCP 주의가 그대로 적용된다** — 키워서
-   95px을 넘기면 LCP 요소가 카운터로 되돌아오고, 줄이는 쪽은 이미 #hero-sub이
-   LCP라 지표가 안 바뀐다(대신 288ms 마진을 카운터로 회수할 기회를 잃는다) */
-#preloader-count {
-  font-size: calc(clamp(2.25rem, 5vw, 3.5rem) * var(--text-scale, 1));
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 진행 라인 — DrawSVG가 카운터와 같은 진행률로 그린다.
-   전폭이면 화면을 가로지르는 선이 되어 시선이 좌우로 끌린다. 카운터 폭
-   언저리로 줄여 한 덩어리로 읽히게 한다(drawSVG는 viewBox 백분율이라
-   폭이 줄어도 진행률 표시는 그대로다) */
-#preloader-line {
-  width: min(18rem, 55vw);
-  height: 2px;
-  overflow: visible;
-  /* 트랙 — 짧아진 바는 진행분만 보이면 중앙에서 왼쪽으로 치우쳐 보인다.
-     요소 자체 배경이 곧 트랙이라 마크업은 그대로다 */
-  background-color: var(--color-border);
-}
-
-/* stroke-width는 사용자 단위다 — 가로선이라 scaleY(2)만 받아 2px로 그려진다.
-   px를 쓰면 비균등 스케일 때문에 의도한 두께가 안 나온다 */
-#preloader-line line {
-  stroke: var(--color-accent);
-  stroke-width: 1;
 }
 
 /* 목록 진행 게이지(§6.2) — reduced에서는 레일째 걷는다.
@@ -360,7 +292,7 @@ body,
 /* Flip 라우트 전환 클론(§6.2) — body 직속 fixed. wrapper 안에 두면
    #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
    좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다.
-   z-30 = 광원(20) 위, 프리로더(50) 아래(§5.3) */
+   z-30 = 광원(20) 위, 최상단 버튼(40) 아래(§5.3) */
 #flip-clone {
   position: fixed;
   z-index: 30;
@@ -369,7 +301,7 @@ body,
 }
 
 /* 커스텀 커서 — 좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다(#flip-clone과 같은 규약).
-   z-60 = 프리로더(50) 위. 프리로더 커튼 위에서도 커서는 보여야 한다.
+   z-60 = 사이트 최상위 레이어. 어떤 오버레이 위에서도 커서는 보여야 한다.
    pointer-events는 반드시 none — 자기 자신이 히트 테스트에 잡히면
    pointerover의 closest가 커서를 짚어 판정이 굳는다.
    기본이 hidden이라 JS가 없거나 터치 기기(finePointer 미충족)면 숨은 채 남는다 —
