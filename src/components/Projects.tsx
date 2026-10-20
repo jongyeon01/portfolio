@@ -148,11 +148,15 @@ export default function Projects() {
             scrollTrigger: { trigger: frame, start: "top 85%" },
           });
 
+          // x: 0을 명시한다 — Strict Mode 이중 실행에서 revert가 남긴
+          // inline -105%를 GSAP이 x 기준선(-1354px)으로 읽어 제목이 마스크
+          // 밖에 굳었다(복귀 시 실측). 명시하면 남은 값을 덮어쓴다
           tl.fromTo(
             lines,
-            { xPercent: -105 },
+            { xPercent: -105, x: 0 },
             {
               xPercent: 0,
+              x: 0,
               duration: DUR.hero * 0.75,
               ease: EASE.settle,
               stagger: STAGGER.line,
