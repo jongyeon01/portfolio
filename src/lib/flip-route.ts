@@ -1,10 +1,9 @@
-import { gsap, Flip, ScrollSmoother, ScrollTrigger, DUR, EASE, MQ } from "@/lib/gsap";
+import { gsap, ScrollSmoother, ScrollTrigger, DUR, MQ } from "@/lib/gsap";
 
 /**
- * Flip 라우트 전환 (§6.2 — R4의 Flip 요건을 충족하는 유일한 지점).
+ * 상세 → 목록 복귀 전환 (§6.2). 상세로 들어가는 비행은 없다(2026-10-20 제거).
  *
- * 라우트가 바뀌면 원본 DOM이 사라져 Flip.getState() 결과를 그대로 넘길 수 없다.
- * fixed 클론을 매개로 두 페이지를 잇는다. 클론은 #smooth-wrapper 바깥(body)에
+ * 라우트가 바뀌면 원본 DOM이 사라지므로 fixed 클론을 매개로 두 페이지를 잇는다. 클론은 #smooth-wrapper 바깥(body)에
  * 둔다 — 안에 두면 #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
  */
 
@@ -15,10 +14,8 @@ const CLONE_ID = "flip-clone";
 // 3초 안에 다시 눌렀을 때 비행 중인 새 클론을 걷어 화면에서 팝한다
 let failsafe: GSAPTween | undefined;
 
-// 비행 중 표식. 상세 히어로는 같은 src라 캐시에서 **즉시 최종 자리에** 그려지므로,
-// 감추지 않으면 클론이 날아오는 DUR.hero 동안 같은 이미지가 두 장 겹친다
-// (실측 1440×900: 클론 top 389 / 목적지 top 126 — 263px 어긋난 채 동시에 보였다).
-// 감추는 일은 globals.css가 하고 여기서는 표식만 켠다
+// 클론 표식. 복귀 클론이 떠나는 상세 히어로와 같은 자리에 겹쳐 있어
+// 원본을 감춘다. 감추는 일은 globals.css가 하고 여기서는 표식만 켠다
 const FLIPPING = "flipping";
 
 // 착지 중 표식. 목록이 제 행으로 스크롤될 때까지 페이지를 덮는다 — 그 3프레임
@@ -85,83 +82,18 @@ function makeClone(frame: HTMLElement) {
 }
 
 /**
- * 대표 이미지 프레임을 상세 히어로 자리로 띄워 보낸다.
- * 이미지가 아니라 프레임을 옮기는 이유: 패럴랙스 여유분 때문에 이미지 rect는
- * 프레임보다 크고, 크롭까지 같이 가야 착지 순간에 튀지 않는다(ProjectImage).
- * reduced에서는 아무것도 하지 않는다 — 클론 없이 즉시 이동한다(§6.2).
+ * 상세로 떠나는 행의 화면 위치를 기록한다 — 클론 없이 돌아오는 복귀가
+ * 행을 이 자리로 되돌린다(landOnList). 상세로 들어가는 비행은 2026-10-20에
+ * 제거했다(사용자 요청) — 지금 남은 Flip은 복귀 경로뿐이다
  */
-export function flipToDetail(frame: HTMLElement) {
-  if (window.matchMedia(MQ.reduced).matches) return;
-
-  const section = frame.closest("section");
-  if (!section) return;
-
-  // 전환 중 재클릭 방어 — 이전 클론과 그 강제 제거 예약을 함께 걷는다
-  failsafe?.kill();
-  removeClone();
-
-  // 목적지 — 상세 히어로도 같은 px-gutter 컨테이너 안의 aspect-video w-full이라
-  // 콘텐츠 폭은 그대로고 상단만 py-section 자리로 간다. 토큰을 다시 파싱하지 않고
-  // 지금 화면의 섹션에서 실측한다(두 페이지가 같은 토큰을 쓴다)
-  const box = section.getBoundingClientRect();
-  const style = getComputedStyle(section);
-  const padLeft = parseFloat(style.paddingLeft);
-  const destLeft = box.left + padLeft;
-  const destWidth = box.width - padLeft - parseFloat(style.paddingRight);
-  const destTop = parseFloat(style.paddingTop);
-
-  const from = frame.getBoundingClientRect();
-  // 목록은 0.85로 가라앉아 있고(§13.6) 호버 중이면 1이다. 상세 히어로는 항상 1이라
-  // 그 차이를 비행 중에 메우지 않으면 클론을 걷는 순간 이미지가 밝아지며 튄다.
-  // 클래스가 아니라 지금 값을 읽는 이유: 아래에서 인라인 style을 통째로 지우므로
-  // 호버로 올라간 값이 사라져 출발 순간에 거꾸로 어두워진다
-  const fromOpacity = getComputedStyle(frame).opacity;
-  const clone = makeClone(frame);
-
-  // 배치·레이어는 globals.css의 #flip-clone이 갖는다. 여기서는 좌표만 준다
-  gsap.set(clone, {
-    top: from.top,
-    left: from.left,
-    width: from.width,
-    height: from.height,
-    opacity: fromOpacity,
-  });
-  // 목적지를 감추는 시점은 클론을 붙이기 직전이다 — 상세가 마운트되기 전에
-  // 켜 두어야 첫 페인트부터 가려진다(라우트 전환이 이 함수 뒤에 일어난다)
-  document.documentElement.dataset[FLIPPING] = "";
-  document.body.appendChild(clone);
-
-  const state = Flip.getState(clone);
-  gsap.set(clone, {
-    top: destTop,
-    left: destLeft,
-    width: destWidth,
-    height: (destWidth * 9) / 16, // 16:9 대표 이미지(§13.6)
-  });
-
-  Flip.from(state, {
-    duration: DUR.hero,
-    ease: EASE.settle,
-    // 상세 히어로는 같은 src라 캐시에서 즉시 그려지고, 클론은 그 위에 정확히
-    // 안착한 뒤 사라진다 — 제거 시점에 이미지가 바뀌지 않는다(§6.2 전제)
-    onComplete: removeClone,
-  });
-  // 상세 히어로의 밝기(1)로 맞춰 착지시킨다 — Flip은 위치·크기만 다룬다
-  gsap.to(clone, { opacity: 1, duration: DUR.hero, ease: EASE.settle });
-  // 트윈이 죽어도(라우트 실패·즉시 뒤로가기) 잔여 클론이 남지 않는다
-  failsafe = gsap.delayedCall(DUR.cloneFailsafe, removeClone);
-
-  // 클론 없이 돌아오는 경로가 되돌릴 자리 — 이 순간의 화면 위치가 곧 그 값이다
-  returnRowTop = from.top;
-
-  // 전환 중 스크롤이 좌표를 흔든다(§6.2)
-  ScrollSmoother.get()?.paused(true);
+export function rememberRow(frame: HTMLElement) {
+  returnRowTop = frame.getBoundingClientRect().top;
 }
 
 /**
  * 상세 히어로를 띄운 채 목록으로 돌아간다(§7 공간 일관성 — 들어온 길로 나간다).
  *
- * 정방향과 다른 점: **목적지가 아직 존재하지 않는다.** 목록은 라우트 전환 뒤에
+ * **목적지가 아직 존재하지 않는다.** 목록은 라우트 전환 뒤에
  * 마운트되고, 그 좌표는 Hero 핀이 문서를 120vh 늘린 뒤에야 확정된다(실측:
  * `#work` top이 900 → 1980으로 바뀐다). 그래서 여기서는 클론만 띄우고
  * 목적지 계산은 목록이 부르는 landOnList에 넘긴다.
@@ -196,7 +128,7 @@ export function flipToList(frame: HTMLElement, slug: string) {
   document.documentElement.dataset[FLIPPING] = "";
   document.body.appendChild(clone);
   // 목록이 끝내 부르지 않아도(라우트 실패) 클론이 남지 않는다.
-  // 라우트 전환 + 목록 마운트를 건너야 해 정방향보다 넉넉히 잡는다
+  // 라우트 전환 + 목록 마운트를 건너야 해 기본값의 두 배로 잡는다
   failsafe = gsap.delayedCall(DUR.cloneFailsafe * 2, removeClone);
 }
 

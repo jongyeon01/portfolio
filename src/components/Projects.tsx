@@ -2,9 +2,8 @@
 
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { flipToDetail, isReturning, landOnList } from "@/lib/flip-route";
+import { isReturning, landOnList, rememberRow } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -13,41 +12,17 @@ import { projects } from "@/data/projects";
  * 세로로 가면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·트랙 x 미갱신(K15)이 소멸하고
  * 프로젝트가 1개든 20개든 같은 레이아웃이 늘어나기만 한다.
  *
- * 행 클릭은 Flip으로 상세 히어로까지 이어 붙인다 — R4의 Flip 요건을 충족하는
- * 유일한 지점이고, 전환 구현은 lib/flip-route.ts가 갖는다.
+ * 행 클릭은 애니메이션 없이 상세로 간다(2026-10-20, 정방향 Flip 제거).
+ * 상세에서 돌아오는 복귀 전환만 lib/flip-route.ts가 갖는다.
  */
 export default function Projects() {
   const root = useRef<HTMLElement>(null);
-  const router = useRouter();
   const total = projects.length;
-  // 행별 진입 타임라인 — 클릭 시 그 행의 것만 끝내야 해서 slug로 찾는다.
-  // useGSAP 안에서 만들고 openDetail(바깥)에서 읽으므로 ref가 통로다
-  const entrances = useRef(new Map<string, gsap.core.Timeline>());
 
-  // 행 클릭 — 대표 이미지를 상세 자리로 띄우면서 동시에 라우트를 민다(§6.2 ④).
-  // modifier·중클릭은 가로채지 않는다. 새 탭으로 열려야 한다
-  function openDetail(event: MouseEvent<HTMLAnchorElement>, slug: string) {
-    // 좌클릭 외(중클릭 = 새 탭)와 modifier는 가로채지 않는다. next/link도
-    // which===2를 따로 거르는데, 우리가 먼저 preventDefault 하면 그 방어에 닿지 못한다
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
+  // 행 클릭 — 복귀가 되돌릴 행 위치만 기록하고 이동은 Link에 맡긴다
+  function openDetail(event: MouseEvent<HTMLAnchorElement>) {
     const frame = event.currentTarget.querySelector<HTMLElement>("[data-frame]");
-    if (!frame) return;
-
-    // 진입이 아직 도는 중에 눌리면 **accent 판이 사진을 덮은 채로** 클론이
-    // 떠난다 — 상세 히어로에는 판이 없어 착지 순간 오렌지가 사라진다.
-    // 그 자리에서 진입을 끝내 두 페이지를 맞춘다
-    entrances.current.get(slug)?.progress(1);
-
-    event.preventDefault();
-    flipToDetail(frame); // reduced면 클론 없이 통과한다
-    router.push(`/projects/${slug}`);
+    if (frame) rememberRow(frame);
   }
 
   useGSAP(
@@ -209,22 +184,15 @@ export default function Projects() {
             0.12,
           );
 
-          entrances.current.set(slug, tl);
-
           // 복귀 착지 중에는 목적지가 멈춰 있어야 한다(P34). 프레임 박스는
           // 안 움직여도 판이 덮은 채면 클론을 걷는 순간 오렌지가 사라진다
           if (returning) tl.progress(1);
         });
 
         // 이 섹션의 다른 연출 축: 위 게이지 레일·호버 밝기,
-        // flip-route의 라우트 전환(R4 요건)
+        // flip-route의 복귀 전환
 
-        return () => {
-          listeners.abort();
-          // 타임라인은 matchMedia 컨텍스트가 되돌리지만 Map은 우리 것이다 —
-          // 안 비우면 죽은 타임라인 참조가 남아 클릭 가드가 헛돈다
-          entrances.current.clear();
-        };
+        return () => listeners.abort();
       });
 
       return () => mm.revert();
@@ -312,7 +280,7 @@ export default function Projects() {
                 주 타깃에 누른 표시가 하나도 없었다(§1 Response) */}
             <Link
               href={`/projects/${project.slug}`}
-              onClick={(event) => openDetail(event, project.slug)}
+              onClick={openDetail}
               className="group block border-t border-border pt-10 active:opacity-70"
             >
               {/* **기간·제목이 이미지보다 위다(2026-08-09, 사용자 판단).**
