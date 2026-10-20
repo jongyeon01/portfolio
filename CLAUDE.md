@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#e8863a`(resume `#f17400`에서 2026-08-15 완화 — 아래 컬러 항목).
-**현재 상태: 전 Phase(0~6) 완료. 남은 것은 콘텐츠 — 대표 이미지가 테스트 JPG(`projects.ts:31,50`), Live 링크가 `example.com`(`projects.ts:40,56` + `profile.ts`의 Resume 링크)이다. `projects.ts:56`의 resume Live와 `profile.ts`의 Resume는 **같은 사이트라 같은 값**이 들어가야 한다 — 한쪽만 고치면 어긋난다. 실데이터 투입 후 §9 성능을 재측정하고 미참조 `placeholder.webp`를 정리한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 링크(stackd.kr·scored.kr·GitHub)·썸네일·개요는 실데이터다. 남은 콘텐츠는 상세 `body` 문구(옛 자리표시자, 프로젝트 내용과 무관)와 썸네일 최적화(7MB대 원본 JPG, `public/` 바로 아래). 그 뒤 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지 — **Phase 0~6 완료로 해제됨(맨 아래 항목 참조)**. 아래 Phase별 명령은 이제 이력이다.
@@ -214,7 +214,7 @@ src/
                                    스무더 있으면 smoother.scrollTo(0) / 없으면 window.scrollTo)
                ui/button.tsx(cva — accent/outline/bare × md/sm/none)
                ui/badge.tsx(cva — 데이터 표식, variant는 §13.8이 정한 하나뿐)
-  data/        profile.ts, projects.ts (링크 3곳·썸네일 2장만 자리표시자, 나머지는 실데이터)
+  data/        profile.ts, projects.ts (실데이터 — 상세 body만 자리표시자)
                projects.test.ts(슬러그 유일성·썸네일 실재·링크 URL)
   lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer·canHover 쿼리)
                flip-route.ts(상세 → 목록 복귀 Flip 클론 + rememberRow, body 직속 z-30)
@@ -222,8 +222,8 @@ src/
                og.ts(OG 카드 전용 색·치수 — hex가 사는 유일한 JS 모듈)
                utils.ts(cn() — extendTailwindMerge로 커스텀 토큰 그룹 학습)
                utils.test.ts(cn() 토큰 병합 — 실제로 깨졌던 조합만)
-public/projects/placeholder.webp
-       profile.webp(Hero 프로필 — 흰 배경 누끼) profile_image.jpg(누끼 소스 원본)
+public/        thumbnail-stackd.jpg·thumbnail-scored.jpg(목록·상세 대표 이미지)
+               profile.webp(Hero 프로필 — 흰 배경 누끼) profile_image.jpg(누끼 소스 원본)
 docs/          history.md(작업 기록)
 ```
 
