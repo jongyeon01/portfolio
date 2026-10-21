@@ -47,6 +47,7 @@ progress.txt
 
 # Claude Code 개인 설정(GateGuard 토글 등)
 .claude/settings.local.json
+.claude/.headroom_wrap_marker.json
 
 # Playwright MCP 검증 산출물(콘솔 로그·스냅샷) — 재생성 가능
 .playwright-mcp/
