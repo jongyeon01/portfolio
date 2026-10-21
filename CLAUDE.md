@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 기간·이름·대표 이미지만 노출하고 나머지는 상세로 간다. 다크 테마 + accent `#e8863a`(resume `#f17400`에서 2026-08-15 완화 — 아래 컬러 항목).
-**현재 상태: 전 Phase(0~6) 완료. 링크(stackd.kr·scored.kr·GitHub)·썸네일·개요는 실데이터다. 남은 콘텐츠는 상세 `body` 문구(옛 자리표시자, 프로젝트 내용과 무관)와 썸네일 최적화(7MB대 원본 JPG, `public/` 바로 아래). 그 뒤 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 콘텐츠(링크·썸네일·개요·상세 body)는 전부 실데이터다. 남은 일은 썸네일 최적화(7MB대 원본 JPG, `public/` 바로 아래). 그 뒤 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지 — **Phase 0~6 완료로 해제됨(맨 아래 항목 참조)**. 아래 Phase별 명령은 이제 이력이다.
@@ -214,7 +214,7 @@ src/
                                    스무더 있으면 smoother.scrollTo(0) / 없으면 window.scrollTo)
                ui/button.tsx(cva — accent/outline/bare × md/sm/none)
                ui/badge.tsx(cva — 데이터 표식, variant는 §13.8이 정한 하나뿐)
-  data/        profile.ts, projects.ts (실데이터 — 상세 body만 자리표시자)
+  data/        profile.ts, projects.ts (전부 실데이터)
                projects.test.ts(슬러그 유일성·썸네일 실재·링크 URL)
   lib/         gsap.ts(플러그인 등록 + 모션 상수 + MQ 3분기·finePointer·canHover 쿼리)
                flip-route.ts(상세 → 목록 복귀 Flip 클론 + rememberRow, body 직속 z-30)
