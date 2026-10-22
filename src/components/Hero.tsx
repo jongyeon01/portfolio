@@ -578,9 +578,9 @@ export default function Hero() {
                       "--display-char-width": line.charWidth,
                     } as CSSProperties
                   }
-                  className={`-ml-[0.06em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
+                  className={`-ml-[0.05em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
                     // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
-                    // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.047em
+                    // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.019em
                     // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
                     // 레이아웃 gap이 8px여도 눈에는 위 2.2px / 아래 25px로 보였다.
                     // 행간을 키우는 건 해법이 아니다 — half-leading이 위아래에
@@ -588,7 +588,7 @@ export default function Hero() {
                     // em은 **그 줄의** font-size 기준이라 줄마다 크기가 다른
                     // .text-fit-display에 직접 걸어야 맞는다(h1은 크기가 다르다).
                     // 줄 사이는 건드리지 않는다 — 그 밀착이 디스플레이 인상이다
-                    i === 0 ? "mt-[0.047em]" : ""
+                    i === 0 ? "mt-[0.019em]" : ""
                   } ${
                     // 0.137em이 아니라 0.13em — 진입 중 마스크가 overflow:clip일 때
                     // 딱 잉크 경계까지 깎으면 서브픽셀에 마지막 줄 밑동이 스친다
