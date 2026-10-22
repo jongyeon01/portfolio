@@ -96,6 +96,9 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
   });
 }
 
+// 문구가 바뀌면 헤드라인을 통째로 갈아끼우는 키
+const statementKey = statement.map((line) => line.text).join("|");
+
 /**
  * Hero (§6.1) — 풀뷰포트. **타이포그래피 전용은 폐기됐다(2026-08-11)**:
  * 헤드라인이 남긴 우측 여백에 프로필 사진이 선다(xl 이상 absolute, 미만은
@@ -386,7 +389,11 @@ export default function Hero() {
 
       return () => mm.revert();
     },
-    { scope: root },
+    // statementKey가 바뀌면 연출을 되돌리고 새 헤드라인에 다시 건다.
+    // SplitText가 줄 span을 마스크 래퍼 안으로 옮겨 React가 그 span을
+    // 지우려다 removeChild로 터졌다(dev에서 문구 수정 시 실측) —
+    // 아래 key로 #hero-headline째 교체하고, 연출은 여기서 다시 만든다
+    { scope: root, dependencies: [statementKey], revertOnUpdate: true },
   );
 
   return (
@@ -566,6 +573,7 @@ export default function Hero() {
               {profile.nameKo} — 프론트엔드 개발자 포트폴리오
             </h1>
             <div
+              key={statementKey}
               id="hero-headline"
               className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75]"
             >
