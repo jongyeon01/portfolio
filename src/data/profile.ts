@@ -12,9 +12,9 @@
 // 추측값 0.97/0.87로 두면 --text-scale과 오차가 상쇄돼 실제 채움이
 // 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
 export const statement = [
-  { text: "움직임으로", charWidth: 0.81 },
-  { text: "구조를 말하는", charWidth: 0.73 },
-  { text: "인터페이스", accent: true, charWidth: 0.81 },
+  { text: "기획하고 설계하고", charWidth: 0.55 },
+  { text: "배포까지 해내는", charWidth: 0.62 },
+  { text: "개발자", accent: true, charWidth: 0.81 },
 ];
 
 export const profile = {
