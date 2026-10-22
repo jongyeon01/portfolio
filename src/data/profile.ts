@@ -50,12 +50,12 @@ export const resumeUrl = "https://resume-gold-seven-74.vercel.app/";
 
 // Contact 콘텐츠(2026-08-11, 사용자 제공 시안 — 1열 재편).
 // 구직 상태 오버라인(2026-08-12, 시안 A — 제목 위 eyebrow).
-// **아직 구직 전이라 부정문 + 회색(text-muted)이다(사용자 지시).**
-// 구직을 시작하면 아래 두 줄을 맞바꾼다 — open이 색까지 정한다(Contact가
+// **구직중이라 OPEN + accent다(2026-10-22 전환, 사용자 지시).**
+// 구직을 멈추면 아래 두 줄을 맞바꾼다 — open이 색까지 정한다(Contact가
 // open이면 accent, 아니면 muted로 렌더). 시안의 초록은 팔레트(흑·백·오렌지)에
 // 없어 쓰지 않는다. accent 예산(§13.8)은 open일 때 라벨·COPY와 합쳐 3으로 상한
-export const workStatus = { open: false, label: "NOT OPEN TO WORK — 아직 구직 중이 아닙니다" } as const;
-// export const workStatus = { open: true, label: "OPEN TO WORK — 즉시 합류 가능" } as const;
+export const workStatus = { open: true, label: "OPEN TO WORK — 즉시 합류 가능" } as const;
+// export const workStatus = { open: false, label: "NOT OPEN TO WORK — 아직 구직 중이 아닙니다" } as const;
 
 // 제목 바로 아래 초대 문구 — 행동(COPY EMAIL) 전에 읽는 판단 재료
 export const contactTagline = "협업 · 프로젝트 문의 · 커피챗 환영합니다";
