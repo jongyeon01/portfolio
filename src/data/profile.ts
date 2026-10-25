@@ -23,9 +23,6 @@ export const profile = {
   // OG로 보내면 서브셋 TTF에 없는 글자라 리눅스 빌드에서만 두부가 된다
   nameKo: "김종연",
   role: "FRONTEND DEVELOPER",
-  // 한글은 본문 티어에만(§13.2)
-  intro:
-    "스크롤과 모션으로 구조를 설명하는 웹 인터페이스를 만듭니다. 화면이 어떻게 움직이는지가 곧 정보라고 생각합니다.",
   email: "tyjysong0712@gmail.com",
 };
 

@@ -172,11 +172,10 @@ export default function Hero() {
         // 프로필 사진 — 장식이라 없어도 Hero는 살아야 한다. 필수 가드에 넣으면
         // 사진을 빼기로 했을 때 진입이 통째로 죽는다(RoleLine에서 겪은 함정)
         const portraitEl = q("#hero-portrait");
-        const subEl = q("#hero-sub");
         const ctaEl = q("#hero-cta");
         const stackEl = q("#hero-stack");
         // 연출만 건너뛰고 Hero는 드러낸다 — 진입 전 숨김은 CSS가 건다
-        if (!inner || !headline || !roleEl || !subEl || !ctaEl || !stackEl) {
+        if (!inner || !headline || !roleEl || !ctaEl || !stackEl) {
           if (inner) gsap.set(inner, { visibility: "visible" });
           return;
         }
@@ -197,7 +196,7 @@ export default function Hero() {
          * 제한한다.** 여기를 키우면 그만큼 빈 띠가 길어진다 — 값을 올릴 때는
          * 반드시 빈 띠를 다시 측정한다.
          *
-         * 아래(양수)나 옆으로는 흩지 않는다. 아래로 가면 바로 밑 서브·CTA를
+         * 아래(양수)나 옆으로는 흩지 않는다. 아래로 가면 바로 밑 CTA를
          * 덮고, 옆으로 가면 좌우 거터를 넘는다. **위로만** 가면 헤드라인이
          * 어차피 나가는 방향이라 이탈과 겹쳐 읽힌다.
          *
@@ -324,15 +323,15 @@ export default function Hero() {
               },
               "<",
             )
-            // 서브 → CTA 순으로 헤드라인 시차가 끝나갈 무렵 들어온다.
+            // CTA → STACK 순으로 헤드라인 시차가 끝나갈 무렵 들어온다.
             // 같이 들어오면 디스플레이와 경쟁한다.
             // from이 아니라 fromTo인 이유: from은 현재값을 목적지로 기록해
             // 앞선 트윈이 남긴 상태 위에 붙으면 조용히 0→0이 된다(실측)
             // 사진은 이 묶음의 **맨 앞**이다 — 헤드라인 시차가 끝나갈 무렵
-            // 얼굴이 먼저 들어오고 서브·CTA가 뒤따른다. 별도 트윈으로 빼면
+            // 얼굴이 먼저 들어오고 CTA·STACK이 뒤따른다. 별도 트윈으로 빼면
             // duration·ease가 갈라져 한 흐름으로 안 읽힌다(§핵심 원칙)
             .fromTo(
-              portraitEl ? [portraitEl, subEl, ctaEl, stackEl] : [subEl, ctaEl, stackEl],
+              portraitEl ? [portraitEl, ctaEl, stackEl] : [ctaEl, stackEl],
               { autoAlpha: 0, y: 16 },
               {
                 autoAlpha: 1,
@@ -400,8 +399,8 @@ export default function Hero() {
     <section id="hero" ref={root} className="min-h-dvh">
       {/* 관통에서 scale·opacity가 걸리는 대상. 핀은 바깥 section이 받는다 —
           핀과 스케일이 같은 요소에 겹치면 transform이 서로를 덮어쓴다 */}
-      {/* 남는 세로는 my-auto가 묶음 바깥으로 몬다 — 텍스트 3종(role·헤드라인·
-          서브)은 20px 등간격을 지키고 CTA만 40px 아래에 남는다.
+      {/* 남는 세로는 my-auto가 묶음 바깥으로 몬다 — 헤드라인 아래
+          CTA는 묶음 안 gap-16(64px)으로 떨어진다.
           SCROLL 힌트는 두지 않는다: 바로 위 CTA 두 개와 역할이 겹치고(둘 다
           "아래로 가라"), 힌트가 차지하던 세로가 1280×720의 예산을 잡아먹었다 */}
       <div
@@ -469,8 +468,8 @@ export default function Hero() {
             컨테이너 자신에는 y 트윈이 없다 — 진입은 자식(chars의 yPercent,
             sub·cta의 y)에만 걸려 이펙트의 y 쓰기와 층이 다르다 */}
         <div className="my-auto flex flex-col gap-16" data-speed="clamp(1.12)">
-          {/* 헤드라인과 서브는 한 덩어리다. 20 → 32px — role이 상단 바로
-              빠져나가 이 묶음이 둘로 줄었으므로 그만큼 벌려도 뭉치지 않는다 */}
+          {/* 헤드라인 묶음 — 서브 문구는 2026-10-25 제거(사용자 요청).
+              relative는 우측 프로필 사진(absolute)의 기준이다 */}
           <div className="relative flex flex-col gap-8">
             {/* 프로필 — 헤드라인이 컨테이너를 다 안 채워 생긴 우측 여백에 얹는다.
                 `--text-scale 0.75`(lg)라 줄이 콘텐츠 폭의 75%만 쓰고, 실측(1440)
@@ -607,15 +606,6 @@ export default function Hero() {
                 </span>
               ))}
             </div>
-            {/* 좌측 축. 한 줄로 늘리지 않는다 — 헤드라인이 커진 만큼 서브가
-                전폭으로 뻗으면 두 덩어리가 같은 무게로 다툰다. 읽는 문장은
-                52ch에서 끊는 편이 낫다(§4.1 measure) */}
-            <p
-              id="hero-sub"
-              className="max-w-[52ch] text-pretty text-lead text-text-muted lg:max-w-[68ch]"
-            >
-              {profile.intro}
-            </p>
           </div>
 
           {/* 두 목적지로 바로 가는 앵커(§13.9). href를 그대로 남겨 JS가 죽어도
@@ -623,7 +613,7 @@ export default function Hero() {
               <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
               건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
               accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
-          {/* 진입에서 서브와 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
+          {/* 진입에서 사진·STACK과 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
               마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
           <div id="hero-cta" className="flex flex-wrap gap-4">
             <a

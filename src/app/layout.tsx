@@ -87,7 +87,8 @@ const personLd = {
   name: profile.nameKo,
   alternateName: profile.name,
   jobTitle: profile.role,
-  description: profile.intro,
+  // 소개 문구 단일 출처는 SITE(Hero intro 제거)
+  description: SITE.description,
   url: siteUrl,
   sameAs: links.map((link) => link.href),
 };
