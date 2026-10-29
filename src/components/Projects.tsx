@@ -275,17 +275,21 @@ export default function Projects() {
           그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측).
           data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
           착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
-      <ul className="mt-32">
+      {/* 라벨 → 첫 행은 mt-8(32px, 사용자 지정). mt-32(128px)이던 시절엔 행 사이 간격과
+          같아 라벨이 목록과 떨어진 별개 덩어리로 읽혔다(2026-10-29 사용자 제보) */}
+      <ul className="mt-8">
         {projects.map((project) => (
           <li key={project.slug} data-row={project.slug} className="mt-32 first:mt-0">
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
                 active는 터치용 press 피드백이다 — 호버 페이드는 canHover
                 게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
                 주 타깃에 누른 표시가 하나도 없었다(§1 Response) */}
+            {/* 행 구분선(border-t)은 제거했다(2026-10-29, 사용자 판단 — 선 없는
+                흐름이 낫다). 되살리려면 className에 border-t border-border를 더한다 */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={openDetail}
-              className="group block border-t border-border pt-10 active:opacity-70"
+              className="group block pt-10 active:opacity-70"
             >
               {/* **기간·제목이 이미지보다 위다(2026-08-09, 사용자 판단).**
                   아래에 매달아 두면 726px 이미지가 화면을 다 먹는 동안 이름이
