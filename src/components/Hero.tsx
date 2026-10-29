@@ -505,8 +505,14 @@ export default function Hero() {
                 키웠다가 "너무 크다"로 되돌렸다(사용자 판단).
                 `max-w`가 원본 폭(413px) 아래라 업스케일도 없다.
                 **문구를 바꾸면 이 여유부터 다시 잰다**: 2번째 줄이 지금보다 길어
-                지면 겹침이 얼굴까지 올라온다(줄 잉크 우측 실측 818/1022/820) */}
-            <div className="hidden xl:absolute xl:inset-y-0 xl:right-0 xl:flex xl:w-[28%] xl:max-w-[360px] xl:items-center">
+                지면 겹침이 얼굴까지 올라온다(줄 잉크 우측 실측 818/1022/820).
+                **2026-10-29: 경계를 xl에서 1920으로 올렸다(사용자 선택 B안 —
+                브레이크포인트 규칙의 유일한 예외).** 문구가 바뀐 뒤 2번째 줄이
+                얼굴을 덮었다(2번째 줄 우측 − 사진 좌측 실측: 1280×800 +165,
+                1440×900 +184, 1536×864 +49, 1600×900 +35, 1680×1050 −21px).
+                2xl(1536)로는 1536~1600이 여전히 겹쳐 기본 브레이크포인트로
+                못 잡는다. 1920×1080에서 간격 242px */}
+            <div className="hidden min-[1920px]:absolute min-[1920px]:inset-y-0 min-[1920px]:right-0 min-[1920px]:flex min-[1920px]:w-[28%] min-[1920px]:max-w-[360px] min-[1920px]:items-center">
               <Image
                 id="hero-portrait"
                 src="/profile.webp"
