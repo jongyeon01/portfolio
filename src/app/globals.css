@@ -357,10 +357,17 @@ body,
    (§5.3) 콘텐츠만 감추면 그 아래 리빌 푸터가 대신 드러난다.
    남는 것은 body(검정 + 종이 질감)와 클론뿐이라 라우트 전환으로 읽힌다.
    해제는 flip-route의 done()과 removeClone 양쪽이 맡는다 — settle이 90프레임
-   타임아웃으로 끝나는 경로도 done()을 지나므로 영영 가려지지 않는다 */
+   타임아웃으로 끝나는 경로도 done()을 지나므로 영영 가려지지 않는다.
+   **visibility가 아니라 opacity로 가린다(2026-10-30).** visibility는 자식이
+   visible을 직접 걸면 부모가 숨겨도 그 자식만 보인다 — #hero-inner는 진입
+   숨김 해제(Hero.tsx gsap.set)와 hero-failsafe 애니메이션 두 곳에서 visible을
+   걸어, 덮개가 켜진 프레임에 Hero가 클론 뒤로 비쳤다(사용자 제보, 실측
+   3프레임 중 1프레임). opacity는 자식이 빠져나갈 수 없다.
+   pointer-events는 visibility가 하던 히트 테스트 제외를 대신한다 */
 [data-landing] #smooth-content,
 [data-landing] #contact {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */
