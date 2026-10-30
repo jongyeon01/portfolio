@@ -6,7 +6,7 @@ import type { IconType } from "react-icons";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { flipToList } from "@/lib/flip-route";
+import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
@@ -25,8 +25,9 @@ const linkIcons: Record<Project["links"][number]["label"], IconType> = {
  * wrapper를 재생성해야 한다(§5.2 함정 5).
  *
  * 스무더가 없으므로 data-speed 패럴랙스도 핀도 쓰지 않는다.
- * **진입 애니메이션은 없다(2026-10-20 제거)** — 히어로·메타·제목·개요는 첫
- * 페인트부터 최종 상태다. 히어로는 복귀 Flip 클론의 출발점이라 트윈을 걸지 않는다.
+ * **메타·제목·개요는 진입 연출이 없다(2026-10-20 제거)** — 첫 페인트부터 최종 상태다.
+ * 히어로만 목록에서 덮고 들어온 경우 accent 판이 빠져나가며 열린다(2026-10-30).
+ * 프레임 박스는 건드리지 않는다 — 복귀 Flip 클론의 출발점이다.
  */
 export default function ProjectDetail({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
@@ -60,6 +61,8 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
   useGSAP(
     () => {
+      // 목록에서 판으로 덮고 들어왔는가 — 본문에서 동기로 굳힌다(목록의 returning과 같은 이유)
+      const entering = isEntering(project.slug);
       const mm = gsap.matchMedia();
 
       mm.add(MQ, (ctx) => {
@@ -69,6 +72,24 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
         const listeners = new AbortController();
         wireUnderlines(el, listeners.signal);
+
+        // 목록이 덮어 둔 판을 이어받아 빠져나가며 사진을 연다 — 목록 진입과 같은
+        // 판·클립·duration이다. 레이아웃 이펙트라 첫 페인트부터 판이 덮고 있다
+        const photo = el.querySelector<HTMLElement>("[data-photo]");
+        const wipe = el.querySelector<HTMLElement>("[data-wipe]");
+        if (entering && photo && wipe) {
+          gsap.set(wipe, { opacity: 1 });
+          gsap
+            .timeline({ onComplete: endEnter })
+            .fromTo(wipe, { xPercent: 0 }, { xPercent: 100, duration: DUR.hero, ease: EASE.settle })
+            .fromTo(
+              photo,
+              { clipPath: "inset(0% 100% 0% 0%)" },
+              // 판보다 3% 짧게 — 두 모서리가 겹쳐 실틈이 드러나지 않게(목록과 같다)
+              { clipPath: "inset(0% 0% 0% 0%)", duration: DUR.hero * 0.97, ease: EASE.settle },
+              0,
+            );
+        }
 
         // 본문 문단은 **한 트리거에 stagger**로 묶는다. 문단마다 트리거를 걸면
         // 이 페이지 길이(1440에서 약 2000px)로는 넷이 거의 동시에 걸려,
@@ -134,7 +155,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
       {/* 메인 목록과 같은 프레임을 써야 Flip 클론이 걷히는 순간 크롭이
           어긋나지 않는다(§6.2). 패럴랙스는 없다 — 여긴 스무더가 없다 */}
-      <ProjectImage project={project} priority />
+      <ProjectImage project={project} priority wipe />
 
       <div className="mt-10 border-t border-border pt-10">
         {/* uppercase 없음 — period에 한글('현재')이 섞이고 role·stack은 데이터가
