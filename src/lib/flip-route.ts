@@ -40,6 +40,9 @@ let returnRowTop: number | undefined;
 // 착지 동안 스무더를 멈춰 뒀다는 표식. 풀 대상이 있는지 이 값으로 가른다
 let releaseSmoother = false;
 
+// 축소 비행 동안 숨긴 목적지 카드 프레임. removeClone이 되살린다
+let landingFrame: HTMLElement | undefined;
+
 // ScrollSmoother가 transform을 거는 콘텐츠. 멈춰 둔 동안에는 스무더가 화면을
 // 그리지 않으므로 여기에 직접 그린다
 const CONTENT = "#smooth-content";
@@ -66,6 +69,11 @@ function removeClone() {
   if (releaseSmoother) {
     ScrollSmoother.get()?.paused(false);
     releaseSmoother = false;
+  }
+  // 축소 비행 동안 숨겼던 목적지 카드를 되살린다
+  if (landingFrame) {
+    landingFrame.style.visibility = "";
+    landingFrame = undefined;
   }
 }
 
@@ -275,15 +283,19 @@ export function landOnList(section: HTMLElement) {
     // 클램프가 필요한 이유: 문서 끝 근처 행이면 요청값이 maxScroll을 넘어
     // 정렬이 덜 된다 — 그 남은 거리는 아래 Flip이 그대로 메운다(폴백 겸용).
     //
-    // 기준점(anchor)만 갈린다: 클론이 있으면 그 클론의 화면 위치, 없으면
-    // (상세 히어로가 화면 밖이었다) 떠날 때 행이 있던 화면 위치. 어느 쪽이든
-    // "행을 그 자리에 데려다 놓는" 같은 식이다. 0.18은 상세로 직접 진입해
-    // 되돌릴 자리조차 없는 경우의 폴백이다
+    // 기준점(anchor)만 갈린다: 카드가 히어로와 같은 크기(1열)면 그 클론의 화면
+    // 위치(거리 0), 크기가 다르면(2열 그리드, 2026-11-01) 떠날 때 카드가 있던
+    // 화면 위치 — 어차피 축소 비행이 생기므로 "있던 자리로 돌아간다"가 낫다.
+    // 클론이 없으면(상세 히어로가 화면 밖이었다) 역시 떠날 때 자리다.
+    // 0.18은 상세로 직접 진입해 되돌릴 자리조차 없는 경우의 폴백이다
     const smoother = ScrollSmoother.get();
     const current = smoother ? smoother.scrollTop() : window.scrollY;
-    const rowTop = frame.getBoundingClientRect().top;
-    const anchor = clone
-      ? clone.getBoundingClientRect().top
+    const rowRect = frame.getBoundingClientRect();
+    const rowTop = rowRect.top;
+    const from = clone?.getBoundingClientRect();
+    const sameSize = !!from && Math.abs(from.width - rowRect.width) < 1;
+    const anchor = from && (sameSize || returnRowTop === undefined)
+      ? from.top
       : (returnRowTop ?? window.innerHeight * 0.18);
     const target = gsap.utils.clamp(
       0,
@@ -308,28 +320,43 @@ export function landOnList(section: HTMLElement) {
       window.scrollTo(0, target);
     }
 
-    // **비행은 없다 — 목적지 행을 클론 자리로 데려왔으니 옮길 것이 없다(P35).**
-    // 클론에 남은 역할은 라우트 교체 프레임을 덮는 것뿐이라 스크롤이 맞은
-    // 이 프레임에 바로 걷는다. 목적지를 감춘 채 DUR.hero를 버티면 그 끝에서
-    // **클론(패럴랙스 없음)과 행(패럴랙스 적용)의 크롭 차이가 한 프레임에
-    // 드러나 프레임은 가만히 있는데 사진만 위로 톡 튄다** — 화면 녹화를
-    // 프레임 단위로 재서 확인했다(4.33s → 4.35s에 9px, 단 1프레임).
-    // 상세에는 스무더가 없어 클론의 오버스캔 오프셋이 항상 0이고, 목록 행은
-    // 스크롤 위치만큼 흘러 있으니 이 차이는 구조적이다. 지금은 그 차이가
-    // 스크롤이 뛰는 것과 같은 프레임에서 지나간다.
-    // 클론에 남은 역할은 라우트 교체 프레임을 덮는 것뿐이라 이 프레임에 걷는다.
-    // 클론과 행의 크롭은 이제 항상 같다 — 목록 패럴랙스를 걷어냈기 때문이다
+    // **1열(카드 = 히어로 크기)이면 비행이 없다 — 목적지 행을 클론 자리로
+    // 데려왔으니 옮길 것이 없다(P35).** 클론은 라우트 교체 프레임만 덮고 이
+    // 프레임에 걷는다. 2열이면 아래에서 축소 비행한다.
+    // 클론과 행의 크롭은 항상 같다 — 목록 패럴랙스를 걷어냈기 때문이다
     // (그전에는 클론이 패럴랙스 0, 행은 스크롤만큼 흘러 있어 걷는 프레임에
     // 프레임은 가만히 있는데 사진만 위로 톡 튀었다. 실측 9~10px, 1프레임).
     // 나중에 목적지 크롭을 클론에 맞춰 넣는 방법은 원리상 막힌다: 스크롤이
     // 정착한 뒤에야 그 값을 알 수 있고, 그때 크롭을 바꾸면 그 변경 자체가
     // 배경이 멈춘 프레임의 단독 사건이 된다(실측 +89px로 더 나빠졌다)
-    clone?.remove();
-    // 잠금 해제만 미룬다 — 바로 풀면 스무더의 스크럽 트윈이 주도권을 가져가
-    // 착지를 통째로 되돌린다(실측 t=1047에 행 66으로 정확히 앉았다가
+    // 잠금 해제는 DUR.hero 뒤다 — 바로 풀면 스무더의 스크럽 트윈이 주도권을
+    // 가져가 착지를 통째로 되돌린다(실측 t=1047에 행 66으로 정확히 앉았다가
     // t=1096에 1060으로 994px 끌려갔다)
     failsafe?.kill();
-    failsafe = gsap.delayedCall(DUR.hero, removeClone);
+    if (clone && from && !sameSize) {
+      // **2열 그리드 — 전폭 클론을 반폭 카드로 축소 비행시킨다(2026-11-01).**
+      // 두 프레임이 모두 16:9라 균일 scale 하나로 맞고, 오버스캔 박스가 %라
+      // 크롭도 같은 비율로 줄어든다. width/height가 아니라 transform이라
+      // 레이아웃 재계산이 없다. 비행 중에는 목적지 카드를 숨긴다(두 장 겹침 방지) —
+      // 복원은 removeClone이 맡아 트윈이 죽어도 카드가 숨은 채 남지 않는다.
+      // 이 콜백은 rAF 안이라 useGSAP context 밖이다 — Strict Mode revert에 안 죽는다
+      const to = frame.getBoundingClientRect();
+      frame.style.visibility = "hidden";
+      landingFrame = frame;
+      failsafe = gsap.to(clone, {
+        x: to.left - from.left,
+        y: to.top - from.top,
+        scale: to.width / from.width,
+        transformOrigin: "0 0",
+        duration: DUR.hero,
+        ease: EASE.settle,
+        onComplete: removeClone,
+      });
+    } else {
+      clone?.remove();
+      failsafe = gsap.delayedCall(DUR.hero, removeClone);
+    }
+    // 덮개는 지금 푼다 — 비행 중에도 목록이 보여야 한다
     done();
   });
 }
