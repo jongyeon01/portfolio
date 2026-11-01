@@ -2,8 +2,9 @@
 
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { isReturning, landOnList, rememberRow } from "@/lib/flip-route";
+import { isReturning, landOnList, rememberRow, wipeToDetail } from "@/lib/flip-route";
 import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
@@ -12,17 +13,27 @@ import { projects } from "@/data/projects";
  * 세로로 가면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·트랙 x 미갱신(K15)이 소멸하고
  * 프로젝트가 1개든 20개든 같은 레이아웃이 늘어나기만 한다.
  *
- * 행 클릭은 애니메이션 없이 상세로 간다(2026-10-20, 정방향 Flip 제거).
- * 상세에서 돌아오는 복귀 전환만 lib/flip-route.ts가 갖는다.
+ * 행 클릭은 accent 판이 사진을 덮은 뒤 상세로 간다(wipeToDetail, 2026-10-30).
+ * 두 방향 전환 모두 lib/flip-route.ts가 갖는다.
  */
 export default function Projects() {
   const root = useRef<HTMLElement>(null);
+  const router = useRouter();
   const total = projects.length;
 
-  // 행 클릭 — 복귀가 되돌릴 행 위치만 기록하고 이동은 Link에 맡긴다
+  // 행 클릭 — 복귀용 행 위치를 기록하고, 판으로 덮은 뒤 이동한다
   function openDetail(event: MouseEvent<HTMLAnchorElement>) {
-    const frame = event.currentTarget.querySelector<HTMLElement>("[data-frame]");
-    if (frame) rememberRow(frame);
+    const link = event.currentTarget;
+    const frame = link.querySelector<HTMLElement>("[data-frame]");
+    if (!frame) return;
+    rememberRow(frame);
+    // 중클릭·modifier는 새 탭 — 브라우저에 그대로 넘긴다
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const href = link.getAttribute("href");
+    const slug = link.closest<HTMLElement>("[data-row]")?.dataset.row;
+    if (!href || !slug) return;
+    if (wipeToDetail(frame, slug, () => router.push(href))) event.preventDefault();
   }
 
   useGSAP(
@@ -275,17 +286,21 @@ export default function Projects() {
           그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측).
           data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
           착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
-      <ul className="mt-32">
+      {/* 라벨 → 첫 행은 mt-8(32px, 사용자 지정). mt-32(128px)이던 시절엔 행 사이 간격과
+          같아 라벨이 목록과 떨어진 별개 덩어리로 읽혔다(2026-10-29 사용자 제보) */}
+      <ul className="mt-8">
         {projects.map((project) => (
           <li key={project.slug} data-row={project.slug} className="mt-32 first:mt-0">
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
                 active는 터치용 press 피드백이다 — 호버 페이드는 canHover
                 게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
                 주 타깃에 누른 표시가 하나도 없었다(§1 Response) */}
+            {/* 행 구분선(border-t)은 제거했다(2026-10-29, 사용자 판단 — 선 없는
+                흐름이 낫다). 되살리려면 className에 border-t border-border를 더한다 */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={openDetail}
-              className="group block border-t border-border pt-10 active:opacity-70"
+              className="group block pt-10 active:opacity-70"
             >
               {/* **기간·제목이 이미지보다 위다(2026-08-09, 사용자 판단).**
                   아래에 매달아 두면 726px 이미지가 화면을 다 먹는 동안 이름이
