@@ -60,8 +60,6 @@ export const MQ = {
   // 포인터 정밀도 게이트 — 위 3분기와 직교한다. 소비자는 둘이다:
   // Contact COPY의 마그네틱, 그리고 커스텀 커서(Cursor.tsx)
   finePointer: "(pointer: fine)",
-  // hover 게이트(§6.2 목록 호버) — 터치 기기는 탭에 mouseenter가 발화한다
-  canHover: "(hover: hover) and (pointer: fine)",
 };
 
 export {
