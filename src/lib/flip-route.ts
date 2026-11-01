@@ -1,7 +1,8 @@
-import { gsap, ScrollSmoother, ScrollTrigger, DUR, MQ } from "@/lib/gsap";
+import { gsap, ScrollSmoother, ScrollTrigger, DUR, EASE, MQ } from "@/lib/gsap";
 
 /**
- * 상세 → 목록 복귀 전환 (§6.2). 상세로 들어가는 비행은 없다(2026-10-20 제거).
+ * 라우트 전환 (§6.2). 상세 → 목록은 클론 복귀, 목록 → 상세는 accent 판 이어받기
+ * (wipeToDetail — 비행 없음, 2026-10-20에 비행을 제거한 뒤 2026-10-30 도입).
  *
  * 라우트가 바뀌면 원본 DOM이 사라지므로 fixed 클론을 매개로 두 페이지를 잇는다. 클론은 #smooth-wrapper 바깥(body)에
  * 둔다 — 안에 두면 #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
@@ -88,6 +89,47 @@ function makeClone(frame: HTMLElement) {
  */
 export function rememberRow(frame: HTMLElement) {
   returnRowTop = frame.getBoundingClientRect().top;
+}
+
+// 판을 이어받을 상세의 slug. 착지 트윈이 끝날 때 지운다 — 읽는 순간 지우면
+// Strict Mode의 두 번째 실행이 못 읽어 판 없이 사진이 그냥 뜬다
+let enterSlug: string | undefined;
+
+/** 이 상세가 목록의 판을 이어받아 열려야 하는가 */
+export function isEntering(slug: string) {
+  return enterSlug === slug;
+}
+
+/** 상세 판 트윈이 끝났다 — 다음 직접 방문에서 다시 열리지 않게 지운다 */
+export function endEnter() {
+  enterSlug = undefined;
+}
+
+/**
+ * 클릭한 행의 accent 판을 다시 들여 사진을 덮은 뒤 go()로 이동한다.
+ * 상세 히어로가 같은 판으로 시작해 빠져나가며 사진을 연다(ProjectDetail) —
+ * 두 화면이 같은 ProjectImage라 덮인 사각형과 열리는 사각형이 같다.
+ * 연출을 건너뛰면 false — 호출자가 기본 이동(Link)에 맡긴다
+ */
+export function wipeToDetail(frame: HTMLElement, slug: string, go: () => void) {
+  const wipe = frame.querySelector<HTMLElement>("[data-wipe]");
+  if (!wipe || window.matchMedia(MQ.reduced).matches) return false;
+
+  // 절반도 안 보이면 덮는 장면이 안 보인다 — flipToList와 같은 기준
+  const r = frame.getBoundingClientRect();
+  const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+  if (visible < r.height / 2) return false;
+
+  enterSlug = slug;
+  // 진입이 끝나 오른쪽에 빠져 있으면 왼쪽에서 다시 들어온다(좌 → 우 한 방향).
+  // 진입 도중이면 그 자리에서 덮는다
+  const x = gsap.getProperty(wipe, "xPercent") as number;
+  gsap.fromTo(
+    wipe,
+    { xPercent: x >= 100 ? -100 : x, opacity: 1 },
+    { xPercent: 0, duration: DUR.base, ease: EASE.swift, overwrite: "auto", onComplete: go },
+  );
+  return true;
 }
 
 /**

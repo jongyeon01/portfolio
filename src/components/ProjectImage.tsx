@@ -22,7 +22,7 @@ export default function ProjectImage({
 }: {
   project: Project;
   priority?: boolean;
-  /** accent 와이프 판을 함께 렌더한다 — 목록 전용(§6.2 행 진입). */
+  /** accent 와이프 판을 함께 렌더한다 — 목록 진입·상세 진입 전환(§6.2). */
   wipe?: boolean;
   className?: string;
 }) {
@@ -68,8 +68,8 @@ export default function ProjectImage({
           밖에 서 있었고, 그 결과 진입 전 사진 자리가 통째로 검정이었다 —
           피하려던 바로 그 상태다. 그래서 기본값은 `opacity`로 준다(GSAP이
           다루는 축과 겹치지 않는다). 진입 분기에서 `gsap.set`이 1로 켠다.
-          **상세에는 렌더하지 않는다**(wipe 기본 false) — 그쪽엔 트윈이 없어
-          판이 걷히지 않은 채 사진을 영영 덮는다 */}
+          상세도 판을 갖는다(2026-10-30) — 목록에서 덮고 들어온 경우만 켜서
+          걷고(ProjectDetail), 아니면 opacity 0 기본값 그대로 남는다 */}
       {wipe && <span data-wipe="" aria-hidden className="absolute inset-0 bg-accent opacity-0" />}
     </div>
   );
