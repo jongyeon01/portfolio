@@ -62,11 +62,6 @@ export const MQ = {
   finePointer: "(pointer: fine)",
   // hover 게이트(§6.2 목록 호버) — 터치 기기는 탭에 mouseenter가 발화한다
   canHover: "(hover: hover) and (pointer: fine)",
-  // 목록 게이지 레일 게이트(§6.2) — Tailwind `lg`와 **같은 1024다. 한쪽을 바꾸면 둘 다.**
-  // 렌더 여부를 offsetHeight로 재면 안 된다: 태블릿을 세로↔가로로 돌려도
-  // 위 3분기는 한 조건도 안 바뀌어 matchMedia가 재실행되지 않는데, CSS의 lg는
-  // 바뀐다 → 레일만 나타나고 트리거가 없어 게이지가 100%로 굳는다
-  wide: "(min-width: 1024px)",
 };
 
 export {

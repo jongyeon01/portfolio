@@ -270,16 +270,6 @@ body,
   }
 }
 
-/* 목록 진행 게이지(§6.2) — reduced에서는 레일째 걷는다.
-   스크럽이 없어 accent 라인이 100%로 그려진 채 남고(카운터는 01인데 진행은
-   가득 찬 모순), 핀도 없어 레일이 섹션과 함께 스크롤되며 반쯤 잘린 채 지나간다.
-   기능하지 않는 장식만 남는 셈이라 통째로 숨긴다 — aria-hidden이라 정보 손실 0 */
-@media (prefers-reduced-motion: reduce) {
-  [data-rail] {
-    display: none;
-  }
-}
-
 /* AccentLink 밑줄(§6.3) — 기본은 그려지지 않은 상태다. DrawSVG가 hover에
    인라인 대시를 덮어쓰고, 그 전(하이드레이션 이전)과 reduced 분기에서는
    이 규칙이 남아 accent 밑줄이 영영 그어진 채 보이지 않게 한다.

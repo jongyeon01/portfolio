@@ -9,9 +9,9 @@ import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
 /**
- * Projects (§6.2) — 균일한 세로 목록 하나. 수평 핀 트랙은 채택하지 않는다.
- * 세로로 가면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·트랙 x 미갱신(K15)이 소멸하고
- * 프로젝트가 1개든 20개든 같은 레이아웃이 늘어나기만 한다.
+ * Projects (§6.2) — 카드 그리드(md 이상 2열, 미만 1열, 2026-11-01). 수평 핀
+ * 트랙은 채택하지 않는다 — 세로로 흐르면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·
+ * 트랙 x 미갱신(K15)이 소멸하고 프로젝트 수와 무관하게 행만 늘어난다.
  *
  * 행 클릭은 accent 판이 사진을 덮은 뒤 상세로 간다(wipeToDetail, 2026-10-30).
  * 두 방향 전환 모두 lib/flip-route.ts가 갖는다.
@@ -19,7 +19,6 @@ import { projects } from "@/data/projects";
 export default function Projects() {
   const root = useRef<HTMLElement>(null);
   const router = useRouter();
-  const total = projects.length;
 
   // 행 클릭 — 복귀용 행 위치를 기록하고, 판으로 덮은 뒤 이동한다
   function openDetail(event: MouseEvent<HTMLAnchorElement>) {
@@ -57,42 +56,8 @@ export default function Projects() {
         // 호버 리스너는 signal 하나로 한꺼번에 뗀다 — 해제 함수를 모아 둘 필요가 없다
         const listeners = new AbortController();
 
-        // 진행 게이지 + 위치 카운터. ScrollSmoother는 콘텐츠를 transform으로
-        // 옮겨 position:sticky가 붙을 스크롤 자체가 없다 — 고정은 핀이 맡는다.
-        // 레일 표시 여부는 MQ.wide로 가른다(= Tailwind lg와 같은 1024).
-        // 회전으로 폭이 바뀌면 이 조건이 바뀌어 matchMedia가 다시 돈다
-        const rail = el.querySelector<HTMLElement>("[data-rail]");
-        const gauge = el.querySelector<SVGLineElement>("[data-gauge]");
-        const counter = el.querySelector<HTMLElement>("[data-index]");
-        if (ctx.conditions?.wide && rail && gauge && counter) {
-          // 섹션 진행률로 스냅하면 화면과 어긋난다 — 범위가 `bottom bottom`까지라
-          // 마지막 한 화면만큼 계산이 앞당겨져, 1번 행을 보는 중에 02가 뜬다(실측).
-          // 뷰포트 중앙을 지난 마지막 행이 곧 '지금 보고 있는 항목'이다
-          const currentRow = () => {
-            const mid = window.innerHeight / 2;
-            let at = 1;
-            rows.forEach((row, i) => {
-              if (row.getBoundingClientRect().top <= mid) at = i + 1;
-            });
-            return at;
-          };
-
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "bottom bottom",
-                pin: rail,
-                pinSpacing: false,
-                scrub: true,
-                onUpdate: () => {
-                  counter.textContent = String(currentRow()).padStart(2, "0");
-                },
-              },
-            })
-            .fromTo(gauge, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", ease: "none" });
-        }
+        // 진행 게이지 레일은 그리드 전환(2026-11-01)과 함께 제거했다 — 2열에서는
+        // 두 카드의 top이 같아 "중앙을 지난 마지막 행" 카운터가 01 → 02로 한 번에 뛴다
 
         // 호버 — 밝기만 바뀐다. scale은 쓰지 않는다(§13.7)
         if (ctx.conditions?.canHover) {
@@ -244,53 +209,17 @@ export default function Projects() {
         PROJECT
       </h2>
 
-      {/* 진행 게이지 — 좌측 거터의 레일(§6.2). 카운터를 라인 위아래로 나눠
-          싣는 이유: lg 거터가 51~96px이라 `01 / 02` 한 줄이 물리적으로 안 들어간다.
-          lg 미만은 거터가 20~51px이라 레일 자체를 두지 않는다(순수 폭 판정이라
-          브레이크포인트가 맞는 도구다). n=1이면 `01 / 01`은 정보가 아니다(§6.2).
-          items-start가 없으면 stretch 기본값이 레일을 섹션 높이만큼 늘려
-          핀 대상이 화면보다 커진다 — 고정될 것이 없어진다(실측 1884px) */}
-      {total > 1 && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-gutter items-start justify-center pt-section lg:flex"
-        >
-          <div data-rail className="flex flex-col items-center gap-4">
-            <span data-index className="font-mono text-micro tabular-nums text-text-muted">
-              01
-            </span>
-            {/* viewBox와 렌더 크기를 1:1로 맞춘다 — 비균등 스케일에서는 브라우저가
-                대시 길이를 나눠 선이 여러 조각으로 끊긴다(Phase 3 실패 사례).
-                stroke-width도 px가 아니라 사용자 단위다 */}
-            <svg width="2" height="96" viewBox="0 0 2 96">
-              <line x1="1" y1="0" x2="1" y2="96" strokeWidth="2" className="stroke-border" />
-              <line
-                data-gauge
-                x1="1"
-                y1="0"
-                x2="1"
-                y2="96"
-                strokeWidth="2"
-                className="stroke-accent"
-              />
-            </svg>
-            <span className="font-mono text-micro tabular-nums text-text-muted">
-              {String(total).padStart(2, "0")}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 행 간격은 li가 갖는다 — a에 first:mt-0을 걸면 a가 늘 li의 유일한
-          자식이라 :first-child가 모든 행에 참이 되어 mt-16이 통째로 죽는다.
-          그러면 구분선이 앞 행 제목에 0px로 붙어 밑줄처럼 읽힌다(실측).
+      {/* 그리드(2026-11-01, 사용자 요청) — md(768)부터 2열, 그 아래 1열.
+          1열이면 카드가 상세 히어로와 같은 크기라 복귀 비행 거리가 0이고,
+          2열이면 flip-route가 전폭 클론을 반폭 카드로 축소 비행시킨다.
+          세로 간격은 예전 행 간격(mt-32)을 gap으로 옮겼다.
           data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
           착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
       {/* 라벨 → 첫 행은 mt-8(32px, 사용자 지정). mt-32(128px)이던 시절엔 행 사이 간격과
           같아 라벨이 목록과 떨어진 별개 덩어리로 읽혔다(2026-10-29 사용자 제보) */}
-      <ul className="mt-8">
+      <ul className="mt-8 grid grid-cols-1 gap-y-32 md:grid-cols-2 md:gap-x-10">
         {projects.map((project) => (
-          <li key={project.slug} data-row={project.slug} className="mt-32 first:mt-0">
+          <li key={project.slug} data-row={project.slug}>
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
                 active는 터치용 press 피드백이다 — 호버 페이드는 canHover
                 게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
@@ -307,8 +236,9 @@ export default function Projects() {
                   보이지 않는다 — 1440×720에서 행 상단을 화면 top에 맞추면 제목
                   하단이 870px로 **접힘 밖 150px**이었다(실측. 900 높이에서도
                   여백이 31px뿐이라 아슬했다). 위로 올리면 어느 높이에서든 이름과
-                  사진이 함께 선다. 이미지 비율(16:9)은 그대로다 — 바꾸면 상세
-                  히어로까지 같이 가야 Flip 클론이 안 튄다(ProjectImage).
+                  사진이 함께 선다(그리드 전환 뒤에도 사용자 판단으로 유지). 이미지
+                  비율(16:9)은 그대로다 — 상세 히어로와 비율이 같아야 복귀 축소
+                  비행이 균일 scale 하나로 맞는다(flip-route).
                   uppercase를 걸지 않는다: 이 문자열은 숫자와 한글('현재')뿐이라
                   대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
               {/* 마스크 래퍼 — 진입이 왼쪽에서 밀려들어오는 통로다.
