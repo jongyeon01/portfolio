@@ -53,29 +53,11 @@ export default function Projects() {
         if (!el || ctx.conditions?.reduced) return;
 
         const rows = gsap.utils.toArray<HTMLElement>("[data-row]", el);
-        // 호버 리스너는 signal 하나로 한꺼번에 뗀다 — 해제 함수를 모아 둘 필요가 없다
-        const listeners = new AbortController();
 
         // 진행 게이지 레일은 그리드 전환(2026-11-01)과 함께 제거했다 — 2열에서는
         // 두 카드의 top이 같아 "중앙을 지난 마지막 행" 카운터가 01 → 02로 한 번에 뛴다
 
-        // 호버 — 밝기만 바뀐다. scale은 쓰지 않는다(§13.7)
-        if (ctx.conditions?.canHover) {
-          rows.forEach((row) => {
-            const frame = row.querySelector<HTMLElement>("[data-frame]");
-            if (!frame) return;
-
-            // 기본 불투명도는 클래스가 단일 출처다 — 값을 여기 다시 적지 않는다
-            const base = gsap.getProperty(frame, "opacity") as number;
-            const fade = gsap.quickTo(frame, "opacity", {
-              duration: DUR.quick,
-              ease: EASE.swift,
-            });
-            const signal = listeners.signal;
-            row.addEventListener("pointerenter", () => fade(1), { signal });
-            row.addEventListener("pointerleave", () => fade(base), { signal });
-          });
-        }
+        // 사진 호버 밝기는 제거했다(2026-11-01, 사용자 요청) — 제목 색 hover만 남는다
 
         // **accent 와이프 — 행 진입 연출(2026-08-10, 사용자 선택 "A안").**
         // 사진 자리를 채운 accent 판이 좌 → 우로 빠져나가며 사진을 두고 가고,
@@ -169,10 +151,8 @@ export default function Projects() {
           if (returning) tl.progress(1);
         });
 
-        // 이 섹션의 다른 연출 축: 위 게이지 레일·호버 밝기,
-        // flip-route의 복귀 전환
+        // 이 섹션의 다른 연출 축: flip-route의 두 방향 전환
 
-        return () => listeners.abort();
       });
 
       return () => mm.revert();
@@ -221,9 +201,8 @@ export default function Projects() {
         {projects.map((project) => (
           <li key={project.slug} data-row={project.slug}>
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
-                active는 터치용 press 피드백이다 — 호버 페이드는 canHover
-                게이트라 터치에서 아예 실행되지 않아, 화면 절반을 차지하는
-                주 타깃에 누른 표시가 하나도 없었다(§1 Response) */}
+                active는 터치용 press 피드백이다 — 터치에는 hover가 없어
+                누른 표시가 따로 필요하다(§1 Response) */}
             {/* 행 구분선(border-t)은 제거했다(2026-10-29, 사용자 판단 — 선 없는
                 흐름이 낫다). 되살리려면 className에 border-t border-border를 더한다 */}
             <Link
@@ -268,19 +247,14 @@ export default function Projects() {
                   {project.title}
                 </h3>
               </div>
-              {/* 불투명도는 프레임이 갖는다 — 안쪽 이미지는 오버스캔 박스라
-                  호버 트윈과 같은 요소에 겹치면 안 된다.
-                  hover에서 완전히 밝아진다: 행 전체가 클릭 타깃인데 제목 색만
-                  바뀌면 화면 절반을 차지하는 이미지가 무반응이라 신호가 약했다.
-                  transform이 아니라 opacity인 이유는 위와 같다.
-                  mt-6 — 제목이 이 사진을 가리키는 관계라 붙여 둔다. 행 사이는
-                  mt-32라 세 요소가 한 덩어리로 갈린다 */}
+              {/* mt-6 — 제목이 이 사진을 가리키는 관계라 붙여 둔다.
+                  호버 밝기(opacity 0.85 → 1)는 제거했다(2026-11-01, 사용자 요청) */}
               {/* wipe — 목록만 accent 판을 갖는다. 상세에 주면 걷을 트윈이
                   없어 판이 사진을 영영 덮는다(ProjectImage) */}
               <ProjectImage
                 project={project}
                 wipe
-                className="mt-6 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+                className="mt-6"
               />
             </Link>
           </li>
