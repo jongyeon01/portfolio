@@ -467,46 +467,31 @@ export default function Hero() {
 
             컨테이너 자신에는 y 트윈이 없다 — 진입은 자식(chars의 yPercent,
             sub·cta의 y)에만 걸려 이펙트의 y 쓰기와 층이 다르다 */}
-        <div className="my-auto flex flex-col gap-16" data-speed="clamp(1.12)">
+        <div className="my-auto flex flex-col" data-speed="clamp(1.12)">
           {/* 헤드라인 묶음 — 서브 문구는 2026-10-25 제거(사용자 요청).
-              relative는 우측 프로필 사진(absolute)의 기준이다 */}
-          <div className="relative flex flex-col gap-8">
-            {/* 프로필 — 헤드라인이 컨테이너를 다 안 채워 생긴 우측 여백에 얹는다.
-                `--text-scale 0.75`(lg)라 줄이 콘텐츠 폭의 75%만 쓰고, 실측(1440)
-                가장 긴 2번째 줄 기준으로 **334×482px**이 남는다(1·3번 줄에서는
-                539px까지 벌어지는 계단형).
-                **우측 배치는 흐름 밖(absolute)이어야 한다** — grid로 폭을 떼어
-                주면 `.text-fit-display`가 `min(100vw, --container-content)`로
-                역산해 컬럼과 무관하게 커져 넘치고, 흐름에 넣으면 세로 예산이
-                깨진다(1280×720은 CTA↔STACK 여유가 33.4px뿐이다).
-                **경계는 `lg`가 아니라 `xl`(1280)이다** — `lg`(1024)로 두면
-                태블릿이 우측 배치에 걸리는데 폭이 모자라 겹친다(1024×1366 실측:
-                줄 잉크 우측 723 대 사진 좌측 710 = **13px 겹침**, 게다가 그 자리는
-                상의가 아니라 얼굴 높이다). 1024는 `--text-scale`이 lg 티어로
-                넘어가도 헤드라인이 화면의 70%를 써서 남는 25%로는 부족하다.
-                기준이 폭인 이유는 제약이 터치가 아니라 **자리**라서다 — 사진에는
-                hover도 클릭도 없어 `MQ` 3분기를 끌어올 이유가 없다.
-                **xl 미만은 렌더하지 않는다(2026-08-12, 사용자 요청 — 모바일·
-                태블릿 숨김).** 예전의 "헤드라인 위 흐름" 배치는 폐기됐다 —
-                그와 함께 md 폭 조절(w-32/md:w-44)과 세로 예산 고갈 문제
-                (375×667 +79px 넘침)도 사라졌다. STACK 앞 mt-10 하한은
-                남는다(최소 간격 보증이라 해가 없다).
-                폭을 %로 주는 건 헤드라인이 늘 콘텐츠 폭의 75%를 쓰기 때문이다
-                (px로 박으면 화면마다 남는 여유가 달라진다).
-                **래퍼가 위치를, 안쪽 img가 진입 트윈을 맡는다** — 한 요소에 겹치면
-                정렬용 transform과 GSAP의 y가 같은 축을 다툰다(STACK 래퍼와 같은
-                이유). 그래서 세로 중앙도 translate가 아니라 flex로 잡는다.
-                data-speed는 주지 않는다 — 부모 묶음의 1.12를 그대로 함께 탄다.
-                **28%는 겹침을 허용한 값이다.** 겹침 0의 상한은 25%(실측 1440에서
-                간격 20px)이고, 28%면 2번째 줄과 20px 겹치지만 그 자리는 사진의
-                **검은 상의**라 헤드라인 잉크와 충돌하지 않는다(얼굴은 사진
-                가운데에 있어 좌측 20px 밖이다). DOM에서 h1보다 앞에 두는 것도
-                이래서다 — 겹치면 글자가 위로 온다. 32.5%(1440에서 420px)까지
-                키웠다가 "너무 크다"로 되돌렸다(사용자 판단).
-                `max-w`가 원본 폭(413px) 아래라 업스케일도 없다.
-                **문구를 바꾸면 이 여유부터 다시 잰다**: 2번째 줄이 지금보다 길어
-                지면 겹침이 얼굴까지 올라온다(줄 잉크 우측 실측 818/1022/820) */}
-            <div className="hidden xl:absolute xl:inset-y-0 xl:right-0 xl:flex xl:w-[28%] xl:max-w-[360px] xl:items-center">
+              1920 이상에서만 가로(사진 | 텍스트 열)가 된다. CTA는 텍스트 열 안이라
+              헤드라인 바로 밑, 같은 x에 선다(2026-11-01 사용자 요청) */}
+          <div className="flex flex-col min-[1920px]:flex-row min-[1920px]:items-center min-[1920px]:gap-10">
+            {/* 프로필 — **헤드라인 왼쪽, 흐름 안**(2026-11-01, 사용자 요청).
+                예전엔 헤드라인 오른쪽 여백에 absolute로 얹었는데, 문구가 바뀐 뒤
+                2번째 줄이 사진의 얼굴을 덮었다(2026-10-29 실측: 1280×800 +165,
+                1440×900 +184, 1536×864 +49, 1600×900 +35px). 왼쪽 흐름 배치면
+                헤드라인이 사진 뒤에서 시작해 겹침이 원리상 없다.
+                **1920 이상만 렌더한다(`min-[1920px]:` — 브레이크포인트 규칙의
+                유일한 예외, 사용자 선택).** 헤드라인이 사진 폭만큼 오른쪽으로
+                밀리는데, 그 아래 화면은 줄 폭이 화면 폭으로 정해져 오른쪽 끝을
+                넘는다(1440 추산 필요 ~950 대 남는 ~890px). 1920 이상은 크기를
+                세로 상한 `min(12rem, 21vh)`이 정해 폭에 여유가 있다.
+                **흐름 안이어도 되는 이유**: 예전 "absolute여야 한다"의 근거 둘
+                (폭 역산 넘침, 1280×720 세로 예산)은 1920 미만 이야기다. 1920
+                이상은 사진(최대 360×463)이 텍스트 열(헤드라인 468 + 64 + CTA 48)보다
+                낮아 묶음 높이가 그대로다.
+                **래퍼가 크기를, 안쪽 img가 진입 트윈을 맡는다**(STACK 래퍼와
+                같은 이유 — 한 요소에 겹치면 GSAP의 y와 다툰다). data-speed는
+                주지 않는다 — 부모 묶음의 1.12를 함께 탄다. 폭 28%·최대 360px
+                (원본 413px 아래라 업스케일 없음)는 예전 값을 그대로 쓴다.
+                **문구를 바꾸면 줄 우측 끝과 콘텐츠 우측을 다시 잰다** */}
+            <div className="hidden shrink-0 min-[1920px]:block min-[1920px]:w-[28%] min-[1920px]:max-w-[360px]">
               <Image
                 id="hero-portrait"
                 src="/profile.webp"
@@ -535,101 +520,106 @@ export default function Hero() {
               />
             </div>
 
-            {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
-                넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
-                글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
-                --text-scale은 globals.css의 clamp 티어와 **같은 손잡이**다 —
-                계산식만 다르다(여기는 거터 채움 비율로 분자에 곱해진다).
-                폭에 따라 갈리는 건 **세로 예산** 때문이다: 한글 3줄은 라틴보다
-                훨씬 높아, 1440×900에서 0.85면 헤드라인이 525px가 되어 role 라벨과
-                힌트를 깔고 앉았다(실측 겹침). 좁은 화면은 3줄이 작아 세로가
-                남으므로 0.85 그대로다.
-                **세로를 지키는 것은 이제 이 값이 아니라 globals.css의 21vh
-                상한이다(2026-08-10 재실측).** 1280×720에서 세 줄이 전부 상한
-                151.2px(=21vh)에 걸려 scale 값과 무관해진다 — heroH 720 = vh 720,
-                바닥 여유 40px, CTA↔STACK 33.4px으로 겹침이 없다. scale이 실제로
-                크기를 정하는 건 세로가 넉넉한 화면의 2번째 줄뿐이다
-                (1440×900에서 187.87px < 상한 189px).
-                예전 주석의 "0.48은 예산을 0으로 만들어 0.44라야 남는다"는 role
-                라벨이 상단 바로 빠지기 전(e4b8c3c) 기준이라 폐기한다.
-                accent 줄은 그라디언트가 아니라 포인트 컬러 단색이다(§13.8).
-                예전 램프는 accent보다 밝은 색을 양 끝에 둬 흰 줄보다 튀었고,
-                그 그라디언트를 글자로 오려내던 background-clip:text가
-                P32(윗면 잘림)의 원인이었다 — 단색은 color로 칠해져 그 경로를
-                아예 타지 않는다. 글로우만 globals.css가 따로 얹는다.
-                accent는 정확히 한 줄에만 걸린다(§13.8) */}
-            {/* **페이지의 진짜 제목은 여기 있다(2026-08-10, SEO).** 화면의
-                헤드라인은 브랜드 스테이트먼트라 이름도 직함도 없고, 게다가
-                줄이 각각 block span이라 크롤러가 읽는 텍스트가 공백 없이
-                "움직임으로구조를 말하는인터페이스"로 붙어 나왔다(빌드 HTML 실측).
-                줄 사이에 공백 텍스트 노드를 끼우는 수선은 두 가지 이유로 버렸다:
-                SplitText가 이 요소 전체에 `type:"lines,chars"`로 걸려 있어 노드를
-                늘리는 게 위험하고, 고쳐 봐야 **이름이 없다는 문제는 그대로**다.
-                사람 이름이 채용 담당자의 주 검색 경로다.
-                시각 헤드라인은 아래 div로 내렸다 — SplitText·진입·스크럽이 전부
-                `#hero-headline` **id**로 잡으므로 태그가 바뀌어도 무관하다 */}
-            <h1 className="sr-only">
-              {profile.nameKo} — 프론트엔드 개발자 포트폴리오
-            </h1>
-            <div
-              key={statementKey}
-              id="hero-headline"
-              className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75]"
-            >
-              {statement.map((line, i) => (
-                <span
-                  key={line.text}
-                  style={
-                    {
-                      "--fit-ch": line.text.length,
-                      "--display-char-width": line.charWidth,
-                    } as CSSProperties
-                  }
-                  className={`-ml-[0.05em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
-                    // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
-                    // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.019em
-                    // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
-                    // 레이아웃 gap이 8px여도 눈에는 위 2.2px / 아래 25px로 보였다.
-                    // 행간을 키우는 건 해법이 아니다 — half-leading이 위아래에
-                    // 똑같이 붙어 두 gap이 나란히 커질 뿐 차이는 그대로다(실측 22.8px).
-                    // em은 **그 줄의** font-size 기준이라 줄마다 크기가 다른
-                    // .text-fit-display에 직접 걸어야 맞는다(h1은 크기가 다르다).
-                    // 줄 사이는 건드리지 않는다 — 그 밀착이 디스플레이 인상이다
-                    i === 0 ? "mt-[0.019em]" : ""
-                  } ${
-                    // 0.137em이 아니라 0.13em — 진입 중 마스크가 overflow:clip일 때
-                    // 딱 잉크 경계까지 깎으면 서브픽셀에 마지막 줄 밑동이 스친다
-                    i === statement.length - 1 ? "mb-[-0.13em]" : ""
-                  }`}
-                >
-                  {line.text}
-                </span>
-              ))}
-            </div>
-          </div>
+            {/* 텍스트 열 — 헤드라인과 CTA. gap-16(64px)은 예전 바깥 묶음 간격과 같아
+                1920 미만(사진 숨김)은 화면이 그대로다. min-w-0은 flex 아이템이
+                줄 폭을 고집해 넘치지 않게 하는 안전장치 */}
+            <div className="flex min-w-0 flex-col gap-16">
+              {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
+                  넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
+                  글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
+                  --text-scale은 globals.css의 clamp 티어와 **같은 손잡이**다 —
+                  계산식만 다르다(여기는 거터 채움 비율로 분자에 곱해진다).
+                  폭에 따라 갈리는 건 **세로 예산** 때문이다: 한글 3줄은 라틴보다
+                  훨씬 높아, 1440×900에서 0.85면 헤드라인이 525px가 되어 role 라벨과
+                  힌트를 깔고 앉았다(실측 겹침). 좁은 화면은 3줄이 작아 세로가
+                  남으므로 0.85 그대로다.
+                  **세로를 지키는 것은 이제 이 값이 아니라 globals.css의 21vh
+                  상한이다(2026-08-10 재실측).** 1280×720에서 세 줄이 전부 상한
+                  151.2px(=21vh)에 걸려 scale 값과 무관해진다 — heroH 720 = vh 720,
+                  바닥 여유 40px, CTA↔STACK 33.4px으로 겹침이 없다. scale이 실제로
+                  크기를 정하는 건 세로가 넉넉한 화면의 2번째 줄뿐이다
+                  (1440×900에서 187.87px < 상한 189px).
+                  예전 주석의 "0.48은 예산을 0으로 만들어 0.44라야 남는다"는 role
+                  라벨이 상단 바로 빠지기 전(e4b8c3c) 기준이라 폐기한다.
+                  accent 줄은 그라디언트가 아니라 포인트 컬러 단색이다(§13.8).
+                  예전 램프는 accent보다 밝은 색을 양 끝에 둬 흰 줄보다 튀었고,
+                  그 그라디언트를 글자로 오려내던 background-clip:text가
+                  P32(윗면 잘림)의 원인이었다 — 단색은 color로 칠해져 그 경로를
+                  아예 타지 않는다. 글로우만 globals.css가 따로 얹는다.
+                  accent는 정확히 한 줄에만 걸린다(§13.8) */}
+              {/* **페이지의 진짜 제목은 여기 있다(2026-08-10, SEO).** 화면의
+                  헤드라인은 브랜드 스테이트먼트라 이름도 직함도 없고, 게다가
+                  줄이 각각 block span이라 크롤러가 읽는 텍스트가 공백 없이
+                  "움직임으로구조를 말하는인터페이스"로 붙어 나왔다(빌드 HTML 실측).
+                  줄 사이에 공백 텍스트 노드를 끼우는 수선은 두 가지 이유로 버렸다:
+                  SplitText가 이 요소 전체에 `type:"lines,chars"`로 걸려 있어 노드를
+                  늘리는 게 위험하고, 고쳐 봐야 **이름이 없다는 문제는 그대로**다.
+                  사람 이름이 채용 담당자의 주 검색 경로다.
+                  시각 헤드라인은 아래 div로 내렸다 — SplitText·진입·스크럽이 전부
+                  `#hero-headline` **id**로 잡으므로 태그가 바뀌어도 무관하다 */}
+              <h1 className="sr-only">
+                {profile.nameKo} — 프론트엔드 개발자 포트폴리오
+              </h1>
+              <div
+                key={statementKey}
+                id="hero-headline"
+                className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75]"
+              >
+                {statement.map((line, i) => (
+                  <span
+                    key={line.text}
+                    style={
+                      {
+                        "--fit-ch": line.text.length,
+                        "--display-char-width": line.charWidth,
+                      } as CSSProperties
+                    }
+                    className={`-ml-[0.05em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
+                      // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
+                      // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.019em
+                      // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
+                      // 레이아웃 gap이 8px여도 눈에는 위 2.2px / 아래 25px로 보였다.
+                      // 행간을 키우는 건 해법이 아니다 — half-leading이 위아래에
+                      // 똑같이 붙어 두 gap이 나란히 커질 뿐 차이는 그대로다(실측 22.8px).
+                      // em은 **그 줄의** font-size 기준이라 줄마다 크기가 다른
+                      // .text-fit-display에 직접 걸어야 맞는다(h1은 크기가 다르다).
+                      // 줄 사이는 건드리지 않는다 — 그 밀착이 디스플레이 인상이다
+                      i === 0 ? "mt-[0.019em]" : ""
+                    } ${
+                      // 0.137em이 아니라 0.13em — 진입 중 마스크가 overflow:clip일 때
+                      // 딱 잉크 경계까지 깎으면 서브픽셀에 마지막 줄 밑동이 스친다
+                      i === statement.length - 1 ? "mb-[-0.13em]" : ""
+                    }`}
+                  >
+                    {line.text}
+                  </span>
+                ))}
+              </div>
 
-          {/* 두 목적지로 바로 가는 앵커(§13.9). href를 그대로 남겨 JS가 죽어도
-              동작하고, jump()가 스무더 유무에 따라 가로챈다.
-              <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
-              건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
-              accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
-          {/* 진입에서 사진·STACK과 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
-              마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
-          <div id="hero-cta" className="flex flex-wrap gap-4">
-            <a
-              href="#work"
-              onClick={(event) => jump(event, "#work")}
-              className={buttonVariants()}
-            >
-              PROJECT
-            </a>
-            <a
-              href="#contact"
-              onClick={(event) => jump(event, "#contact")}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              CONTACT
-            </a>
+              {/* 두 목적지로 바로 가는 앵커(§13.9). href를 그대로 남겨 JS가 죽어도
+                  동작하고, jump()가 스무더 유무에 따라 가로챈다.
+                  <a>라서 Button 컴포넌트가 아니라 buttonVariants()를 className에
+                  건다(shadcn 링크 규약) — 규격·상태는 전부 그쪽이 갖는다.
+                  accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
+              {/* 진입에서 사진·STACK과 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
+                  마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
+              <div id="hero-cta" className="flex flex-wrap gap-4">
+                <a
+                  href="#work"
+                  onClick={(event) => jump(event, "#work")}
+                  className={buttonVariants()}
+                >
+                  PROJECT
+                </a>
+                <a
+                  href="#contact"
+                  onClick={(event) => jump(event, "#contact")}
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  CONTACT
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
