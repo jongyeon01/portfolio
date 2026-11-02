@@ -471,7 +471,7 @@ export default function Hero() {
           {/* 헤드라인 묶음 — 서브 문구는 2026-10-25 제거(사용자 요청).
               1920 이상에서만 가로(사진 | 텍스트 열)가 된다. CTA는 텍스트 열 안이라
               헤드라인 바로 밑, 같은 x에 선다(2026-11-01 사용자 요청) */}
-          <div className="flex flex-col min-[1920px]:flex-row min-[1920px]:items-center min-[1920px]:gap-10">
+          <div className="flex flex-col min-[1920px]:flex-row min-[1920px]:items-center min-[1920px]:gap-20">
             {/* 프로필 — **헤드라인 왼쪽, 흐름 안**(2026-11-01, 사용자 요청).
                 예전엔 헤드라인 오른쪽 여백에 absolute로 얹었는데, 문구가 바뀐 뒤
                 2번째 줄이 사진의 얼굴을 덮었다(2026-10-29 실측: 1280×800 +165,
