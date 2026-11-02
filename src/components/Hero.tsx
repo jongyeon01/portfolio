@@ -99,6 +99,12 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
 // 문구가 바뀌면 헤드라인을 통째로 갈아끼우는 키
 const statementKey = statement.map((line) => line.text).join("|");
 
+// 세 줄 공통 크기 기준(em) — 가장 긴 줄 실측폭.
+// 줄마다 거터를 채우면 3자 '개발자'만 모바일에서 2배로 커졌다(2026-11-02)
+const statementFitEm = Math.max(
+  ...statement.map((line) => line.text.length * line.charWidth),
+);
+
 /**
  * Hero (§6.1) — 풀뷰포트. **타이포그래피 전용은 폐기됐다(2026-08-11)**:
  * 헤드라인이 남긴 우측 여백에 프로필 사진이 선다(xl 이상 absolute, 미만은
@@ -527,9 +533,11 @@ export default function Hero() {
                 줄 폭을 고집해 넘치지 않게 하는 안전장치. 1920 이상은 `contents`로
                 풀려 헤드라인·CTA가 바깥 그리드 칸에 직접 앉는다 */}
             <div className="flex min-w-0 flex-col gap-16 min-[1920px]:contents">
-              {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
-                  넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
-                  글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
+              {/* 세 줄은 **같은 크기**다(2026-11-02) — 가장 긴 줄의 실측폭
+                  (글자 수 × charWidth, statementFitEm)으로 역산해 그 줄만 거터를
+                  채운다. 예전엔 줄마다 따로 역산해 **같은 폭**으로 세웠는데,
+                  3자인 '개발자'가 375에서 2배(112 대 55px)로 커져 불균형했다.
+                  데스크톱은 세로 상한이 세 줄을 같은 크기로 눌러 안 드러났다.
                   --text-scale은 globals.css의 clamp 티어와 **같은 손잡이**다 —
                   계산식만 다르다(여기는 거터 채움 비율로 분자에 곱해진다).
                   폭에 따라 갈리는 건 **세로 예산** 때문이다: 한글 3줄은 라틴보다
@@ -573,8 +581,8 @@ export default function Hero() {
                     key={line.text}
                     style={
                       {
-                        "--fit-ch": line.text.length,
-                        "--display-char-width": line.charWidth,
+                        "--fit-ch": statementFitEm,
+                        "--display-char-width": 1,
                       } as CSSProperties
                     }
                     className={`-ml-[0.05em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
