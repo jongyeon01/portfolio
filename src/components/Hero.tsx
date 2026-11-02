@@ -469,9 +469,11 @@ export default function Hero() {
             sub·cta의 y)에만 걸려 이펙트의 y 쓰기와 층이 다르다 */}
         <div className="my-auto flex flex-col" data-speed="clamp(1.12)">
           {/* 헤드라인 묶음 — 서브 문구는 2026-10-25 제거(사용자 요청).
-              1920 이상에서만 가로(사진 | 텍스트 열)가 된다. CTA는 텍스트 열 안이라
-              헤드라인 바로 밑, 같은 x에 선다(2026-11-01 사용자 요청) */}
-          <div className="flex flex-col min-[1920px]:flex-row min-[1920px]:items-center min-[1920px]:gap-20">
+              1920 이상에서만 2열 그리드(사진 | 헤드라인 / 빈칸 | CTA)가 된다.
+              사진은 헤드라인과 같은 1행이라 **헤드라인 기준 세로 중앙**에 선다
+              (2026-11-02 사용자 요청 — flex일 땐 헤드라인+CTA 묶음 기준이었다).
+              CTA는 2행이라 헤드라인 바로 밑, 같은 x(2026-11-01 사용자 요청) */}
+          <div className="flex flex-col min-[1920px]:grid min-[1920px]:grid-cols-[360px_minmax(0,1fr)] min-[1920px]:items-center min-[1920px]:gap-x-20 min-[1920px]:gap-y-16">
             {/* 프로필 — **헤드라인 왼쪽, 흐름 안**(2026-11-01, 사용자 요청).
                 예전엔 헤드라인 오른쪽 여백에 absolute로 얹었는데, 문구가 바뀐 뒤
                 2번째 줄이 사진의 얼굴을 덮었다(2026-10-29 실측: 1280×800 +165,
@@ -491,7 +493,7 @@ export default function Hero() {
                 주지 않는다 — 부모 묶음의 1.12를 함께 탄다. 폭 28%·최대 360px
                 (원본 413px 아래라 업스케일 없음)는 예전 값을 그대로 쓴다.
                 **문구를 바꾸면 줄 우측 끝과 콘텐츠 우측을 다시 잰다** */}
-            <div className="hidden shrink-0 min-[1920px]:block min-[1920px]:w-[28%] min-[1920px]:max-w-[360px]">
+            <div className="hidden shrink-0 min-[1920px]:col-start-1 min-[1920px]:row-start-1 min-[1920px]:block">
               <Image
                 id="hero-portrait"
                 src="/profile.webp"
@@ -522,8 +524,9 @@ export default function Hero() {
 
             {/* 텍스트 열 — 헤드라인과 CTA. gap-16(64px)은 예전 바깥 묶음 간격과 같아
                 1920 미만(사진 숨김)은 화면이 그대로다. min-w-0은 flex 아이템이
-                줄 폭을 고집해 넘치지 않게 하는 안전장치 */}
-            <div className="flex min-w-0 flex-col gap-16">
+                줄 폭을 고집해 넘치지 않게 하는 안전장치. 1920 이상은 `contents`로
+                풀려 헤드라인·CTA가 바깥 그리드 칸에 직접 앉는다 */}
+            <div className="flex min-w-0 flex-col gap-16 min-[1920px]:contents">
               {/* 줄마다 글자 수(--fit-ch)와 실측 평균 글자폭(--display-char-width)을
                   넘겨 세 줄이 **같은 폭**으로 서게 한다(§13.4). 글자 수만으로 재면
                   글자마다 폭이 달라 어긋난다 — 영문 시절 799/1051/1087px였다.
@@ -563,7 +566,7 @@ export default function Hero() {
               <div
                 key={statementKey}
                 id="hero-headline"
-                className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75]"
+                className="font-display-kr text-display-hero font-normal [--text-scale:0.85] lg:[--text-scale:0.75] min-[1920px]:col-start-2 min-[1920px]:row-start-1"
               >
                 {statement.map((line, i) => (
                   <span
@@ -603,7 +606,7 @@ export default function Hero() {
                   accent는 한 자리만 쓴다: PROJECT가 틴트, CONTACT는 헤어라인(§13.8) */}
               {/* 진입에서 사진·STACK과 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
                   마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
-              <div id="hero-cta" className="flex flex-wrap gap-4">
+              <div id="hero-cta" className="flex flex-wrap gap-4 min-[1920px]:col-start-2 min-[1920px]:row-start-2">
                 <a
                   href="#work"
                   onClick={(event) => jump(event, "#work")}
