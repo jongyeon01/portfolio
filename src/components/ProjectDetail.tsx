@@ -188,13 +188,25 @@ export default function ProjectDetail({ project }: { project: Project }) {
           않았다. 브레이크포인트는 lg(1024) 하나 — 그 아래는 1열로 흐른다 */}
       <div className="mt-24 grid gap-x-16 gap-y-16 lg:grid-cols-12">
         <div className="max-w-[62ch] lg:col-span-8">
-          {/* 블록 = 소제목 + 문단. data-para는 블록에 — 둘이 한 덩어리로 뜬다 */}
+          {/* 섹션 = h2 + 항목(h3 선택 + 글머리 목록). data-para는 섹션에 — 한 덩어리로 뜬다 */}
           {project.body.map((block) => (
             <section key={block.title} data-para className="mt-16 first:mt-0">
               <h2 className="font-display text-lead text-text">{block.title}</h2>
-              <p className="mt-4 text-pretty text-body text-text">
-                {block.content}
-              </p>
+              {block.items.map((item, i) => (
+                <div key={item.heading ?? i} className="mt-6">
+                  {item.heading && (
+                    <h3 className="text-pretty text-body font-semibold text-text">
+                      {item.heading}
+                    </h3>
+                  )}
+                  {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty text-body text-text marker:text-text-muted first:mt-0">
+                    {item.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           ))}
         </div>
