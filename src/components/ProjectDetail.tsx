@@ -188,14 +188,14 @@ export default function ProjectDetail({ project }: { project: Project }) {
           않았다. 브레이크포인트는 lg(1024) 하나 — 그 아래는 1열로 흐른다 */}
       <div className="mt-24 grid gap-x-16 gap-y-16 lg:grid-cols-12">
         <div className="max-w-[62ch] lg:col-span-8">
-          {project.body.map((paragraph) => (
-            <p
-              key={paragraph}
-              data-para
-              className="mt-10 text-pretty text-body text-text first:mt-0"
-            >
-              {paragraph}
-            </p>
+          {/* 블록 = 소제목 + 문단. data-para는 블록에 — 둘이 한 덩어리로 뜬다 */}
+          {project.body.map((block) => (
+            <section key={block.title} data-para className="mt-16 first:mt-0">
+              <h2 className="font-display text-lead text-text">{block.title}</h2>
+              <p className="mt-4 text-pretty text-body text-text">
+                {block.content}
+              </p>
+            </section>
           ))}
         </div>
 
