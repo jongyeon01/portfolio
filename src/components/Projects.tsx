@@ -3,9 +3,13 @@
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FiArrowRight } from "react-icons/fi";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { isReturning, landOnList, rememberRow, wipeToDetail } from "@/lib/flip-route";
+import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
+import { Badge } from "@/components/ui/badge";
+import { linkIcons } from "@/components/ProjectDetail";
 import { projects } from "@/data/projects";
 
 /**
@@ -23,7 +27,8 @@ export default function Projects() {
   // 행 클릭 — 복귀용 행 위치를 기록하고, 판으로 덮은 뒤 이동한다
   function openDetail(event: MouseEvent<HTMLAnchorElement>) {
     const link = event.currentTarget;
-    const frame = link.querySelector<HTMLElement>("[data-frame]");
+    // 덮개 링크는 프레임을 품지 않는다 — 행에서 찾는다
+    const frame = link.closest("[data-row]")?.querySelector<HTMLElement>("[data-frame]");
     if (!frame) return;
     rememberRow(frame);
     // 중클릭·modifier는 새 탭 — 브라우저에 그대로 넘긴다
@@ -157,6 +162,11 @@ export default function Projects() {
 
         // 이 섹션의 다른 연출 축: flip-route의 두 방향 전환
 
+        // Live·GitHub 밑줄 hover(AccentLink 규격)
+        const listeners = new AbortController();
+        wireUnderlines(el, listeners.signal);
+        return () => listeners.abort();
+
       });
 
       return () => mm.revert();
@@ -193,92 +203,138 @@ export default function Projects() {
         PROJECT
       </h2>
 
-      {/* **Editorial Case Study(2026-11-04, 사용자 요청)** — 행마다 큰 사진 옆에
-          메타·제목·개요·문제/해결/성과를 늘 노출해 스크롤만으로 핵심이 읽힌다.
-          lg 이상: 1행 사진 7fr | 머리(메타·제목·개요) 5fr, 2행 문제·해결·성과 전폭
-          3열. lg 미만: DOM 순서대로 머리 → 사진 → 요약 — 제목이 사진보다
-          위라는 2026-08-09 판단이 그대로 산다.
+      {/* **Editorial Case Study(2026-11-04, 사용자 와이어프레임)** — 행마다
+          lg 이상: 위 사진 11fr | 제목·설명·기간·역할 → 핵심 기술·링크(9fr),
+          구분선 아래 문제·해결·결과 전폭 3열. 사진은 오른쪽 두 덩어리(머리·
+          기술/링크)를 가로지른다. lg 미만은 DOM 순서 = 제목·설명·메타 → 사진 →
+          문제·해결·결과 → 기술·링크(구성안 모바일 순서). 제목이 사진보다 위라는
+          2026-08-09 판단도 그대로 산다.
           lg 이상은 사진이 상세 히어로보다 작아 복귀가 축소 비행이고, 미만은
           같은 크기라 거리 0이다(flip-route의 sameSize 판정).
           data-row에는 slug를 싣는다 — 복귀 클론이 이 값으로 착지 행을 찾는다 */}
       {/* 라벨 → 첫 행은 mt-8(32px, 사용자 지정). mt-32(128px)이던 시절엔 행 사이 간격과
           같아 라벨이 목록과 떨어진 별개 덩어리로 읽혔다(2026-10-29 사용자 제보) */}
-      <ul className="mt-8 flex flex-col gap-y-32">
+      <ul className="mt-8 flex flex-col gap-y-24">
         {projects.map((project) => (
-          <li key={project.slug} data-row={project.slug}>
-            {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
-                active는 터치용 press 피드백이다(§1 Response) */}
+          // relative — 덮개 링크의 기준. press 피드백은 덮개가 눌릴 때만(외부 링크 제외).
+          // lg는 gap-y-0 — 머리 두 덩어리 사이·문제/해결/결과 위 간격을 각자 마진으로 준다.
+          // 행 사이 구분선 = li 자신의 border-t(첫 행 제외, 위 gap-24 · 아래 pt-24 대칭)
+          <li
+            key={project.slug}
+            data-row={project.slug}
+            className="group relative grid grid-cols-1 gap-y-10 border-t border-border pt-24 first:border-t-0 first:pt-10 has-[[data-row-link]:active]:opacity-70 lg:grid-cols-[11fr_9fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16 lg:gap-y-0"
+          >
+            {/* 덮개 링크 — 행 어디를 눌러도 상세로 간다(§13.6). 행 전체를 <Link>로
+                감싸면 안에 Live·GitHub <a>를 둘 수 없다(중첩 링크 금지).
+                ::after(stretched link)로 만들지 않는다 — 진입 트윈이 h3에
+                transform을 남겨 포함 블록이 h3로 줄어든다. 첫 자식이라 Tab에서
+                외부 링크보다 먼저 잡히고, z-1로 뒤에 오는 프레임(relative)·
+                트윈된 줄 위에 선다(외부 링크 줄만 z-10) */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={openDetail}
-              className="group grid grid-cols-1 gap-y-10 pt-10 active:opacity-70 lg:grid-cols-[7fr_5fr] lg:gap-x-16 lg:gap-y-16"
-            >
-              {/* ① 머리 — 메타 표 + 제목 + 개요.
-                  모든 [data-line]은 overflow-hidden 래퍼 안에서 왼쪽에서 밀려든다.
-                  간격은 래퍼가 갖는다(안쪽에 두면 transform에 딸려 다닌다).
-                  opacity가 아니라 overflow로 숨겨 포커스가 살아 있다 */}
-              <div className="lg:col-start-2 lg:row-start-1">
-                <dl className="font-mono text-meta">
-                  {[
-                    ["PERIOD", `${project.period.start} – ${project.period.end ?? "현재"}`],
-                    ["ROLE", project.role],
-                  ].map(([term, value]) => (
-                    <div key={term} className="overflow-hidden">
-                      {/* 선이 줄과 함께 밀려들어 와이프처럼 그어진다 */}
-                      <div data-line className="flex gap-6 border-t border-border py-2.5">
-                        <dt className="w-24 shrink-0 text-text-muted">{term}</dt>
-                        <dd className="text-text">{value}</dd>
-                      </div>
-                    </div>
+              data-row-link
+              aria-label={`${project.title} 상세 보기`}
+              className="absolute inset-0 z-1 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent"
+            />
+
+            {/* ① 머리 — 제목 → 제품 설명 → 기간 · 역할.
+                모든 [data-line]은 overflow-hidden 래퍼 안에서 왼쪽에서 밀려든다.
+                간격은 래퍼가 갖는다(안쪽에 두면 transform에 딸려 다닌다).
+                opacity가 아니라 overflow로 숨겨 포커스가 살아 있다 */}
+            <div className="lg:col-start-2 lg:row-start-1">
+              <div className="overflow-hidden">
+                {/* 섹션 라벨이 h2라 항목 제목은 h3다. 마스크가 overflow:hidden이라
+                    hover transform 대신 색만 바꾼다 */}
+                <h3
+                  data-line
+                  data-title
+                  className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
+                >
+                  {project.title}
+                </h3>
+              </div>
+              <div className="mt-5 overflow-hidden">
+                <p data-line className="max-w-[52ch] text-pretty break-keep text-lead text-text">
+                  {project.overview}
+                </p>
+              </div>
+              <div className="mt-5 overflow-hidden">
+                <p data-line className="font-mono text-meta text-text-muted">
+                  {`${project.period.start} – ${project.period.end ?? "현재"} · ${project.role}`}
+                </p>
+              </div>
+            </div>
+
+            {/* ② 사진 — 오른쪽 머리·기술/링크 두 행을 가로지른다(11fr ≈ 55%).
+                self-start로 16:9를 지킨다(stretch면 텍스트 열 높이에 끌린다) */}
+            <ProjectImage
+              project={project}
+              wipe
+              className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start"
+            />
+
+            {/* ③ 문제·해결·결과 — 사진 아래 전폭 3열(md부터) */}
+            <dl className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:col-span-2 lg:row-start-3 lg:mt-16">
+              {(
+                [
+                  ["문제", project.summary.problem],
+                  ["해결", project.summary.solution],
+                  ["결과", project.summary.result],
+                ] as const
+              ).map(([term, value]) => (
+                <div key={term} className="overflow-hidden">
+                  <div data-line>
+                    <dt className="font-sans text-meta tracking-normal text-text-muted">{term}</dt>
+                    <dd className="mt-3 max-w-[52ch] text-pretty break-keep text-body text-text">
+                      {value}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+
+            {/* ④ 핵심 기술 · 링크 — lg 이상은 머리 아래(사진 옆 2행), 미만은 맨 끝 */}
+            <div className="lg:col-start-2 lg:row-start-2 lg:pt-8">
+              {/* 핵심 기술 — stack 앞 4개(데이터 순서가 곧 우선순위).
+                  배지가 inline-block이라 li에 flex(디센더 틈 방지) */}
+              <div className="overflow-hidden">
+                <ul data-line className="flex flex-wrap gap-2">
+                  {project.stack.slice(0, 4).map((tag) => (
+                    <li key={tag} className="flex">
+                      <Badge>{tag}</Badge>
+                    </li>
                   ))}
-                </dl>
-                <div className="mt-6 overflow-hidden">
-                  {/* 섹션 라벨이 h2라 항목 제목은 h3다. 마스크가 overflow:hidden이라
-                      hover transform 대신 색만 바꾼다 */}
-                  <h3
-                    data-line
-                    data-title
-                    className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
-                  >
-                    {project.title}
-                  </h3>
-                </div>
-                {/* 개요 — 레퍼런스의 큰 헤드라인 문장 자리 */}
-                <div className="mt-8 overflow-hidden">
-                  <p data-line className="max-w-[52ch] text-pretty break-keep text-lead text-text">
-                    {project.overview}
-                  </p>
-                </div>
+                </ul>
               </div>
 
-              {/* ② 사진 — self-start로 16:9를 지킨다(stretch면 머리 열 높이에 끌린다) */}
-              <ProjectImage
-                project={project}
-                wipe
-                className="lg:col-start-1 lg:row-start-1 lg:self-start"
-              />
-
-              {/* ③ 문제·해결·성과 — md 이상 전폭 3열. 5fr 열에 세로로 쌓았더니
-                  1440에서 텍스트 열(594px)이 사진(402px)보다 길어 사진 아래가 비었다 */}
-              <dl className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8 lg:col-span-2 lg:row-start-2">
-                {(
-                  [
-                    ["PROBLEM", project.summary.problem],
-                    ["SOLUTION", project.summary.solution],
-                    ["RESULT", project.summary.result],
-                  ] as const
-                ).map(([term, value]) => (
-                  <div key={term} className="overflow-hidden">
-                    <div data-line className="border-t border-border pt-3">
-                      <dt className="font-mono text-meta text-text-muted">{term}</dt>
-                      <dd className="mt-2 max-w-[52ch] text-pretty break-keep text-body text-text">
-                        {value}
-                      </dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            </Link>
+              {/* 링크 — 상세 보기는 덮개 링크가 맡아 시각 표식만.
+                  z-10은 **이 래퍼**에 건다 — 안쪽 data-line은 진입 트윈의
+                  transform이 쌓임 맥락을 만들어 그 안의 z-10은 덮개를 못 넘는다
+                  (실측: Live 위 elementFromPoint가 덮개 링크). 래퍼 빈 자리는
+                  pointer-events-none으로 덮개에 통과시키고 외부 링크만 받는다 */}
+              <div className="pointer-events-none relative z-10 mt-6 overflow-hidden">
+                <div data-line className="flex flex-wrap items-center gap-x-8 gap-y-4 pb-1">
+                  <span
+                    aria-hidden
+                    className="inline-flex items-center gap-2 font-sans text-meta tracking-normal text-text transition-colors duration-200 group-hover:text-accent"
+                  >
+                    상세 보기 <FiArrowRight />
+                  </span>
+                  {project.links.map((link) => {
+                    const Icon = linkIcons[link.label];
+                    return (
+                      <span key={link.label} className="pointer-events-auto">
+                        <AccentLink href={link.href} external>
+                          <Icon aria-hidden />
+                          {link.label}
+                        </AccentLink>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
