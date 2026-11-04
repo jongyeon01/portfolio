@@ -54,6 +54,9 @@ export const resumeUrl = "https://resume-gold-seven-74.vercel.app/";
 export const workStatus = { open: true, label: "OPEN TO WORK — 즉시 합류 가능" } as const;
 // export const workStatus = { open: false, label: "NOT OPEN TO WORK — 아직 구직 중이 아닙니다" } as const;
 
+// Hero 하단 STACK — 주 기술스택. 프로젝트 stack과 별개다(2026-11-04 분리)
+export const skills = ["NEXT.JS", "TYPESCRIPT", "TAILWINDCSS", "SHADCN/UI"];
+
 // 제목 바로 아래 초대 문구 — 행동(COPY EMAIL) 전에 읽는 판단 재료
 export const contactTagline = "협업 · 프로젝트 문의 · 커피챗 환영합니다";
 
