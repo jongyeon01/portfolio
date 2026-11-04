@@ -1,8 +1,8 @@
 // 값은 전부 실데이터다(링크·썸네일·개요·body).
 // 썸네일은 7MB대 원본 JPG다 — unoptimized라 그대로 나가니 webp 최적화가 남았다.
 //
-// 메인 목록은 period·title·thumbnail만 쓴다(R8, §13.6).
-// 나머지는 전부 상세 페이지(§6.4) 전용이다.
+// 메인 목록은 period·role·title·thumbnail·overview·summary를 쓴다
+// (2026-11-04 Editorial Case Study 전환으로 R8 확대). stack·body·links는 상세 전용.
 
 export type Project = {
   slug: string;
@@ -15,6 +15,8 @@ export type Project = {
    *  Phase 4의 Flip 전환에서 이미지가 튀지 않는다(§6.2) */
   thumbnail: string;
   overview: string;
+  /** 목록 케이스 요약 — 사진 옆에 늘 노출(문제·해결·성과 한 줄씩) */
+  summary: { problem: string; solution: string; result: string };
   /** 상세 본문 — 섹션 제목(h2) 아래 항목들.
    *  항목 = 소항목 제목(h3, 선택) + 글머리 목록 */
   body: {
@@ -46,6 +48,13 @@ export const projects: Project[] = [
     thumbnail: "/thumbnail-stackd.jpg",
     overview:
       "AI 에이전트로 일하는 방식(상황, 단계, 도구)을 카드 한 장과 상세 페이지로 만들어 공유하고, 갤러리에서 다른 개발자의 예시를 보는 서비스",
+    // 초안 — body에서 뽑은 문장. 사용자가 교체 예정
+    summary: {
+      problem: "AI 도구 이름은 다들 알지만, 실제로 어떤 순서로 엮어 쓰는지는 보이지 않습니다.",
+      solution:
+        "도구 목록 카드를 '상황 + 순서 있는 워크플로우' 카드로 다시 설계하고, 예시가 모이는 갤러리를 서비스의 핵심으로 뒀습니다.",
+      result: "함수 리전을 서울로 옮겨 TTFB를 574~1,402ms에서 133~138ms로 줄였습니다.",
+    },
     body: [
       {
         title: "왜 만들었나",
@@ -122,6 +131,13 @@ export const projects: Project[] = [
     thumbnail: "/thumbnail-scored.jpg",
     overview:
       "터미널에서 명령어 한 줄을 실행하면 그날의 Claude Code 사용 기록을 스탯 카드와 등급으로 정리해 주는 서비스",
+    // 초안 — body에서 뽑은 문장. 사용자가 교체 예정
+    summary: {
+      problem: "대화를 이어 하면 기록이 새 로그 파일로 복제되어, 파일 수를 세면 사용량이 부풀었습니다.",
+      solution: "프롬프트 고유 ID로 중복을 거르고, 다른 파일에 포함되는 파일은 세션 수에서 뺐습니다.",
+      result:
+        "집계 결과는 서버로 가지 않는 URL # 뒤에 싣고, 주소·오류 리포트·분석 도구로 새는 경로까지 막았습니다.",
+    },
     body: [
       {
         title: "왜 만들었나",

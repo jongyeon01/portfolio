@@ -9,7 +9,7 @@ import ProjectImage from "@/components/ProjectImage";
 import { projects } from "@/data/projects";
 
 /**
- * Projects (§6.2) — 카드 그리드(md 이상 2열, 미만 1열, 2026-11-01). 수평 핀
+ * Projects (§6.2) — Editorial Case Study 행 목록(2026-11-04). 수평 핀
  * 트랙은 채택하지 않는다 — 세로로 흐르면 모바일 스크롤 충돌(K4)·핀 중첩(K8)·
  * 트랙 x 미갱신(K15)이 소멸하고 프로젝트 수와 무관하게 행만 늘어난다.
  *
@@ -145,6 +145,10 @@ export default function Projects() {
             },
             0.12,
           );
+          // 다 빠진 판은 끈다 — 프레임 폭이 소수점(fr 열)이면 경계 픽셀에
+          // 판이 반쯤 걸쳐 오른쪽 끝에 주황 실선 1px이 남았다(실측 1024: 프레임
+          // 500.27px). 다시 덮을 때는 wipeToDetail이 opacity 1로 켠다
+          tl.set(wipe, { opacity: 0 });
 
           // 복귀 착지 중에는 목적지가 멈춰 있어야 한다(P34). 프레임 박스는
           // 안 움직여도 판이 덮은 채면 클론을 걷는 순간 오렌지가 사라진다
@@ -189,73 +193,91 @@ export default function Projects() {
         PROJECT
       </h2>
 
-      {/* 그리드(2026-11-01, 사용자 요청) — md(768)부터 2열, 그 아래 1열.
-          1열이면 카드가 상세 히어로와 같은 크기라 복귀 비행 거리가 0이고,
-          2열이면 flip-route가 전폭 클론을 반폭 카드로 축소 비행시킨다.
-          세로 간격은 예전 행 간격(mt-32)을 gap으로 옮겼다.
-          data-row에는 slug를 싣는다 — 상세에서 돌아온 클론이 이 값으로
-          착지할 행을 찾는다(landOnList). [data-row] 셀렉터는 그대로 산다 */}
+      {/* **Editorial Case Study(2026-11-04, 사용자 요청)** — 행마다 큰 사진 옆에
+          메타·제목·개요·문제/해결/성과를 늘 노출해 스크롤만으로 핵심이 읽힌다.
+          lg 이상: 1행 사진 7fr | 머리(메타·제목·개요) 5fr, 2행 문제·해결·성과 전폭
+          3열. lg 미만: DOM 순서대로 머리 → 사진 → 요약 — 제목이 사진보다
+          위라는 2026-08-09 판단이 그대로 산다.
+          lg 이상은 사진이 상세 히어로보다 작아 복귀가 축소 비행이고, 미만은
+          같은 크기라 거리 0이다(flip-route의 sameSize 판정).
+          data-row에는 slug를 싣는다 — 복귀 클론이 이 값으로 착지 행을 찾는다 */}
       {/* 라벨 → 첫 행은 mt-8(32px, 사용자 지정). mt-32(128px)이던 시절엔 행 사이 간격과
           같아 라벨이 목록과 떨어진 별개 덩어리로 읽혔다(2026-10-29 사용자 제보) */}
-      <ul className="mt-8 grid grid-cols-1 gap-y-32 md:grid-cols-2 md:gap-x-10">
+      <ul className="mt-8 flex flex-col gap-y-32">
         {projects.map((project) => (
           <li key={project.slug} data-row={project.slug}>
             {/* 행 전체가 링크 — 어디를 눌러도 상세로 간다(§13.6).
-                active는 터치용 press 피드백이다 — 터치에는 hover가 없어
-                누른 표시가 따로 필요하다(§1 Response) */}
-            {/* 행 구분선(border-t)은 제거했다(2026-10-29, 사용자 판단 — 선 없는
-                흐름이 낫다). 되살리려면 className에 border-t border-border를 더한다 */}
+                active는 터치용 press 피드백이다(§1 Response) */}
             <Link
               href={`/projects/${project.slug}`}
               onClick={openDetail}
-              className="group block pt-10 active:opacity-70"
+              className="group grid grid-cols-1 gap-y-10 pt-10 active:opacity-70 lg:grid-cols-[7fr_5fr] lg:gap-x-16 lg:gap-y-16"
             >
-              {/* **기간·제목이 이미지보다 위다(2026-08-09, 사용자 판단).**
-                  아래에 매달아 두면 726px 이미지가 화면을 다 먹는 동안 이름이
-                  보이지 않는다 — 1440×720에서 행 상단을 화면 top에 맞추면 제목
-                  하단이 870px로 **접힘 밖 150px**이었다(실측. 900 높이에서도
-                  여백이 31px뿐이라 아슬했다). 위로 올리면 어느 높이에서든 이름과
-                  사진이 함께 선다(그리드 전환 뒤에도 사용자 판단으로 유지). 이미지
-                  비율(16:9)은 그대로다 — 상세 히어로와 비율이 같아야 복귀 축소
-                  비행이 균일 scale 하나로 맞는다(flip-route).
-                  uppercase를 걸지 않는다: 이 문자열은 숫자와 한글('현재')뿐이라
-                  대문자 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
-              {/* 마스크 래퍼 — 진입이 왼쪽에서 밀려들어오는 통로다.
-                  간격(mt-4)은 래퍼가 갖는다: 안쪽에 두면 transform 대상과 같은
-                  요소가 되어 마진이 이동에 딸려 다닌다.
-                  **opacity로 숨기지 않는 게 핵심이다** — 부모의 overflow가
-                  가리므로 안쪽 링크 텍스트가 포커스 가능한 채로 남는다(§접근성).
-                  h2에 hover transform을 걸지 않는 이유는 그대로다: 이 마스크가
-                  overflow:hidden이라 가로로 밀면 글자가 잘린다. 색만 바꾼다 */}
-              <div className="overflow-hidden">
-                <p
-                  data-line
-                  className="font-mono text-meta text-text-muted transition-colors duration-200 group-hover:text-text"
-                >
-                  {`${project.period.start} – ${project.period.end ?? "현재"}`}
-                </p>
+              {/* ① 머리 — 메타 표 + 제목 + 개요.
+                  모든 [data-line]은 overflow-hidden 래퍼 안에서 왼쪽에서 밀려든다.
+                  간격은 래퍼가 갖는다(안쪽에 두면 transform에 딸려 다닌다).
+                  opacity가 아니라 overflow로 숨겨 포커스가 살아 있다 */}
+              <div className="lg:col-start-2 lg:row-start-1">
+                <dl className="font-mono text-meta">
+                  {[
+                    ["PERIOD", `${project.period.start} – ${project.period.end ?? "현재"}`],
+                    ["ROLE", project.role],
+                  ].map(([term, value]) => (
+                    <div key={term} className="overflow-hidden">
+                      {/* 선이 줄과 함께 밀려들어 와이프처럼 그어진다 */}
+                      <div data-line className="flex gap-6 border-t border-border py-2.5">
+                        <dt className="w-24 shrink-0 text-text-muted">{term}</dt>
+                        <dd className="text-text">{value}</dd>
+                      </div>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-6 overflow-hidden">
+                  {/* 섹션 라벨이 h2라 항목 제목은 h3다. 마스크가 overflow:hidden이라
+                      hover transform 대신 색만 바꾼다 */}
+                  <h3
+                    data-line
+                    data-title
+                    className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
+                  >
+                    {project.title}
+                  </h3>
+                </div>
+                {/* 개요 — 레퍼런스의 큰 헤드라인 문장 자리 */}
+                <div className="mt-8 overflow-hidden">
+                  <p data-line className="max-w-[52ch] text-pretty break-keep text-lead text-text">
+                    {project.overview}
+                  </p>
+                </div>
               </div>
-              <div className="mt-4 overflow-hidden">
-                {/* 섹션 라벨이 h2가 됐으므로 개별 항목은 h3다 — 같은 레벨로
-                    두면 목록 전체가 섹션과 형제가 되어 계층이 평평해진다.
-                    GSAP은 data-line·data-title로 잡아 태그와 무관하다 */}
-                <h3
-                  data-line
-                  data-title
-                  className="font-display text-display-item uppercase transition-colors duration-200 group-hover:text-accent"
-                >
-                  {project.title}
-                </h3>
-              </div>
-              {/* mt-6 — 제목이 이 사진을 가리키는 관계라 붙여 둔다.
-                  호버 밝기(opacity 0.85 → 1)는 제거했다(2026-11-01, 사용자 요청) */}
-              {/* wipe — 목록만 accent 판을 갖는다. 상세에 주면 걷을 트윈이
-                  없어 판이 사진을 영영 덮는다(ProjectImage) */}
+
+              {/* ② 사진 — self-start로 16:9를 지킨다(stretch면 머리 열 높이에 끌린다) */}
               <ProjectImage
                 project={project}
                 wipe
-                className="mt-6"
+                className="lg:col-start-1 lg:row-start-1 lg:self-start"
               />
+
+              {/* ③ 문제·해결·성과 — md 이상 전폭 3열. 5fr 열에 세로로 쌓았더니
+                  1440에서 텍스트 열(594px)이 사진(402px)보다 길어 사진 아래가 비었다 */}
+              <dl className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8 lg:col-span-2 lg:row-start-2">
+                {(
+                  [
+                    ["PROBLEM", project.summary.problem],
+                    ["SOLUTION", project.summary.solution],
+                    ["RESULT", project.summary.result],
+                  ] as const
+                ).map(([term, value]) => (
+                  <div key={term} className="overflow-hidden">
+                    <div data-line className="border-t border-border pt-3">
+                      <dt className="font-mono text-meta text-text-muted">{term}</dt>
+                      <dd className="mt-2 max-w-[52ch] text-pretty break-keep text-body text-text">
+                        {value}
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
             </Link>
           </li>
         ))}
