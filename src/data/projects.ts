@@ -30,7 +30,7 @@ export const projects: Project[] = [
   {
     slug: "stackd",
     title: "stackd",
-    period: { start: "2026.08", end: "2026.09" },
+    period: { start: "2026.08.12", end: "2026.09.10" },
     role: "SOLO",
     stack: [
       "Next.js 16 (App Router)",
@@ -135,8 +135,7 @@ export const projects: Project[] = [
     summary: {
       problem: "대화를 이어 하면 기록이 새 로그 파일로 복제되어, 파일 수를 세면 사용량이 부풀었습니다.",
       solution: "프롬프트 고유 ID로 중복을 거르고, 다른 파일에 포함되는 파일은 세션 수에서 뺐습니다.",
-      result:
-        "집계 결과는 서버로 가지 않는 URL # 뒤에 싣고, 주소·오류 리포트·분석 도구로 새는 경로까지 막았습니다.",
+      result: "집계 결과는 서버로 가지 않는 URL # 뒤에 싣고, 주소·오류 리포트·분석 도구로 새는 경로까지 막았습니다.",
     },
     body: [
       {
