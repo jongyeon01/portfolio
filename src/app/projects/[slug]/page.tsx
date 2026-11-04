@@ -55,5 +55,6 @@ export default async function ProjectPage({
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
-  return <ProjectDetail project={project} />;
+  // key — 상세 → 상세(다음 프로젝트) 이동에서 컴포넌트를 갈아끼워 useGSAP을 새로 돌린다
+  return <ProjectDetail key={project.slug} project={project} />;
 }

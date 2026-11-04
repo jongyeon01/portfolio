@@ -3,18 +3,18 @@
 import { useRef, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiExternalLink } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
-import type { Project } from "@/data/projects";
+import { projects, type Project } from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
 // 누락 시 렌더에서 터지지 않고 빌드가 깨지게 한다 (Contact.tsx와 같은 패턴)
-const linkIcons: Record<Project["links"][number]["label"], IconType> = {
+export const linkIcons: Record<Project["links"][number]["label"], IconType> = {
   Live: FiExternalLink,
   Repository: FaGithub,
 };
@@ -33,6 +33,8 @@ export default function ProjectDetail({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
   const router = useRouter();
   const period = `${project.period.start} – ${project.period.end ?? "현재"}`;
+  // 하단 '다음 프로젝트' — 마지막이면 처음으로 돈다
+  const next = projects[(projects.findIndex((p) => p.slug === project.slug) + 1) % projects.length];
 
   // 뒤로 가기 — 히어로를 띄운 채 목록의 제 행으로 돌려보낸다(§7 공간 일관성:
   // 들어온 길로 나간다). 목록 진입과 같은 modifier·중클릭 방어를 쓴다
@@ -163,7 +165,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         {/* uppercase 없음 — period에 한글('현재')이 섞이고 role·stack은 데이터가
             이미 대문자라, 변환이 한 글자도 바꾸지 않는 죽은 선언이었다 */}
         <p data-meta className="font-mono text-meta text-text-muted">
-          {[period, project.role, ...project.stack].join(" · ")}
+          {[period, project.role].join(" · ")}
         </p>
         {/* text-balance — 제목이 두 줄로 넘어갈 때 마지막 줄에 단어 하나만
             남는 고아를 막는다(짧은 제목에서는 아무 일도 하지 않는다) */}
@@ -179,30 +181,81 @@ export default function ProjectDetail({ project }: { project: Project }) {
         {/* 읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
             AA는 넘지만 AAA에 못 미쳐 긴 글에서 눈이 빨리 지친다.
             muted는 메타(기간·스택)에만 남긴다 */}
-        <p data-lead className="mt-10 max-w-[52ch] text-pretty text-lead text-text">
+        <p data-lead className="mt-10 max-w-[52ch] text-pretty break-keep text-lead text-text">
           {project.overview}
         </p>
+
+        {/* 스택·링크는 머리에 둔다(구성안 — 상단 요약에 Live·GitHub).
+            목록 의미는 <li>가, 표식 규격은 Badge가 갖는다(§13.8). <li>의 flex는
+            배지가 inline-block이라 남는 디센더 틈(실측 li 27 대 배지 25)을 없앤다 */}
+        <ul className="mt-10 flex flex-wrap gap-2">
+          {project.stack.map((tag) => (
+            <li key={tag} className="flex">
+              <Badge>{tag}</Badge>
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-6">
+          {project.links.map((link) => {
+            const Icon = linkIcons[link.label];
+            return (
+              <li key={link.label}>
+                <AccentLink href={link.href} external>
+                  <Icon aria-hidden />
+                  {link.label}
+                </AccentLink>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      {/* 본문은 왼쪽 8열, 스택·링크는 오른쪽 4열.
-          한 컬럼이던 시절 1440에서 오른쪽 45%가 빈 검정이었다 — 본문이
-          62ch에서 끊기는데 컨테이너는 120rem이라 남는 폭이 아무 일도 하지
-          않았다. 브레이크포인트는 lg(1024) 하나 — 그 아래는 1열로 흐른다 */}
-      <div className="mt-24 grid gap-x-16 gap-y-16 lg:grid-cols-12">
-        <div className="max-w-[62ch] lg:col-span-8">
-          {/* 섹션 = h2 + 항목(h3 선택 + 글머리 목록). data-para는 섹션에 — 한 덩어리로 뜬다 */}
-          {project.body.map((block) => (
-            <section key={block.title} data-para className="mt-16 first:mt-0">
-              <h2 className="font-display text-lead text-text">{block.title}</h2>
-              {block.items.map((item, i) => (
-                <div key={item.heading ?? i} className="mt-6">
+      {/* 목차 3열 + 본문 9열(lg). 목차는 데스크톱에서 옆에 고정(sticky — 상세는
+          스무더가 없는 네이티브 스크롤이라 산다), 그 아래는 본문 위 가로 이동
+          링크로 흐른다 — 마크업 하나. 해시는 layout 인라인 스크립트가 지운다
+          (replaceState라 스크롤은 그대로 남는다) */}
+      <div className="mt-24 grid gap-x-16 gap-y-12 lg:grid-cols-12">
+        <nav aria-label="목차" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
+          <ol className="flex flex-wrap gap-x-6 gap-y-3 lg:flex-col lg:gap-y-4">
+            {project.body.map((block, i) => (
+              <li key={block.title}>
+                <a
+                  href={`#part-${i + 1}`}
+                  className="flex gap-3 font-mono text-meta text-text-muted transition-colors duration-200 hover:text-accent active:opacity-70"
+                >
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  {/* 한글 제목은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
+                  <span className="font-sans tracking-normal text-text">{block.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="max-w-[62ch] lg:col-span-9">
+          {/* 장 = 번호 + h2 + 항목(h3 선택 + 글머리). 구분선으로 장을 나눈다.
+              scroll-mt — 목차로 건너뛰면 장 머리가 화면 top에 붙지 않게.
+              data-para는 장에 — 한 덩어리로 뜬다 */}
+          {project.body.map((block, i) => (
+            <section
+              key={block.title}
+              id={`part-${i + 1}`}
+              data-para
+              className="mt-16 scroll-mt-24 border-t border-border pt-10 first:mt-0"
+            >
+              <p className="font-mono text-meta text-text-muted">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h2 className="mt-3 font-display text-lead text-text">{block.title}</h2>
+              {block.items.map((item, j) => (
+                <div key={item.heading ?? j} className="mt-6">
                   {item.heading && (
                     <h3 className="text-pretty text-body font-semibold text-text">
                       {item.heading}
                     </h3>
                   )}
                   {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty text-body text-text marker:text-text-muted first:mt-0">
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
                     {item.points.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
@@ -212,47 +265,22 @@ export default function ProjectDetail({ project }: { project: Project }) {
             </section>
           ))}
         </div>
-
-        <div className="lg:col-span-4">
-          {/* 목록 의미는 <li>가, 표식 규격은 Badge가 갖는다 — 배지가 <li>를
-              겸하면 스택이 목록이라는 정보가 마크업에서 사라진다(§13.8).
-              <li>의 flex는 장식이 아니다: 배지가 inline-block이라 <li> 안에서
-              베이스라인에 앉고 디센더 공간이 2px 남는다(실측 li 27 대 배지 25).
-              변환 전에는 <li> 자신이 배지라 없던 틈이다 */}
-          <ul className="flex flex-wrap gap-2">
-            {project.stack.map((tag) => (
-              <li key={tag} className="flex">
-                <Badge>{tag}</Badge>
-              </li>
-            ))}
-          </ul>
-
-          <ul className="mt-10 flex flex-wrap gap-x-10 gap-y-6">
-            {project.links.map((link) => {
-              const Icon = linkIcons[link.label];
-              return (
-                <li key={link.label}>
-                  <AccentLink href={link.href} external>
-                    <Icon aria-hidden />
-                    {link.label}
-                  </AccentLink>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </div>
 
-      {/* router.back()이 아니라 링크 — 상세로 직접 진입한 방문자에게
-          back()은 사이트 밖으로 나간다(§6.4).
-          상단에도 같은 링크가 있지만 그건 흐름 밖이라 스크롤하면 사라진다 —
-          본문 끝에서 나가는 경로는 여기가 맡는다. 위 그리드와 128px을 벌려
-          "본문이 끝났다"를 간격으로 말한다(96px 균등이면 구획이 안 갈린다) */}
-      <div className="mt-32">
+      {/* 하단 — 목록으로 / 다음 프로젝트(구성안). router.back()이 아니라 링크:
+          직접 진입한 방문자에게 back()은 사이트 밖으로 나간다(§6.4).
+          위 본문과 128px을 벌려 "본문이 끝났다"를 간격으로 말한다 */}
+      <div className="mt-32 flex flex-wrap items-center justify-between gap-6">
         <AccentLink href="/#work" onClick={backToList}>
           <FiArrowLeft aria-hidden />
           PROJECT
         </AccentLink>
+        {next.slug !== project.slug && (
+          <AccentLink href={`/projects/${next.slug}`}>
+            NEXT · {next.title}
+            <FiArrowRight aria-hidden />
+          </AccentLink>
+        )}
       </div>
     </main>
   );
