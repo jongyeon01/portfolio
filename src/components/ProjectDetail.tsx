@@ -88,7 +88,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
               // 판보다 3% 짧게 — 두 모서리가 겹쳐 실틈이 드러나지 않게(목록과 같다)
               { clipPath: "inset(0% 0% 0% 0%)", duration: DUR.hero * 0.97, ease: EASE.settle },
               0,
-            );
+            )
+            // 다 빠진 판은 끈다 — 소수점 프레임 경계에 주황 실선이 남는다(목록과 같다)
+            .set(wipe, { opacity: 0 });
         }
 
         // 본문 문단은 **한 트리거에 stagger**로 묶는다. 문단마다 트리거를 걸면
