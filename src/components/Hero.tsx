@@ -13,18 +13,13 @@ import {
   EASE,
   STAGGER,
 } from "@/lib/gsap";
-import { profile, statement } from "@/data/profile";
-import { projects } from "@/data/projects";
+import { profile, skills, statement } from "@/data/profile";
 import { isReturning } from "@/lib/flip-route";
 import { buttonVariants } from "@/components/ui/button";
 
 // ScrambleText가 정착할 문자열과 마크업이 **같은 상수**여야 한다 —
 // 갈라 두면 스크램블이 끝난 뒤 다른 문자열로 굳는다
 const roleLine = `${profile.nameKo} — ${profile.role}`;
-
-// 하단 메타에 세울 스택 — projects에서 유도한다. 손으로 적으면 프로젝트를
-// 추가·수정할 때 조용히 어긋난다. Set으로 중복을 걷되 등장 순서는 지킨다
-const stack = [...new Set(projects.flatMap((project) => project.stack))];
 
 /**
  * role 라벨 양옆 장식 라인 — DrawSVG 전용이라 직접 작성한 SVG다(아이콘은
@@ -635,8 +630,8 @@ export default function Hero() {
         </div>
 
         {/* 하단 메타 — 비어 있던 아래쪽 모서리를 정보로 채운다. 새로 지어낸
-            문구가 아니라 projects의 stack을 모은 값이라 프로젝트를 고치면 따라
-            바뀐다. STACK 라벨을 붙이는 이유: 이름만 늘어놓으면 무엇의 목록인지
+            문구가 아니라 profile의 skills(주 기술스택 — 프로젝트 stack과
+            별개, 2026-11-04 분리)다. STACK 라벨을 붙이는 이유: 이름만 늘어놓으면 무엇의 목록인지
             읽는 사람이 추측해야 한다 */}
         {/* STACK도 위 묶음과 **같은 1.12**다(2026-08-10, 사용자 요청).
             값이 같다는 게 핵심이다: 두 층의 간격 변화는 (rA − rB) × scroll이라
@@ -668,7 +663,7 @@ export default function Hero() {
               밀려 한 목록이 아니라 서로 무관한 항목처럼 읽혔다. 같은 종류의
               나열은 붙여 두는 편이 맞다 */}
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-text-muted">
-            {stack.map((tag) => (
+            {skills.map((tag) => (
               <li key={tag}>{tag}</li>
             ))}
           </ul>
