@@ -204,7 +204,7 @@ src/
   components/  Hero(진입+깊이 패럴랙스+파편 스크럽+앵커 버튼+프로필 사진(1920 이상 헤드라인 왼쪽 흐름 / 미만 숨김),
                     RoleLine 동봉 / 핀·관통·커서 광원 없음)
                Projects(Editorial Case Study 행 — 사진 11fr | 제목·개요·기간역할·기술·링크, 아래 문제·해결·결과 3열, 덮개 링크, 와이프·복귀 착지)
-               ProjectDetail.tsx(상세 — 상단 복귀(absolute)+히어로 판 걷기+머리(메타·개요·스택·링크)+목차 3열(lg sticky)/본문 9열 번호 장+하단 목록·다음 프로젝트)
+               ProjectDetail.tsx(상세 — 상단 복귀(absolute)+히어로 판 걷기+머리(메타·개요·카테고리별 스택 dl·링크)+목차 3열(lg sticky)/본문 9열 번호 장+하단 목록·다음 프로젝트)
                Contact.tsx(1열 — 구직 오버라인(workStatus)·라벨·초대 문구·COPY EMAIL+RESUME·하단 행(링크/메타)
                            리빌 드리프트+[data-reveal] 5블록 스태거 / 마그네틱 제거·주소 미노출)
                AccentLink.tsx(메타 링크 + DrawSVG 밑줄 — Contact·상세 공용, wireUnderlines 동봉)
