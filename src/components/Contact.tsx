@@ -21,9 +21,8 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
 };
 
 /**
- * Contact — ScrollSmoother wrapper 바깥의 리빌 푸터(§5.3, §6.3).
- * position: fixed는 SmoothScroll의 isDesktop 분기가 클래스로 부여한다.
- * CSS 기본값은 static이라 모바일·reduced에서는 문서 흐름에 그대로 놓인다.
+ * Contact — 메인의 마지막 섹션. Project 뒤에 문서 흐름으로 이어진다
+ * (리빌 푸터는 2026-11-05 제거).
  *
  * **이메일 주소를 화면에 렌더하지 않는다(2026-08-10, 사용자 요청 —
  * 레퍼런스 manishkr.xyz).** 예전에는 주소 자체가 이 섹션의 디스플레이
@@ -72,32 +71,6 @@ export default function Contact() {
         const listeners = new AbortController();
         wireUnderlines(el, listeners.signal);
 
-        // 데스크톱만 푸터가 fixed고, 커튼이 걷히는 구간이 곧 스페이서다(§6.3).
-        // 모바일은 문서 흐름이라 푸터 자신이 트리거다 — 스페이서는 높이가 0이다
-        const spacer = ctx.conditions?.isDesktop
-          ? document.querySelector<HTMLElement>("#contact-spacer")
-          : null;
-        const trigger = spacer ?? el;
-
-        if (spacer) {
-          // 드리프트 — 고정 요소가 완전히 정지해 보이면 "멈춘 것"으로 읽힌다.
-          // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
-          gsap.fromTo(
-            el,
-            { y: 64 },
-            {
-              y: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: spacer,
-                start: "top bottom",
-                end: "bottom bottom",
-                scrub: true,
-              },
-            },
-          );
-        }
-
         // 마그네틱(커서 추종)은 제거했다(2026-08-12, 사용자 판단 — "산만하다").
         // 되살린다면 Observer + quickTo(x/y) 쌍이었고, 버튼 rect에서 걸린
         // transform을 빼고 재야 한다(자기 이동량 되먹임 방지) — git 이력 참조.
@@ -114,23 +87,20 @@ export default function Contact() {
         if (revealItems.length) {
           intro = gsap.timeline({
             scrollTrigger: {
-              trigger,
-              // 고정 푸터는 커튼 뒤에서 위부터 드러난다 — 스페이서가 뷰포트
-              // 70%에 닿을 때면 라벨이 막 나올 참이라 연출이 헛돌지 않는다.
-              // 문서 흐름인 모바일은 평소 진입선을 쓴다
-              start: spacer ? "top 70%" : "top 85%",
+              trigger: el,
+              start: "top 85%",
               once: true,
             },
           });
           intro.fromTo(
             revealItems,
-            { opacity: 0, y: 24 },
+            { opacity: 0, y: 12 },
             {
               opacity: 1,
               y: 0,
-              duration: DUR.base,
+              duration: DUR.reveal,
               ease: EASE.settle,
-              stagger: STAGGER.line,
+              stagger: STAGGER.reveal,
             },
           );
 
