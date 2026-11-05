@@ -2,7 +2,8 @@
 // 썸네일은 7MB대 원본 JPG다 — unoptimized라 그대로 나가니 webp 최적화가 남았다.
 //
 // 메인 목록은 period·role·title·thumbnail·overview·summary를 쓴다
-// (2026-11-04 Editorial Case Study 전환으로 R8 확대). stack·body·links는 상세 전용.
+// (2026-11-04 Editorial Case Study 전환으로 R8 확대). stack도 목록 전용(앞 4개),
+// techStack·body·links는 상세 전용.
 
 export type Project = {
   slug: string;
@@ -10,7 +11,10 @@ export type Project = {
   /** end를 비우면 진행 중 — `2025.03 – 현재`로 렌더된다 */
   period: { start: string; end?: string };
   role: string;
+  /** 홈 목록 핵심 기술 — 앞 4개만 렌더(순서가 우선순위) */
   stack: string[];
+  /** 상세 머리의 카테고리별 기술 스택 */
+  techStack: { category: string; items: string[] }[];
   /** 메인 목록의 대표 이미지이자 상세 히어로. 두 곳의 src가 같아야
    *  Phase 4의 Flip 전환에서 이미지가 튀지 않는다(§6.2) */
   thumbnail: string;
@@ -33,6 +37,31 @@ export const projects: Project[] = [
     period: { start: "2026.08.12", end: "2026.09.10" },
     role: "SOLO",
     stack: ["Next.js", "Supabase", "Vercel", "GSAP"],
+    techStack: [
+      {
+        category: "Frontend",
+        items: [
+          "Next.js 16 (App Router)",
+          "TypeScript",
+          "Tailwind CSS v4",
+          "shadcn/ui",
+          "GSAP",
+          "React ViewTransition",
+        ],
+      },
+      {
+        category: "Backend & Security",
+        items: ["Supabase", "PostgreSQL", "GitHub OAuth", "RLS"],
+      },
+      {
+        category: "Deployment & Monitoring",
+        items: ["Vercel", "Sentry"],
+      },
+      {
+        category: "Product Analytics",
+        items: ["GA4", "Microsoft Clarity"],
+      },
+    ],
     thumbnail: "/thumbnail-stackd.jpg",
     overview:
       "AI 에이전트로 일하는 방식(상황, 단계, 도구)을 카드 한 장과 상세 페이지로 만들어 공유하고, 갤러리에서 다른 개발자의 예시를 보는 서비스",
@@ -116,6 +145,14 @@ export const projects: Project[] = [
     period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["Next.js 16 (App Router)", "TypeScript", "Vercel"],
+    // 초안 — 예전 stack 목록에서 나눈 값. 사용자가 교체 예정
+    techStack: [
+      {
+        category: "Frontend",
+        items: ["Next.js 16 (App Router)", "TypeScript", "Tailwind CSS", "shadcn/ui"],
+      },
+      { category: "Deployment", items: ["Vercel"] },
+    ],
     thumbnail: "/thumbnail-scored.jpg",
     overview:
       "터미널에서 명령어 한 줄을 실행하면 그날의 Claude Code 사용 기록을 스탯 카드와 등급으로 정리해 주는 서비스",

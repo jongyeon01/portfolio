@@ -186,15 +186,29 @@ export default function ProjectDetail({ project }: { project: Project }) {
         </p>
 
         {/* 스택·링크는 머리에 둔다(구성안 — 상단 요약에 Live·GitHub).
-            목록 의미는 <li>가, 표식 규격은 Badge가 갖는다(§13.8). <li>의 flex는
-            배지가 inline-block이라 남는 디센더 틈(실측 li 27 대 배지 25)을 없앤다 */}
-        <ul className="mt-10 flex flex-wrap gap-2">
-          {project.stack.map((tag) => (
-            <li key={tag} className="flex">
-              <Badge>{tag}</Badge>
-            </li>
+            카테고리: 배지 목록 — sm 이상은 subgrid 2열(카테고리 | 배지), 미만은
+            위아래(묶음 안 8px < 묶음 사이 20px — 같으면 카테고리가 어느 배지 것인지
+            흐려진다). <li>의 flex는 배지가 inline-block이라 남는 디센더 틈
+            (실측 li 27 대 배지 25)을 없앤다 */}
+        <dl className="mt-10 flex flex-col gap-y-5 sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-8 sm:gap-y-4">
+          {project.techStack.map(({ category, items }) => (
+            <div
+              key={category}
+              className="flex flex-col gap-y-2 sm:col-span-2 sm:grid sm:grid-cols-subgrid"
+            >
+              <dt className="font-mono text-meta text-text-muted sm:pt-1">{category}</dt>
+              <dd>
+                <ul className="flex flex-wrap gap-2">
+                  {items.map((tag) => (
+                    <li key={tag} className="flex">
+                      <Badge>{tag}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
         <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-6">
           {project.links.map((link) => {
             const Icon = linkIcons[link.label];
