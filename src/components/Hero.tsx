@@ -2,17 +2,7 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
-import {
-  gsap,
-  useGSAP,
-  SplitText,
-  ScrollTrigger,
-  ScrollSmoother,
-  MQ,
-  DUR,
-  EASE,
-  STAGGER,
-} from "@/lib/gsap";
+import { gsap, useGSAP, SplitText, ScrollTrigger, ScrollSmoother, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { profile, skills, statement } from "@/data/profile";
 import { isReturning } from "@/lib/flip-route";
 import { buttonVariants } from "@/components/ui/button";
@@ -59,14 +49,7 @@ function RoleLine({ side }: { side: "left" | "right" }) {
 function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
   // 중클릭·modifier는 브라우저에 넘긴다 — 먼저 preventDefault 하면
   // 새 탭 열기가 같은 탭 이동으로 퇴화한다
-  if (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  )
-    return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
 
   // Contact는 데스크톱에서 wrapper 바깥 fixed라 **문서 좌표가 없다**(§5.3).
@@ -81,9 +64,7 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
   }
 
   const el = document.querySelector<HTMLElement>(target);
-  const top = toEnd
-    ? ScrollTrigger.maxScroll(window)
-    : (el?.getBoundingClientRect().top ?? 0) + window.scrollY;
+  const top = toEnd ? ScrollTrigger.maxScroll(window) : (el?.getBoundingClientRect().top ?? 0) + window.scrollY;
   // reduced는 즉시 이동 — CSS의 scroll-behavior:auto는 이 인자를 못 덮는다
   window.scrollTo({
     top,
@@ -96,9 +77,7 @@ const statementKey = statement.map((line) => line.text).join("|");
 
 // 세 줄 공통 크기 기준(em) — 가장 긴 줄 실측폭.
 // 줄마다 거터를 채우면 3자 '개발자'만 모바일에서 2배로 커졌다(2026-11-02)
-const statementFitEm = Math.max(
-  ...statement.map((line) => line.text.length * line.charWidth),
-);
+const statementFitEm = Math.max(...statement.map((line) => line.text.length * line.charWidth));
 
 /**
  * Hero (§6.1) — 풀뷰포트. **타이포그래피 전용은 폐기됐다(2026-08-11)**:
@@ -404,10 +383,7 @@ export default function Hero() {
           CTA는 묶음 안 gap-16(64px)으로 떨어진다.
           SCROLL 힌트는 두지 않는다: 바로 위 CTA 두 개와 역할이 겹치고(둘 다
           "아래로 가라"), 힌트가 차지하던 세로가 1280×720의 예산을 잡아먹었다 */}
-      <div
-        id="hero-inner"
-        className="mx-auto flex min-h-dvh max-w-content flex-col px-gutter py-10"
-      >
+      <div id="hero-inner" className="mx-auto flex min-h-dvh max-w-content flex-col px-gutter py-10">
         {/* 상단 헤어라인 — 이름·역할이 왼쪽에 서고 선이 남는 폭을 채운다.
             중앙 배지였던 것을 화면 맨 위로 올렸다: 좌측 축으로 통일하면서
             비어 있던 상단 모서리를 정보로 채운다(레퍼런스 상단 바와 같은 역할).
@@ -422,10 +398,7 @@ export default function Hero() {
             올려도 해결되지 않는다 — 3.0쯤 주면 거리는 생기지만 상단 바가
             튕겨나가는 글리치로 읽힌다. 패럴랙스는 아래 두 층이 맡는다 */}
         <div className="flex items-center gap-4">
-          <p
-            id="hero-role"
-            className="shrink-0 font-mono text-meta uppercase text-accent"
-          >
+          <p id="hero-role" className="shrink-0 font-mono text-meta uppercase text-accent">
             {roleLine}
           </p>
           <RoleLine side="right" />
@@ -437,9 +410,7 @@ export default function Hero() {
               한 줄이라 양 끝이 같은 색이어야 한 덩어리로 읽힌다.
               sm 미만에서는 숨긴다 — 375에서 이름·역할과 나란히 서면 선이
               사라지고 두 문자열이 맞붙는다 */}
-          <p className="hidden shrink-0 font-mono text-meta uppercase text-accent sm:block">
-            PORTFOLIO
-          </p>
+          <p className="hidden shrink-0 font-mono text-meta uppercase text-accent sm:block">PORTFOLIO</p>
         </div>
 
         {/* 스테이트먼트 묶음 — 남는 세로는 my-auto가 이 묶음 바깥으로 몬다.
@@ -563,9 +534,7 @@ export default function Hero() {
                   사람 이름이 채용 담당자의 주 검색 경로다.
                   시각 헤드라인은 아래 div로 내렸다 — SplitText·진입·스크럽이 전부
                   `#hero-headline` **id**로 잡으므로 태그가 바뀌어도 무관하다 */}
-              <h1 className="sr-only">
-                {profile.nameKo} — 프론트엔드 개발자 포트폴리오
-              </h1>
+              <h1 className="sr-only">{profile.nameKo} — 프론트엔드 개발자 포트폴리오</h1>
               <div
                 key={statementKey}
                 id="hero-headline"
@@ -610,11 +579,7 @@ export default function Hero() {
               {/* 진입에서 사진·STACK과 같은 fromTo에 묶인다 — 안 묶으면 이 묶음만
                   마크업 그대로라 커튼이 걷히는 순간 버튼이 먼저 떠 있다 */}
               <div id="hero-cta" className="flex flex-wrap gap-4 min-[1920px]:col-start-2 min-[1920px]:row-start-2">
-                <a
-                  href="#work"
-                  onClick={(event) => jump(event, "#work")}
-                  className={buttonVariants()}
-                >
+                <a href="#work" onClick={(event) => jump(event, "#work")} className={buttonVariants()}>
                   PROJECT
                 </a>
                 <a
@@ -654,20 +619,17 @@ export default function Hero() {
             xl 이상은 사진이 흐름 밖이라 이 고갈이 없어 `mt-0`으로 되돌린다 —
             데스크톱에 걸면 auto 잔여 위에 40px이 더 얹혀 하단만 벌어진다 */}
         <div className="mt-10 xl:mt-0" data-speed="clamp(1.12)">
-        <div
-          id="hero-stack"
-          className="flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-meta uppercase"
-        >
-          <span className="shrink-0 text-text-muted/70">STACK</span>
-          {/* 전폭 분산(justify-between)을 시도했다가 되돌렸다 — 4개가 화면 끝까지
+          <div id="hero-stack" className="flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-meta uppercase">
+            <span className="shrink-0 text-text-muted/70">STACK</span>
+            {/* 전폭 분산(justify-between)을 시도했다가 되돌렸다 — 4개가 화면 끝까지
               밀려 한 목록이 아니라 서로 무관한 항목처럼 읽혔다. 같은 종류의
               나열은 붙여 두는 편이 맞다 */}
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-text-muted">
-            {skills.map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        </div>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-text-muted">
+              {skills.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
