@@ -52,19 +52,15 @@ function jump(event: MouseEvent<HTMLAnchorElement>, target: string) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
 
-  // Contact는 데스크톱에서 wrapper 바깥 fixed라 **문서 좌표가 없다**(§5.3).
-  // 커튼이 다 걷힌 지점 = 문서 끝이 곧 목적지다. 모바일은 흐름상 마지막
-  // 요소라 어차피 같은 값이 나온다
-  const toEnd = target === "#contact";
   const smoother = ScrollSmoother.get();
 
   if (smoother) {
-    smoother.scrollTo(toEnd ? ScrollTrigger.maxScroll(window) : target, true);
+    smoother.scrollTo(target, true);
     return;
   }
 
   const el = document.querySelector<HTMLElement>(target);
-  const top = toEnd ? ScrollTrigger.maxScroll(window) : (el?.getBoundingClientRect().top ?? 0) + window.scrollY;
+  const top = (el?.getBoundingClientRect().top ?? 0) + window.scrollY;
   // reduced는 즉시 이동 — CSS의 scroll-behavior:auto는 이 인자를 못 덮는다
   window.scrollTo({
     top,

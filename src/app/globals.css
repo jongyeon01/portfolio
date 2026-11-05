@@ -175,8 +175,8 @@ body {
 /* 앰비언트 광원 — ScrollSmoother wrapper 바깥 독립 레이어(§5.3 P15).
    #smooth-content::before에 두면 content의 transform이 fixed 기준계를 뺏어
    광원이 본문과 함께 스크롤된다.
-   z-20 = 콘텐츠 '위' 오버레이(P15 개정). 리빌 푸터가 성립하려면 콘텐츠가
-   불투명한 커튼이어야 하는데 그러면 밑에 깔린 광원이 영영 가려진다.
+   z-20 = 콘텐츠 '위' 오버레이(P15 개정). 메인 main이 불투명(bg-bg)이라
+   밑에 깔면 광원이 가려진다.
    알파 3~9% 그라디언트라 텍스트 위에 얹혀도 식별되지 않는다 */
 #ambient {
   position: fixed;
@@ -202,16 +202,10 @@ body {
    실측: 사진 영역의 열간 최대 점프가 60.5(배경으로 내리면 13.6 = 사진 자신의 변화량).
    콘텐츠 아래로 내리면 이미지가 질감을 덮는다.
 
-   **걸 곳은 body와 커튼 둘이다.** #contact은 `mx-auto max-w-content`인 중앙 컨테이너라
-   전폭이 아니고(1920px 초과 화면에서 좌우 경계가 드러난다), 상세 main도 마찬가지다 —
-   대신 **둘 다 자기 배경색이 없어 body가 비쳐 보인다.** 그래서 body 한 곳이 리빌
-   푸터와 상세 라우트를 동시에 덮고, body를 가리는 유일한 불투명 층인 커튼만 따로
-   갖는다(page.tsx의 `data-texture`). **셋에 중복으로 걸면 안 된다** — 비쳐 보이는
-   body 질감 위에 오프셋이 다른 두 겹이 겹친다. 두 층의 타일 원점은 문서 좌표에서
-   같아 정지 상태에서 정렬이 맞고, 스크롤 중에만 ScrollSmoother lerp만큼 리빌
-   경계에서 어긋난다(커튼은 transform, body 배경은 네이티브 — 정지하면 사라진다).
-   **요소 박스에 고정되는 형태(등고선·앰비언트 메시)는 이 2층 배치에서 못 쓴다** —
-   커튼과 body의 중심이 달라 경계에서 어긋난다. 타일 패턴·재질만 가능하다.
+   **걸 곳은 body와 메인 main(#smooth-content) 둘이다.** 상세 main은 자기 배경색이
+   없어 body가 비쳐 보이고, 메인 main은 불투명(bg-bg)이라 따로 갖는다(page.tsx의
+   `data-texture`) — 스무더 transform과 함께 움직여야 질감이 콘텐츠에 붙어 흐른다.
+   **겹으로 중복해 걸면 안 된다** — 비쳐 보이는 body 질감 위에 오프셋이 다른 층이 겹친다.
 
    **`filterUnits='userSpaceOnUse'`로 필터 영역을 타일과 같게 못 박는다 — 이게 이음매의
    전부였다.** 기본 필터 영역은 대상 사각형의 −10%/+20%라 200px 타일에서 실제 영역이
@@ -343,8 +337,6 @@ body,
    화면은 상세에서 넘어온 스크롤값이 가리키는 엉뚱한 자리를 비춘다(실측
    t=43·59·64 세 프레임 동안 뷰포트 중앙이 Hero, 약 35ms). 클론이 있는 경로도
    클론은 이미지 크기만 덮어 위아래 여백으로 그 자리가 드러난다.
-   **#contact도 함께 감춘다** — 데스크톱에서 Contact은 wrapper 바깥 fixed라
-   (§5.3) 콘텐츠만 감추면 그 아래 리빌 푸터가 대신 드러난다.
    남는 것은 body(검정 + 종이 질감)와 클론뿐이라 라우트 전환으로 읽힌다.
    해제는 flip-route의 done()과 removeClone 양쪽이 맡는다 — settle이 90프레임
    타임아웃으로 끝나는 경로도 done()을 지나므로 영영 가려지지 않는다.
@@ -354,35 +346,9 @@ body,
    걸어, 덮개가 켜진 프레임에 Hero가 클론 뒤로 비쳤다(사용자 제보, 실측
    3프레임 중 1프레임). opacity는 자식이 빠져나갈 수 없다.
    pointer-events는 visibility가 하던 히트 테스트 제외를 대신한다 */
-[data-landing] #smooth-content,
-[data-landing] #contact {
+[data-landing] #smooth-content {
   opacity: 0;
   pointer-events: none;
-}
-
-/* 스크롤 레이어 — 광원(z-20) 아래, 리빌 푸터(z-1) 위(§5.3) */
-#smooth-wrapper {
-  position: relative;
-  z-index: 10;
-}
-
-/* 불투명 커튼은 여기가 아니라 page.tsx의 섹션 묶음 div(.bg-bg)가 맡는다 —
-   wrapper는 ScrollSmoother가 뷰포트에 붙박아 영영 안 걷히고, content에 주면
-   스페이서 구간까지 덮어 푸터가 드러나지 않는다.
-   그 fixed wrapper는 드러난 푸터의 클릭도 가로채므로 히트 테스트에서 뺀다 —
-   실제 콘텐츠(커튼 div)만 pointer-events-auto로 되켠다 */
-#smooth-wrapper,
-#smooth-content {
-  pointer-events: none;
-}
-
-/* 리빌 푸터 — isDesktop 분기에서만 JS가 클래스를 붙인다(§6.3).
-   CSS 미디어 쿼리로 두면 reduced 해제를 GSAP가 되돌리지 못한다 */
-#contact.is-fixed {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 1;
 }
 
 /* §13.4 시그니처 — 디스플레이 한 줄이 거터 사이를 정확히 채운다.

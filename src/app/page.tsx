@@ -4,10 +4,8 @@ import Projects from "@/components/Projects";
 import SmoothScroll from "@/components/SmoothScroll";
 
 /**
- * 최종 골격으로 조립한다(§7 Phase 1-12).
- * wrapper/content는 ScrollSmoother가 없어도 그냥 div라 정적 레이아웃에 영향이 없고,
- * 지금 짜두면 Phase 2는 ScrollSmoother.create 호출만 추가하면 된다.
- * 고정 요소(광원·Contact)는 wrapper 바깥에 둔다(§5.3).
+ * 메인 골격 — Hero → Project → Contact가 한 흐름으로 스크롤된다.
+ * 고정 요소(광원)는 wrapper 바깥에 둔다(§5.3).
  */
 export default function Home() {
   return (
@@ -15,19 +13,13 @@ export default function Home() {
       <div id="ambient" aria-hidden />
       <SmoothScroll />
       <div id="smooth-wrapper">
-        <main id="smooth-content">
-          {/* 커튼 — 뒤에 고정된 Contact를 가린다. 걷히면서 푸터가 드러난다(§6.3).
-              data-texture는 배경 질감(종이 결)이다 — 불투명한 층이 갖는다(globals.css).
-              여기가 빠지면 Hero·Project 구간만 맨살이 된다 */}
-          <div data-texture className="pointer-events-auto bg-bg">
-            <Hero />
-            <Projects />
-          </div>
-          {/* 커튼이 걷힐 스크롤 거리. 높이는 isDesktop 분기가 채운다(§6.3) */}
-          <div id="contact-spacer" aria-hidden />
+        {/* data-texture = 종이 질감. 스무더 transform과 함께 움직이게 여기 건다 */}
+        <main id="smooth-content" data-texture className="bg-bg">
+          <Hero />
+          <Projects />
+          <Contact />
         </main>
       </div>
-      <Contact />
     </>
   );
 }
