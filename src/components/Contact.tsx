@@ -79,24 +79,7 @@ export default function Contact() {
           : null;
         const trigger = spacer ?? el;
 
-        if (spacer) {
-          // 드리프트 — 고정 요소가 완전히 정지해 보이면 "멈춘 것"으로 읽힌다.
-          // fromTo인 이유는 CLAUDE.md 핵심 원칙 참조(refresh가 from의 중간값을 굳힌다)
-          gsap.fromTo(
-            el,
-            { y: 64 },
-            {
-              y: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: spacer,
-                start: "top bottom",
-                end: "bottom bottom",
-                scrub: true,
-              },
-            },
-          );
-        }
+        // 드리프트(y 64 → 0 스크럽)는 제거했다 — 진입 뒤에도 글자가 움직여 읽기 방해
 
         // 마그네틱(커서 추종)은 제거했다(2026-08-12, 사용자 판단 — "산만하다").
         // 되살린다면 Observer + quickTo(x/y) 쌍이었고, 버튼 rect에서 걸린
@@ -124,13 +107,13 @@ export default function Contact() {
           });
           intro.fromTo(
             revealItems,
-            { opacity: 0, y: 24 },
+            { opacity: 0, y: 12 },
             {
               opacity: 1,
               y: 0,
-              duration: DUR.base,
+              duration: DUR.reveal,
               ease: EASE.settle,
-              stagger: STAGGER.line,
+              stagger: STAGGER.reveal,
             },
           );
 

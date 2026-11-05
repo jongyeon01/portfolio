@@ -36,6 +36,7 @@ export const DUR = {
   quick: 0.16, // hover·press 등 UI 즉답
   base: 0.28, // 일반 등장
   hero: 0.9, // 히어로 1회성 연출
+  reveal: 0.5, // 읽히는 블록의 차분한 등장
   // "COPIED" 배지가 머무는 시간(§6.3). 모션이 아니라 읽을 시간이라 UI 반응
   // 상한(300ms)의 대상이 아니다 — 배지 자체의 등장은 DUR.quick으로 돈다
   copyFeedback: 1.6,
@@ -45,7 +46,13 @@ export const DUR = {
 };
 
 // 시차 상수 — scatter는 Hero 관통에서 chars가 흩어지는 총 확산 시간
-export const STAGGER = { char: 0.02, line: 0.08, row: 0.06, scatter: 0.3 };
+export const STAGGER = {
+  char: 0.02,
+  line: 0.08,
+  row: 0.06,
+  scatter: 0.3,
+  reveal: 0.12, // 블록 순서가 보이는 간격
+};
 
 // 3분기 미디어 쿼리 단일 출처(§5.1) — 모든 matchMedia가 이 객체를 그대로 넘긴다.
 // 폭만으로 가르면 태블릿 가로(1024px 이상 터치)가 데스크톱으로 분류된다
