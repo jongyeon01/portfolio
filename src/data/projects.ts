@@ -145,12 +145,9 @@ export const projects: Project[] = [
     period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
     stack: ["Next.js 16 (App Router)", "TypeScript", "Vercel"],
-    // 초안 — 예전 stack 목록에서 나눈 값. 사용자가 교체 예정
     techStack: [
-      {
-        category: "Frontend",
-        items: ["Next.js 16 (App Router)", "TypeScript", "Tailwind CSS", "shadcn/ui"],
-      },
+      { category: "Frontend", items: ["Next.js 16 (App Router)", "TypeScript"] },
+      { category: "CLI", items: ["Node.js CLI (npm 배포, 런타임 의존성 0)"] },
       { category: "Deployment", items: ["Vercel"] },
     ],
     thumbnail: "/thumbnail-scored.jpg",

@@ -36,7 +36,7 @@ import { gsap, ScrollSmoother, ScrollTrigger } from "@/lib/gsap";
 // 언제나 top 0이고, 기준으로 쓰면 아무것도 보존하지 못한다.
 // 행까지 넣는 이유: 모니터 이동은 폭도 같이 바꾸는 게 보통이고, 그러면
 // aspect-video 이미지 높이가 달라져 #work 안에서도 자리가 어긋난다
-const CANDIDATES = "#work, [data-row], #contact-spacer";
+const CANDIDATES = "#work, [data-row], #contact";
 
 // "화면 top을 지났다"의 판정 여유. **0으로 자르면 안 된다** — 스크롤은 정확히
 // 0을 맞히지 못한다(scrollTo의 소수점, 스무더 lerp, 레이아웃 반올림).
