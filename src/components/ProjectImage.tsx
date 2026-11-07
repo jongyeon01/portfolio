@@ -11,8 +11,9 @@ import type { Project } from "@/data/projects";
  * 다르다** — Flip 클론을 걷는 프레임에 프레임은 가만히 있는데 사진만 9~10px
  * 위로 톡 튄다(사용자 제보, 화면 녹화 프레임 단위 실측). 위 약속을 지키려면
  * 두 곳의 오프셋이 늘 같아야 하고, 그 유일한 값은 0이다.
- * 오버스캔(위 −18% / 높이 136%)은 그대로 남긴다 — 이제 순수한 크롭이고
- * 목록·상세가 같은 값을 쓴다. 지우면 두 페이지의 크롭이 함께 바뀐다.
+ * 오버스캔 박스(위 −23% / 높이 136%)는 2026-11-07에 걷어냈다 — 썸네일을
+ * 16:9 원본으로 바꾸자 위아래 36%가 잘렸다. 박스는 프레임과 같고 목록·상세가
+ * 같은 값을 쓴다. 썸네일은 16:9로 만든다.
  */
 export default function ProjectImage({
   project,
@@ -32,7 +33,8 @@ export default function ProjectImage({
           next/image가 종횡비 붕괴로 경고한다. fill이라 width/height가 필요 없다.
           목록 진입에서 이 박스의 clip-path가 왼쪽에서 열린다(Projects.tsx) —
           기하는 그대로라 위 크롭 계약은 건드리지 않는다 */}
-      <div data-photo="" className="absolute inset-x-0 top-[-23%] h-[136%]">
+      {/* 썸네일이 16:9 원본이라 프레임에 딱 맞춘다(2026-11-07 오버스캔 제거) */}
+      <div data-photo="" className="absolute inset-0">
         <Image
           src={project.thumbnail}
           alt={project.title}
