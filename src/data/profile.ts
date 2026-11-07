@@ -11,11 +11,18 @@
 // 한글 글자는 0.81em, 공백이 낀 줄은 7자 평균 0.73em이다.
 // 추측값 0.97/0.87로 두면 --text-scale과 오차가 상쇄돼 실제 채움이
 // 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
+// accent = 그 줄에서 accent색을 입힐 단어(2026-11-07 줄 단위 → 단어 단위)
 export const statement = [
-  { text: "기획, 설계", charWidth: 0.81 },
-  { text: "배포까지 해내는", charWidth: 0.62 },
-  { text: "개발자", accent: true, charWidth: 0.81 },
+  { text: "문제에서 시작해", accent: "문제", charWidth: 0.81 },
+  { text: "제품으로 증명합니다.", accent: "제품", charWidth: 0.62 },
 ];
+
+// 줄을 [앞, accent 단어, 뒤]로 쪼갠다 — Hero·OG 공용
+export function splitAccent({ text, accent }: { text: string; accent: string }) {
+  const at = text.indexOf(accent);
+  if (at < 0) return [text, "", ""] as const;
+  return [text.slice(0, at), accent, text.slice(at + accent.length)] as const;
+}
 
 export const profile = {
   name: "JONGYEON",
