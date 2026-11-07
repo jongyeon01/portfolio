@@ -35,16 +35,6 @@ export const links = [
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
 ] as const;
 
-// 이력서는 링크 목록에서 **버튼으로 승격했다**(2026-08-10). 채용 담당자에게
-// 이건 GitHub·Blog와 동급이 아니라 곧장 열어 보는 서류라, 목록에 묻히면
-// 한 번 더 찾게 만든다. 두 곳에 두면 중복이라 links에서 뺐다.
-// **PDF가 아니라 웹 이력서다(2026-08-11).** 라벨이 오래 `RESUME (PDF)`였는데
-// 목적지는 처음부터 Next.js 사이트라 라벨이 거짓말이었다 — 라벨 쪽을 고쳤다.
-// PDF로 가려면 파일을 public/에 두고 라벨을 되돌린다. **그때도 외부 URL로는
-// 안 된다** — `download` 속성은 동일 출처에서만 동작하고 크로스 오리진이면
-// 브라우저가 조용히 무시하고 그냥 이동한다.
-export const resumeUrl = "https://resume-gold-seven-74.vercel.app/";
-
 // Contact 콘텐츠(2026-08-11, 사용자 제공 시안 — 1열 재편).
 // 구직 상태 오버라인(2026-08-12, 시안 A — 제목 위 eyebrow).
 // **구직중이라 OPEN + accent다(2026-10-22 전환, 사용자 지시).**
