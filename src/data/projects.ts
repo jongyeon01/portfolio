@@ -62,7 +62,7 @@ export const projects: Project[] = [
         items: ["GA4", "Microsoft Clarity"],
       },
     ],
-    thumbnail: "/thumbnail-stackd.jpg",
+    thumbnail: "/thumbnail-stackd.png",
     overview:
       "AI 에이전트로 일하는 방식(상황, 단계, 도구)을 카드 한 장과 상세 페이지로 만들어 공유하고, 갤러리에서 다른 개발자의 예시를 보는 서비스",
     // 초안 — body에서 뽑은 문장. 사용자가 교체 예정
@@ -150,7 +150,7 @@ export const projects: Project[] = [
       { category: "CLI", items: ["Node.js CLI (npm 배포, 런타임 의존성 0)"] },
       { category: "Deployment", items: ["Vercel"] },
     ],
-    thumbnail: "/thumbnail-scored.jpg",
+    thumbnail: "/thumbnail-scored.png",
     overview:
       "터미널에서 명령어 한 줄을 실행하면 그날의 Claude Code 사용 기록을 스탯 카드와 등급으로 정리해 주는 서비스",
     // 초안 — body에서 뽑은 문장. 사용자가 교체 예정
