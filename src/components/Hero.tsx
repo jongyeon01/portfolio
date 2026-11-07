@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { gsap, useGSAP, SplitText, ScrollTrigger, ScrollSmoother, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { profile, skills, statement } from "@/data/profile";
+import { profile, skills, splitAccent, statement } from "@/data/profile";
 import { isReturning } from "@/lib/flip-route";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -545,7 +545,7 @@ export default function Hero() {
                         "--display-char-width": 1,
                       } as CSSProperties
                     }
-                    className={`-ml-[0.05em] block text-fit-display ${line.accent ? "text-accent" : ""} ${
+                    className={`-ml-[0.05em] block text-fit-display ${
                       // 잉크 기준 트림 — 바깥 두 모서리만 깎는다. line-height 0.85의
                       // line box와 실제 잉크가 어긋나 있어(canvas 실측: 위로 0.019em
                       // 넘치고, 아래로는 디센더가 없는 한글이라 0.137em이 빈 공간)
@@ -562,7 +562,17 @@ export default function Hero() {
                       i === statement.length - 1 ? "mb-[-0.13em]" : ""
                     }`}
                   >
-                    {line.text}
+                    {/* accent 단어만 색 — SplitText는 중첩 span을 보존한다 */}
+                    {(() => {
+                      const [head, word, tail] = splitAccent(line);
+                      return (
+                        <>
+                          {head}
+                          <span className="text-accent">{word}</span>
+                          {tail}
+                        </>
+                      );
+                    })()}
                   </span>
                 ))}
               </div>
