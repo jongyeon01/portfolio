@@ -80,7 +80,7 @@ function removeClone() {
 /**
  * 프레임의 fixed 클론을 만든다(좌표는 호출자가 준다).
  * 프레임 자신의 style만 지운다 — 안쪽 이미지의 인라인 style은 next/image의
- * fill 배치라 건드리면 안 되고, 오버스캔 박스에는 이제 지울 것이 없다
+ * fill 배치라 건드리면 안 되고, 사진 박스(inset-0)에는 지울 것이 없다
  * (목록 패럴랙스를 걷어내 transform이 붙지 않는다)
  */
 function makeClone(frame: HTMLElement) {
@@ -335,8 +335,8 @@ export function landOnList(section: HTMLElement) {
     failsafe?.kill();
     if (clone && from && !sameSize) {
       // **lg 이상 — 전폭 클론을 7fr 사진으로 축소 비행시킨다(2026-11-01 도입, 2026-11-04 7fr).**
-      // 두 프레임이 모두 16:9라 균일 scale 하나로 맞고, 오버스캔 박스가 %라
-      // 크롭도 같은 비율로 줄어든다. width/height가 아니라 transform이라
+      // 두 프레임이 모두 16:9라 균일 scale 하나로 맞고, 사진 박스가 프레임과
+      // 같아 크롭도 같은 비율로 줄어든다. width/height가 아니라 transform이라
       // 레이아웃 재계산이 없다. 비행 중에는 목적지 카드를 숨긴다(두 장 겹침 방지) —
       // 복원은 removeClone이 맡아 트윈이 죽어도 카드가 숨은 채 남지 않는다.
       // 이 콜백은 rAF 안이라 useGSAP context 밖이다 — Strict Mode revert에 안 죽는다
