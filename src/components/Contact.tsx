@@ -7,8 +7,8 @@ import { SiVelog } from "react-icons/si";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { contactMeta, contactTagline, links, profile, resumeUrl, workStatus } from "@/data/profile";
+import { Button } from "@/components/ui/button";
+import { contactMeta, contactTagline, links, profile, workStatus } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
 // 키를 links의 label 유니온으로 묶어 누락 시 빌드가 깨지게 한다 —
@@ -17,7 +17,6 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   Blog: SiVelog,
-  // 이력서는 여기 없다 — 링크 목록이 아니라 CTA 줄의 버튼으로 승격했다(profile.ts)
 };
 
 /**
@@ -180,7 +179,7 @@ export default function Contact() {
 
           래퍼 div가 `data-reveal`(진입 y)을 맡는다 — 예전엔 버튼의 마그네틱
           quickTo와 같은 축을 다투지 않기 위한 필수 구조였고, 마그네틱이 빠진
-          지금도 RESUME과 한 줄로 묶는 레이아웃 역할이 남는다.
+          지금도 진입 블록 단위 역할이 남는다(RESUME은 2026-11-06 제거).
           **mailto 폴백은 사용자 판단으로 제거했다(2026-08-10)** — 그래서
           클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
       <div
@@ -199,19 +198,6 @@ export default function Contact() {
               ? "COPY FAILED"
               : "COPY EMAIL"}
         </Button>
-        {/* 이력서는 목록이 아니라 여기 선다 — 채용 담당자에게 PDF는 링크가 아니라
-            받아 가야 하는 서류다. **`<a>`에는 Button이 아니라 buttonVariants()를
-            건다**(shadcn 링크 규약, 핵심 원칙). variant는 outline이어야 한다:
-            같은 줄에 accent 버튼이 이미 있어 §13.8 예산(라벨 + COPY = 2)을
-            더 쓰면 안 된다 — outline은 그 줄의 짝으로 정의된 규격이다 */}
-        <a
-          href={resumeUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          RESUME
-        </a>
       </div>
 
       {/* 하단 행(시안) — 좌: 다른 경로(링크), 우: 판단 메타(위치·회신).
