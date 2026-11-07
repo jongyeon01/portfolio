@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { profile, statement } from "@/data/profile";
+import { profile, splitAccent, statement } from "@/data/profile";
 import { OG_COLOR, OG_SIZE } from "@/lib/site";
 
 // 화면과 같은 Black Han Sans를, 이 카드가 그리는 글자만 남겨 서브셋한 것.
@@ -55,23 +55,30 @@ export default function OpengraphImage() {
           {profile.role}
         </div>
 
-        {/* Hero와 같은 줄 구성 — accent는 정확히 한 줄에만 걸린다(§13.8) */}
+        {/* Hero와 같은 줄 구성 — accent는 줄마다 단어 하나(splitAccent) */}
         <div style={{ display: "flex", flexDirection: "column", marginTop: 48 }}>
-          {statement.map((line) => (
-            <div
-              key={line.text}
-              style={{
-                fontSize: 108,
-                lineHeight: 1.02,
-                letterSpacing: -2,
-                // fontWeight를 올리지 않는다 — Black Han Sans는 400 단일이라
-                // 합성 볼드가 걸려 획이 뭉갠다(화면 쪽 font-normal과 같은 이유)
-                color: line.accent ? OG_COLOR.accent : OG_COLOR.text,
-              }}
-            >
-              {line.text}
-            </div>
-          ))}
+          {statement.map((line) => {
+            const [head, word, tail] = splitAccent(line);
+            return (
+              <div
+                key={line.text}
+                style={{
+                  display: "flex",
+                  fontSize: 108,
+                  lineHeight: 1.02,
+                  letterSpacing: -2,
+                  // fontWeight를 올리지 않는다 — Black Han Sans는 400 단일이라
+                  // 합성 볼드가 걸려 획이 뭉갠다(화면 쪽 font-normal과 같은 이유)
+                  color: OG_COLOR.text,
+                }}
+              >
+                {head}
+                <span style={{ color: OG_COLOR.accent }}>{word}</span>
+                {/* satori는 flex 자식 끝 공백을 먹는다 — 공백을 보존 */}
+                <span style={{ whiteSpace: "pre" }}>{tail}</span>
+              </div>
+            );
+          })}
         </div>
 
         <div
