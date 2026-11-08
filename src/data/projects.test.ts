@@ -27,6 +27,25 @@ describe("projects 데이터", () => {
     }
   });
 
+  // 본문 그림 — src는 있는 것만 실재 검사, alt는 대체 텍스트라 늘 필수
+  it("본문 그림: alt가 있고 src 파일이 실재한다", () => {
+    for (const p of projects) {
+      for (const { media } of p.body) {
+        if (!media) continue;
+        const shots =
+          media.kind === "image" ? [media.shot]
+          : media.kind === "compare" ? [media.before, media.after]
+          : media.shots;
+        for (const shot of shots) {
+          expect(shot.alt.trim(), `${p.slug}: 빈 alt`).not.toBe("");
+          if (!shot.src) continue;
+          expect(shot.src.startsWith("/")).toBe(true);
+          expect(existsSync(join(process.cwd(), "public", shot.src)), `없는 파일: ${shot.src}`).toBe(true);
+        }
+      }
+    }
+  });
+
   it("외부 링크가 절대 URL이다", () => {
     for (const p of projects) {
       for (const link of p.links) {
