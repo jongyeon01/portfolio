@@ -1,16 +1,17 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiArrowRight, FiExternalLink } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiExternalLink, FiImage } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
-import { projects, type Project } from "@/data/projects";
+import { projects, type Media, type Project, type Shot } from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
 // 누락 시 렌더에서 터지지 않고 빌드가 깨지게 한다 (Contact.tsx와 같은 패턴)
@@ -246,8 +247,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
           </ol>
         </nav>
 
-        <div className="max-w-[62ch] lg:col-span-9">
-          {/* 장 = 번호 + h2 + 항목(h3 선택 + 글머리). 구분선으로 장을 나눈다.
+        {/* 62ch는 글에만 건다 — 그림은 9열 전폭을 쓴다(3열 칸이 190px로 줄지 않게) */}
+        <div className="lg:col-span-9">
+          {/* 장 = 번호 + h2 + 그림(선택) + 항목(h3 선택 + 글머리). 구분선으로 장을 나눈다.
               scroll-mt — 목차로 건너뛰면 장 머리가 화면 top에 붙지 않게.
               data-para는 장에 — 한 덩어리로 뜬다 */}
           {project.body.map((block, i) => (
@@ -261,8 +263,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 {String(i + 1).padStart(2, "0")}
               </p>
               <h2 className="mt-3 font-display text-lead text-text">{block.title}</h2>
+              {block.media && <Figure media={block.media} />}
               {block.items.map((item, j) => (
-                <div key={item.heading ?? j} className="mt-6">
+                <div key={item.heading ?? j} className="mt-6 max-w-[62ch]">
                   {item.heading && (
                     <h3 className="text-pretty text-body font-semibold text-text">
                       {item.heading}
@@ -297,5 +300,66 @@ export default function ProjectDetail({ project }: { project: Project }) {
         )}
       </div>
     </main>
+  );
+}
+
+// 그림 한 칸 — src 없으면 같은 크기 프레임에 alt를 대체 텍스트로 띄운다.
+// 16:9 + object-contain: 비율이 어긋난 캡처도 자르지 않고 레터박스로 담는다
+function ShotFrame({ shot }: { shot: Shot }) {
+  return (
+    <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
+      {shot.src ? (
+        <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" unoptimized className="object-contain" />
+      ) : (
+        // 이미지 준비 전 자리 — 점선이 "아직 빈칸"임을 말한다
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border p-6 text-center">
+          <FiImage aria-hidden className="text-text-muted" />
+          <p className="text-pretty break-keep text-meta tracking-normal text-text-muted">{shot.alt}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 장 그림 — image 전폭 / compare BEFORE·AFTER 2열 / steps N열
+function Figure({ media }: { media: Media }) {
+  if (media.kind === "image") {
+    return (
+      <figure className="mt-6">
+        <ShotFrame shot={media.shot} />
+        {media.shot.label && (
+          <figcaption className="mt-3 text-meta tracking-normal text-text-muted">{media.shot.label}</figcaption>
+        )}
+      </figure>
+    );
+  }
+  if (media.kind === "compare") {
+    // AFTER만 accent — 장마다 accent 하나(§13.8)
+    const cells = [
+      { tag: "BEFORE", shot: media.before, tone: "text-text-muted" },
+      { tag: "AFTER", shot: media.after, tone: "text-accent" },
+    ];
+    return (
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {cells.map(({ tag, shot, tone }) => (
+          <figure key={tag}>
+            <figcaption className={`mb-3 font-mono text-meta ${tone}`}>{tag}</figcaption>
+            <ShotFrame shot={shot} />
+          </figure>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      {media.shots.map((shot) => (
+        <figure key={shot.alt}>
+          <ShotFrame shot={shot} />
+          {shot.label && (
+            <figcaption className="mt-3 text-center text-meta tracking-normal text-text">{shot.label}</figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
   );
 }

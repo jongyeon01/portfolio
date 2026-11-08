@@ -4,6 +4,18 @@
 // 메인 목록은 period·role·title·thumbnail·overview·summary를 쓴다
 // (2026-11-04 Editorial Case Study 전환으로 R8 확대). stack도 목록 전용(앞 4개),
 // techStack·body·links는 상세 전용.
+//
+// 본문 그림(body[].media) — 파일은 public/projects/<slug>/에 두고 16:9로 만든다.
+// src를 비워 두면 같은 크기 프레임에 alt가 대체 텍스트로 뜬다(이미지 준비 전 자리).
+
+/** 그림 한 칸 — src 없으면 alt가 자리 문구, label은 BEFORE/AFTER 위·단계 아래 */
+export type Shot = { src?: string; alt: string; label?: string };
+
+/** 장 그림 배치 — image 전폭 / compare 2열 / steps N열 */
+export type Media =
+  | { kind: "image"; shot: Shot }
+  | { kind: "compare"; before: Shot; after: Shot }
+  | { kind: "steps"; shots: Shot[] };
 
 export type Project = {
   slug: string;
@@ -25,6 +37,8 @@ export type Project = {
    *  항목 = 소항목 제목(h3, 선택) + 글머리 목록 */
   body: {
     title: string;
+    /** 장 머리 아래 그림 — 없으면 글만 */
+    media?: Media;
     items: { heading?: string; points: string[] }[];
   }[];
   links: { label: "Live" | "Repository"; href: string }[];
@@ -75,6 +89,11 @@ export const projects: Project[] = [
     body: [
       {
         title: "왜 만들었나",
+        media: {
+          kind: "compare",
+          before: { alt: "도구를 나열한 AI 스택 목록 카드" },
+          after: { alt: "상황과 순서 있는 워크플로우 단계 카드" },
+        },
         items: [
           {
             points: [
@@ -87,6 +106,10 @@ export const projects: Project[] = [
       },
       {
         title: "기술적 판단과 트러블슈팅",
+        media: {
+          kind: "image",
+          shot: { alt: "엣지 icn1 → 함수 iad1 왕복 구조와 서울 리전 이전 후 요청 경로" },
+        },
         items: [
           {
             heading: "1. 카드 클릭 후 1초 동안 반응이 없던 문제: 원인은 코드가 아니라 리전",
@@ -111,6 +134,7 @@ export const projects: Project[] = [
       },
       {
         title: "결과와 회고",
+        media: { kind: "image", shot: { alt: "측정 차트 · 검증 결과" } },
         items: [
           {
             points: [
@@ -162,6 +186,11 @@ export const projects: Project[] = [
     body: [
       {
         title: "왜 만들었나",
+        media: {
+          kind: "compare",
+          before: { alt: "주소·오류 리포트·분석 도구로 결과가 새는 경로" },
+          after: { alt: "# 뒤 데이터 즉시 삭제·절단·분석 도구 차단" },
+        },
         items: [
           {
             points: [
@@ -174,6 +203,14 @@ export const projects: Project[] = [
       },
       {
         title: "주요 기능",
+        media: {
+          kind: "steps",
+          shots: [
+            { alt: "터미널에서 명령어 실행", label: "실행" },
+            { alt: "채점 결과 공개 연출", label: "채점" },
+            { alt: "스탯 카드와 등급", label: "결과 카드" },
+          ],
+        },
         items: [
           {
             points: [
@@ -186,6 +223,10 @@ export const projects: Project[] = [
       },
       {
         title: "기술적 판단과 트러블슈팅",
+        media: {
+          kind: "image",
+          shot: { alt: "이어 하기로 복제된 로그 파일과 프롬프트 ID 중복 제거 구조" },
+        },
         items: [
           {
             points: [
@@ -210,6 +251,7 @@ export const projects: Project[] = [
       },
       {
         title: "결과와 회고",
+        media: { kind: "image", shot: { alt: "측정 차트 · 검증 결과" } },
         items: [
           {
             points: [
