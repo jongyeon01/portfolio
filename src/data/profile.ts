@@ -48,7 +48,7 @@ export const links = [
 // 구직을 멈추면 아래 두 줄을 맞바꾼다 — open이 색까지 정한다(Contact가
 // open이면 accent, 아니면 muted로 렌더). 시안의 초록은 팔레트(흑·백·오렌지)에
 // 없어 쓰지 않는다. accent 예산(§13.8)은 open일 때 라벨·COPY와 합쳐 3으로 상한
-export const workStatus = { open: true, label: "OPEN TO WORK — 즉시 합류 가능" } as const;
+export const workStatus = { open: true, label: "OPEN TO WORK" } as const;
 // export const workStatus = { open: false, label: "NOT OPEN TO WORK — 아직 구직 중이 아닙니다" } as const;
 
 // Hero 하단 STACK — 주 기술스택. 프로젝트 stack과 별개다(2026-11-04 분리)
@@ -61,5 +61,5 @@ export const contactTagline = "협업 · 프로젝트 문의 · 커피챗 환영
 // 항목을 늘리면 한 줄 메타가 감긴다 — 둘이 상한이다
 export const contactMeta = [
   { term: "위치", desc: "서울 · 원격 가능" },
-  { term: "회신", desc: "보통 24시간 내" },
+  { term: "회신", desc: "1시간 이내" },
 ] as const;
