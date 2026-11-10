@@ -170,9 +170,14 @@ export const projects: Project[] = [
     role: "SOLO",
     stack: ["Next.js 16 (App Router)", "TypeScript", "Vercel"],
     techStack: [
-      { category: "Frontend", items: ["Next.js 16 (App Router)", "TypeScript"] },
-      { category: "CLI", items: ["Node.js CLI (npm 배포, 런타임 의존성 0)"] },
-      { category: "Deployment", items: ["Vercel"] },
+      {
+        category: "Frontend",
+        items: ["Next.js 16 (App Router)", "React 19", "TypeScript", "Tailwind CSS v4", "shadcn/ui"],
+      },
+      { category: "CLI", items: ["Node.js (내장 모듈만 사용)", "npm 배포"] },
+      { category: "Infra", items: ["Vercel"] },
+      { category: "Monitoring", items: ["Sentry", "GA4", "Microsoft Clarity"] },
+      { category: "Test", items: ["node:test", "Playwright"] },
     ],
     thumbnail: "/thumbnail-scored.png",
     overview:
