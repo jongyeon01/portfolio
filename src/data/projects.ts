@@ -58,7 +58,7 @@ export const projects: Project[] = [
       },
       {
         category: "Backend & Security",
-        items: ["Supabase", "PostgreSQL", "GitHub OAuth", "RLS"],
+        items: ["Supabase", "GitHub OAuth", "RLS"],
       },
       {
         category: "Deployment & Monitoring",
@@ -165,9 +165,9 @@ export const projects: Project[] = [
     techStack: [
       {
         category: "Frontend",
-        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui"],
+        items: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui"],
       },
-      { category: "CLI", items: ["Node.js (내장 모듈만 사용)", "npm 배포"] },
+      { category: "CLI", items: ["Node.js", "npm"] },
       { category: "Infra", items: ["Vercel"] },
       { category: "Monitoring", items: ["Sentry", "GA4", "Microsoft Clarity"] },
       { category: "Test", items: ["node:test", "Playwright"] },
