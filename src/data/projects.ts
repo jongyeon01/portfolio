@@ -50,18 +50,11 @@ export const projects: Project[] = [
     title: "stackd",
     period: { start: "2026.08.12", end: "2026.09.10" },
     role: "SOLO",
-    stack: ["Next.js", "Supabase", "Vercel", "GSAP"],
+    stack: ["Next.js", "TypeScript", "Supabase"],
     techStack: [
       {
         category: "Frontend",
-        items: [
-          "Next.js 16 (App Router)",
-          "TypeScript",
-          "Tailwind CSS v4",
-          "shadcn/ui",
-          "GSAP",
-          "React ViewTransition",
-        ],
+        items: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "GSAP", "React ViewTransition"],
       },
       {
         category: "Backend & Security",
@@ -168,11 +161,11 @@ export const projects: Project[] = [
     title: "scored",
     period: { start: "2026.08", end: "2026.09" },
     role: "SOLO",
-    stack: ["Next.js 16 (App Router)", "TypeScript", "Vercel"],
+    stack: ["Next.js", "TypeScript"],
     techStack: [
       {
         category: "Frontend",
-        items: ["Next.js 16 (App Router)", "React 19", "TypeScript", "Tailwind CSS v4", "shadcn/ui"],
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui"],
       },
       { category: "CLI", items: ["Node.js (내장 모듈만 사용)", "npm 배포"] },
       { category: "Infra", items: ["Vercel"] },
