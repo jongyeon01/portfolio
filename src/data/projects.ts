@@ -159,7 +159,7 @@ export const projects: Project[] = [
   {
     slug: "scored",
     title: "scored",
-    period: { start: "2026.08", end: "2026.09" },
+    period: { start: "2026.08.11", end: "2026.09.10" },
     role: "SOLO",
     stack: ["Next.js", "TypeScript"],
     techStack: [
