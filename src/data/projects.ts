@@ -50,7 +50,7 @@ export const projects: Project[] = [
     title: "stackd",
     period: { start: "2026.08.12", end: "2026.09.10" },
     role: "SOLO",
-    stack: ["Next.js", "TypeScript", "Supabase"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
     techStack: [
       {
         category: "Frontend",
@@ -161,7 +161,7 @@ export const projects: Project[] = [
     title: "scored",
     period: { start: "2026.08.11", end: "2026.09.10" },
     role: "SOLO",
-    stack: ["Next.js", "TypeScript"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "Node.js", "npm"],
     techStack: [
       {
         category: "Frontend",
