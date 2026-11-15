@@ -7,13 +7,13 @@
  * 함께 사라지므로, 상세도 같은 값을 다시 줘야 한다 — 그 값을 여기 한 곳에 둔다.
  */
 // **이름이 들어가야 한다(2026-08-10).** 예전 값은 "Portfolio | Frontend
-// Developer" / "프론트엔드 개발자 포트폴리오"였는데, 채용 담당자가 검색하는
+// Developer" / "프로덕트 엔지니어 포트폴리오"였는데, 채용 담당자가 검색하는
 // 것은 사람 이름인데 제목에도 설명에도 이름이 없어 같은 문구를 쓰는 수천 개
 // 포트폴리오와 구분되지 않았다. description은 검색 스니펫에 그대로 나가는
 // 문장이라 13자로는 아무것도 전달하지 못한다
 export const SITE = {
   name: "김종연 포트폴리오", // 2026-08-13 사용자 지정 — 's 표기 제거, 검색 사이트 이름과 통일
-  description: "프론트엔드 개발자 김종연의 포트폴리오",
+  description: "프로덕트 엔지니어 김종연의 포트폴리오",
   locale: "ko_KR",
 };
 
@@ -37,10 +37,7 @@ export const siteUrl =
 // 크롤러만 잘못된 주소를 받아 색인이 어긋난다 — 몇 달 뒤에야 드러나는 종류의
 // 사고라 빌드 로그에 남긴다. throw하지 않는 이유는 로컬 `npm run build`도
 // production 모드라 개발 흐름이 막히기 때문이다
-if (
-  process.env.NODE_ENV === "production" &&
-  siteUrl.startsWith("http://localhost")
-) {
+if (process.env.NODE_ENV === "production" && siteUrl.startsWith("http://localhost")) {
   console.warn(
     "[SEO] siteUrl이 localhost다 — canonical·OG·JSON-LD가 전부 잘못된 주소로 나간다. " +
       "배포처에 NEXT_PUBLIC_SITE_URL을 설정하라(예: https://example.com).",

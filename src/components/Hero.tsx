@@ -530,7 +530,7 @@ export default function Hero() {
                   사람 이름이 채용 담당자의 주 검색 경로다.
                   시각 헤드라인은 아래 div로 내렸다 — SplitText·진입·스크럽이 전부
                   `#hero-headline` **id**로 잡으므로 태그가 바뀌어도 무관하다 */}
-              <h1 className="sr-only">{profile.nameKo} — 프론트엔드 개발자 포트폴리오</h1>
+              <h1 className="sr-only">{profile.nameKo} — 프로덕트 엔지니어 포트폴리오</h1>
               {/* 1920↑ 0.7 — 사진 열을 안 빼 긴 줄이 감겼다. ! 필수: 임의 px 미디어가 lg보다 앞에 컴파일돼 진다 */}
               <div
                 key={statementKey}
