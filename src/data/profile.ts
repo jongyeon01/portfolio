@@ -37,7 +37,7 @@ export const profile = {
 // as const로 label을 리터럴 유니온으로 좁혀, 아이콘을 빠뜨린 링크가
 // 런타임 크래시가 아니라 빌드 에러로 잡히게 한다
 export const links = [
-  { label: "GitHub", href: "https://github.com/kjjyyy01" },
+  { label: "GitHub", href: "https://github.com/jongyeon01" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
 ] as const;
