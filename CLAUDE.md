@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 Next.js 16 App Router + React 19 + Tailwind v4 + GSAP 기반 포트폴리오. **메인 1페이지(Hero·Project·Contact 3섹션) + 프로젝트 상세 라우트 `/projects/[slug]`**(R8). 메인 목록은 Editorial Case Study 행(사진 + 메타·제목·개요·문제/해결/성과, 2026-11-04)이고 스택·본문·링크는 상세로 간다. 다크 테마 + accent `#e8863a`(resume `#f17400`에서 2026-08-15 완화 — 아래 컬러 항목).
-**현재 상태: 전 Phase(0~6) 완료. 콘텐츠(링크·썸네일·개요·상세 body)는 전부 실데이터다. 남은 일은 썸네일 최적화(7MB대 원본 JPG, `public/` 바로 아래). 그 뒤 §9 성능을 재측정한다.** 원격 `origin` = `github.com/kjjyyy01/portfolio`.
+**현재 상태: 전 Phase(0~6) 완료. 콘텐츠(링크·썸네일·개요·상세 body)는 전부 실데이터다. 남은 일은 썸네일 최적화(7MB대 원본 JPG, `public/` 바로 아래). 그 뒤 §9 성능을 재측정한다.** 원격 `origin` = `github.com/jongyeon01/portfolio`.
 
 ## 작업 방식 — omc 전용 (필수)
 - **이 포트폴리오는 oh-my-claudecode(omc) 스킬로만 제작한다.** 임의 수작업 구현 금지 — **Phase 0~6 완료로 해제됨(맨 아래 항목 참조)**. 아래 Phase별 명령은 이제 이력이다.
