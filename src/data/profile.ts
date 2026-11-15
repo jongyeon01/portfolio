@@ -41,6 +41,7 @@ export const links = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
 ] as const;
+  { label: "Threads", href: "https://www.threads.com/@soma.in.dev" },
 
 // Contact 콘텐츠(2026-08-11, 사용자 제공 시안 — 1열 재편).
 // 구직 상태 오버라인(2026-08-12, 시안 A — 제목 위 eyebrow).
