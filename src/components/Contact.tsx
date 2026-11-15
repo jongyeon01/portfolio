@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { IconType } from "react-icons";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { FaGithub, FaLinkedin, FaThreads } from "react-icons/fa6";
 import { SiVelog } from "react-icons/si";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
@@ -17,6 +17,7 @@ const linkIcons: Record<(typeof links)[number]["label"], IconType> = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   Blog: SiVelog,
+  Threads: FaThreads,
 };
 
 /**

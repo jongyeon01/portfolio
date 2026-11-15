@@ -7,14 +7,15 @@
 // 글자마다 폭이 달라 줄 폭이 어긋난다 — 영문 시절 실측 799/1051/1087px로
 // 첫 줄이 288px 짧았다. 공백은 한글 글자의 1/3 폭이라 특히 크게 빗나간다.
 // **문구를 바꾸면 반드시 다시 잰다(§13.4 P24).**
-// Black Han Sans 실측(1440px, letter-spacing -0.03em 포함):
-// 한글 글자는 0.81em, 공백이 낀 줄은 7자 평균 0.73em이다.
+// Black Han Sans 실측(1440px, letter-spacing 포함, 2026-11-15 3줄 문구):
+// 줄별 렌더 폭 ÷ 글자 수 — 0.72 / 0.80 / 0.68em.
 // 추측값 0.97/0.87로 두면 --text-scale과 오차가 상쇄돼 실제 채움이
 // 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
 // accent = 그 줄에서 accent색을 입힐 단어(2026-11-07 줄 단위 → 단어 단위)
 export const statement = [
-  { text: "문제에서 시작해", accent: "문제", charWidth: 0.81 },
-  { text: "제품으로 증명합니다.", accent: "제품", charWidth: 0.62 },
+  { text: "문제에서 시작해", accent: "문제", charWidth: 0.72 },
+  { text: "해결책을", accent: "", charWidth: 0.8 },
+  { text: "제품으로 만듭니다.", accent: "제품", charWidth: 0.68 },
 ];
 
 // 줄을 [앞, accent 단어, 뒤]로 쪼갠다 — Hero·OG 공용
@@ -40,6 +41,7 @@ export const links = [
   { label: "GitHub", href: "https://github.com/jongyeon01" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
+  { label: "Threads", href: "https://www.threads.com/@soma.in.dev" },
 ] as const;
 
 // Contact 콘텐츠(2026-08-11, 사용자 제공 시안 — 1열 재편).
