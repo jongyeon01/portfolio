@@ -5,7 +5,8 @@ import { profile, splitAccent, statement } from "@/data/profile";
 import { OG_COLOR, OG_SIZE } from "@/lib/site";
 
 // 화면과 같은 Black Han Sans를, 이 카드가 그리는 글자만 남겨 서브셋한 것.
-// 원본 975KB → 9.0KB. 재생성 명령은 docs/history.md 참조.
+// 원본 975KB → 9.5KB. 재생성 명령은 docs/history.md 참조.
+// 서브셋을 재생성하면 이 줄의 날짜도 바꾼다 — 폰트만 바뀌면 og:image 해시가 그대로라 플랫폼 캐시가 안 풀린다(2026-11-15)
 //
 // **동봉이 필수다.** next/og가 번들하는 폰트는 Geist(라틴 전용) 하나뿐이라
 // 한글 글리프가 없다. 로컬 macOS 빌드에서는 시스템 한글 폰트로 폴백해
