@@ -38,7 +38,7 @@ export const profile = {
 // 런타임 크래시가 아니라 빌드 에러로 잡히게 한다
 export const links = [
   { label: "GitHub", href: "https://github.com/kjjyyy01" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
 ] as const;
 
