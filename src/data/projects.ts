@@ -153,7 +153,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Live", href: "https://stackd.kr" },
-      { label: "Repository", href: "https://github.com/kjjyyy01/stackd" },
+      { label: "Repository", href: "https://github.com/jongyeon01/stackd" },
     ],
   },
   {
@@ -275,7 +275,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Live", href: "https://scored.kr" },
-      { label: "Repository", href: "https://github.com/kjjyyy01/scored" },
+      { label: "Repository", href: "https://github.com/jongyeon01/scored" },
     ],
   },
 ];
