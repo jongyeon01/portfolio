@@ -1,3 +1,7 @@
+import type { StaticImageData } from "next/image";
+import stackdAfter from "@/assets/projects/stackd/after.png";
+import stackdBefore from "@/assets/projects/stackd/before.png";
+
 // 값은 전부 실데이터다(링크·썸네일·개요·body).
 // 썸네일은 7MB대 원본 JPG다 — unoptimized라 그대로 나가니 webp 최적화가 남았다.
 //
@@ -5,11 +9,13 @@
 // (2026-11-04 Editorial Case Study 전환으로 R8 확대). stack도 목록 전용(앞 4개),
 // techStack·body·links는 상세 전용.
 //
-// 본문 그림(body[].media) — 파일은 public/projects/<slug>/에 두고 16:9로 만든다.
-// src를 비워 두면 같은 크기 프레임에 alt가 대체 텍스트로 뜬다(이미지 준비 전 자리).
+// 본문 그림(body[].media) — 파일은 src/assets/projects/<slug>/에 두고 import해
+// image에 넣는다. 크기는 빌드가 읽고(비율 자유), 해시 URL로 영구 캐시된다.
+// public/에 두면 안 된다 — import 사본과 원본이 두 벌 배포된다.
+// image를 비워 두면 16:9 프레임에 alt가 대체 텍스트로 뜬다(이미지 준비 전 자리).
 
-/** 그림 한 칸 — src 없으면 alt가 자리 문구, label은 BEFORE/AFTER 위·단계 아래 */
-export type Shot = { src?: string; alt: string; label?: string };
+/** 그림 한 칸 — image 없으면 alt가 자리 문구, label은 단계 아래 */
+export type Shot = { image?: StaticImageData; alt: string; label?: string };
 
 /** 장 그림 배치 — image 전폭 / compare 2열 / steps N열 */
 export type Media =
@@ -84,8 +90,14 @@ export const projects: Project[] = [
         title: "왜 만들었나",
         media: {
           kind: "compare",
-          before: { alt: "도구를 나열한 AI 스택 목록 카드" },
-          after: { alt: "상황과 순서 있는 워크플로우 단계 카드" },
+          before: {
+            image: stackdBefore,
+            alt: "도구를 나열한 AI 스택 목록 카드",
+          },
+          after: {
+            image: stackdAfter,
+            alt: "상황과 순서 있는 워크플로우 단계 카드",
+          },
         },
         items: [
           {

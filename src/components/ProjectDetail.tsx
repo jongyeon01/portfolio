@@ -303,20 +303,27 @@ export default function ProjectDetail({ project }: { project: Project }) {
   );
 }
 
-// 그림 한 칸 — src 없으면 같은 크기 프레임에 alt를 대체 텍스트로 띄운다.
-// 16:9 + object-contain: 비율이 어긋난 캡처도 자르지 않고 레터박스로 담는다
+// 그림 한 칸 — 이미지는 원본 비율로 칸 폭을 채운다(import가 width·height를 넣어 자리를 미리 잡는다).
+// image 없으면 16:9 점선 자리에 alt를 대체 텍스트로 띄운다
 function ShotFrame({ shot }: { shot: Shot }) {
+  if (shot.image) {
+    return (
+      <Image
+        src={shot.image}
+        alt={shot.alt}
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        unoptimized
+        className="h-auto w-full bg-bg-elevated"
+      />
+    );
+  }
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
-      {shot.src ? (
-        <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" unoptimized className="object-contain" />
-      ) : (
-        // 이미지 준비 전 자리 — 점선이 "아직 빈칸"임을 말한다
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border p-6 text-center">
-          <FiImage aria-hidden className="text-text-muted" />
-          <p className="text-pretty break-keep text-meta tracking-normal text-text-muted">{shot.alt}</p>
-        </div>
-      )}
+      {/* 이미지 준비 전 자리 — 점선이 "아직 빈칸"임을 말한다 */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border p-6 text-center">
+        <FiImage aria-hidden className="text-text-muted" />
+        <p className="text-pretty break-keep text-meta tracking-normal text-text-muted">{shot.alt}</p>
+      </div>
     </div>
   );
 }
@@ -340,7 +347,7 @@ function Figure({ media }: { media: Media }) {
       { tag: "AFTER", shot: media.after, tone: "text-accent" },
     ];
     return (
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 sm:grid-cols-2">
         {cells.map(({ tag, shot, tone }) => (
           <figure key={tag}>
             <figcaption className={`mb-3 font-mono text-meta ${tone}`}>{tag}</figcaption>
@@ -351,7 +358,7 @@ function Figure({ media }: { media: Media }) {
     );
   }
   return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+    <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 md:grid-cols-3">
       {media.shots.map((shot) => (
         <figure key={shot.alt}>
           <ShotFrame shot={shot} />
