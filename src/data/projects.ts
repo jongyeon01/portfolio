@@ -1,6 +1,8 @@
 import type { StaticImageData } from "next/image";
 import stackdAfter from "@/assets/projects/stackd/after.png";
 import stackdBefore from "@/assets/projects/stackd/before.png";
+import stackdRegionAfter from "@/assets/projects/stackd/region-after.png";
+import stackdRegionBefore from "@/assets/projects/stackd/region-before.png";
 
 // 값은 전부 실데이터다(링크·썸네일·개요·body).
 // 썸네일은 7MB대 원본 JPG다 — unoptimized라 그대로 나가니 webp 최적화가 남았다.
@@ -112,8 +114,15 @@ export const projects: Project[] = [
       {
         title: "기술적 판단과 트러블슈팅",
         media: {
-          kind: "image",
-          shot: { alt: "엣지 icn1 → 함수 iad1 왕복 구조와 서울 리전 이전 후 요청 경로" },
+          kind: "compare",
+          before: {
+            image: stackdRegionBefore,
+            alt: "x-vercel-id icn1::iad1 — 함수가 버지니아에서 실행, 서버 응답 대기 501ms",
+          },
+          after: {
+            image: stackdRegionAfter,
+            alt: "x-vercel-id icn1::icn1 — 함수가 서울에서 실행, 서버 응답 대기 177ms",
+          },
         },
         items: [
           {
