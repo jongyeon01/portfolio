@@ -31,7 +31,7 @@ export const profile = {
   // OG로 보내면 서브셋 TTF에 없는 글자라 리눅스 빌드에서만 두부가 된다
   nameKo: "김종연",
   role: "PRODUCT ENGINEER",
-  email: "tyjysong0712@gmail.com",
+  email: "somaindev@gmail.com",
 };
 
 // label → 아이콘 매핑은 Contact가 담당한다(resume Footer 패턴).
