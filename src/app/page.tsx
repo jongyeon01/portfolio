@@ -13,8 +13,7 @@ export default function Home() {
       <div id="ambient" aria-hidden />
       <SmoothScroll />
       <div id="smooth-wrapper">
-        {/* data-texture = 종이 질감. 스무더 transform과 함께 움직이게 여기 건다 */}
-        <main id="smooth-content" data-texture className="bg-bg">
+        <main id="smooth-content" className="bg-bg">
           <Hero />
           <Projects />
           <Contact />
