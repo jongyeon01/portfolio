@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { gsap, useGSAP, SplitText, ScrollTrigger, ScrollSmoother, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
-import { profile, skills, splitAccent, statement } from "@/data/profile";
+import { profile, skills, splitAccent, statement, wipNotice } from "@/data/profile";
 import { isReturning } from "@/lib/flip-route";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -596,6 +596,12 @@ export default function Hero() {
                 >
                   CONTACT
                 </a>
+                {/* 보완 중 안내 — #hero-cta 안이라 진입 트윈을 함께 탄다 */}
+                {wipNotice && (
+                  <p className="self-center text-pretty break-keep text-meta tracking-normal text-accent">
+                    {wipNotice}
+                  </p>
+                )}
               </div>
             </div>
           </div>
