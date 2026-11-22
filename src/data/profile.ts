@@ -7,15 +7,14 @@
 // 글자마다 폭이 달라 줄 폭이 어긋난다 — 영문 시절 실측 799/1051/1087px로
 // 첫 줄이 288px 짧았다. 공백은 한글 글자의 1/3 폭이라 특히 크게 빗나간다.
 // **문구를 바꾸면 반드시 다시 잰다(§13.4 P24).**
-// Black Han Sans 실측(1440px, letter-spacing 포함, 2026-11-15 3줄 문구):
-// 줄별 렌더 폭 ÷ 글자 수 — 0.72 / 0.80 / 0.68em.
+// Black Han Sans 실측(1440px, letter-spacing 포함, 2026-11-22 2줄 문구):
+// 줄별 렌더 폭 ÷ 글자 수 — 0.68 / 0.70em.
 // 추측값 0.97/0.87로 두면 --text-scale과 오차가 상쇄돼 실제 채움이
 // 0.85가 아니라 0.71이 된다 — 두 값 다 뜻을 잃는다
 // accent = 그 줄에서 accent색을 입힐 단어(2026-11-07 줄 단위 → 단어 단위)
 export const statement = [
-  { text: "문제에서 시작해", accent: "문제", charWidth: 0.72 },
-  { text: "해결책을", accent: "", charWidth: 0.8 },
-  { text: "제품으로 만듭니다.", accent: "제품", charWidth: 0.68 },
+  { text: "불편함을 발견하고,", accent: "불편함", charWidth: 0.68 },
+  { text: "제품으로 해결합니다.", accent: "제품", charWidth: 0.7 },
 ];
 
 // 줄을 [앞, accent 단어, 뒤]로 쪼갠다 — Hero·OG 공용
