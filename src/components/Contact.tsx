@@ -7,8 +7,8 @@ import { SiVelog } from "react-icons/si";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { contactMeta, contactTagline, links, profile, workStatus } from "@/data/profile";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { contactMeta, contactTagline, links, profile, resumeUrl, workStatus } from "@/data/profile";
 
 // label → 아이콘 매핑 (resume Footer.tsx 패턴 재사용).
 // 키를 links의 label 유니온으로 묶어 누락 시 빌드가 깨지게 한다 —
@@ -180,7 +180,7 @@ export default function Contact() {
 
           래퍼 div가 `data-reveal`(진입 y)을 맡는다 — 예전엔 버튼의 마그네틱
           quickTo와 같은 축을 다투지 않기 위한 필수 구조였고, 마그네틱이 빠진
-          지금도 진입 블록 단위 역할이 남는다(RESUME은 2026-11-06 제거).
+          지금도 진입 블록 단위·RESUME과 한 줄 묶음 역할이 남는다.
           **mailto 폴백은 사용자 판단으로 제거했다(2026-08-10)** — 그래서
           클립보드 실패를 라벨로 표시한다(위 copyEmail 참조) */}
       <div
@@ -199,6 +199,15 @@ export default function Contact() {
               ? "COPY FAILED"
               : "COPY EMAIL"}
         </Button>
+        {/* 이력서 링크 — <a>라 buttonVariants, accent 예산상 outline */}
+        <a
+          href={resumeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          RESUME
+        </a>
       </div>
 
       {/* 하단 행(시안) — 좌: 다른 경로(링크), 우: 판단 메타(위치·회신).
