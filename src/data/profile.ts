@@ -43,6 +43,9 @@ export const links = [
   { label: "Threads", href: "https://www.threads.com/@soma.in.dev" },
 ] as const;
 
+// 이력서 — 웹 이력서라 라벨에 PDF를 붙이지 않는다
+export const resumeUrl = "https://jongyeon-resume.vercel.app";
+
 // Contact 콘텐츠(2026-08-11, 사용자 제공 시안 — 1열 재편).
 // 구직 상태 오버라인(2026-08-12, 시안 A — 제목 위 eyebrow).
 // **구직중이라 OPEN + accent다(2026-10-22 전환, 사용자 지시).**
