@@ -4,14 +4,14 @@ import { useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiArrowRight, FiExternalLink, FiImage } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiExternalLink, FiLayout } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
-import { projects, type Media, type Project, type Shot } from "@/data/projects";
+import { projects, SECTIONS, type Project, type Shot } from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
 // 누락 시 렌더에서 터지지 않고 빌드가 깨지게 한다 (Contact.tsx와 같은 패턴)
@@ -232,55 +232,64 @@ export default function ProjectDetail({ project }: { project: Project }) {
       <div className="mt-24 grid gap-x-16 gap-y-12 lg:grid-cols-12">
         <nav aria-label="목차" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
           <ol className="flex flex-wrap gap-x-6 gap-y-3 lg:flex-col lg:gap-y-4">
-            {project.body.map((block, i) => (
-              <li key={block.title}>
+            {SECTIONS.map((section, i) => (
+              <li key={section.key}>
                 <a
-                  href={`#part-${i + 1}`}
+                  href={`#${section.key}`}
                   className="flex gap-3 font-mono text-meta text-text-muted transition-colors duration-200 hover:text-accent active:opacity-70"
                 >
                   <span>{String(i + 1).padStart(2, "0")}</span>
-                  {/* 한글 제목은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
-                  <span className="font-sans tracking-normal text-text">{block.title}</span>
+                  <span className="font-sans tracking-normal text-text">{section.title}</span>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        {/* 62ch는 글에만 건다 — 그림은 9열 전폭을 쓴다(3열 칸이 190px로 줄지 않게) */}
+        {/* 본문 — 고정 6장(2026-11-25, 사용자 시안). 장 = 번호(accent) + 영문 제목 +
+            질문 + 글. 장마다 위 구분선으로 나눈다. scroll-mt — 목차로 건너뛰면
+            장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다 */}
         <div className="lg:col-span-9">
-          {/* 장 = 번호 + h2 + 그림(선택) + 항목(h3 선택 + 글머리). 구분선으로 장을 나눈다.
-              scroll-mt — 목차로 건너뛰면 장 머리가 화면 top에 붙지 않게.
-              data-para는 장에 — 한 덩어리로 뜬다 */}
-          {project.body.map((block, i) => (
-            <section
-              key={block.title}
-              id={`part-${i + 1}`}
-              data-para
-              className="mt-16 scroll-mt-24 border-t border-border pt-10 first:mt-0"
-            >
-              <p className="font-mono text-meta text-text-muted">
+        {SECTIONS.map((section, i) => (
+          <section
+            key={section.key}
+            id={section.key}
+            data-para
+            className="scroll-mt-24 border-t border-border py-12 first:pt-10"
+          >
+            <h2 className="flex items-baseline gap-3">
+              <span className="font-mono text-lead text-accent">
                 {String(i + 1).padStart(2, "0")}
-              </p>
-              <h2 className="mt-3 font-display text-lead text-text">{block.title}</h2>
-              {block.media && <Figure media={block.media} />}
-              {block.items.map((item, j) => (
-                <div key={item.heading ?? j} className="mt-6 max-w-[62ch]">
-                  {item.heading && (
-                    <h3 className="text-pretty text-body font-semibold text-text">
-                      {item.heading}
-                    </h3>
-                  )}
-                  {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
-                    {item.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </section>
-          ))}
+              </span>
+              <span className="font-display text-display-item [--text-scale:0.8]">
+                {section.title}
+              </span>
+            </h2>
+            <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
+            {project.body[section.key].map((block, j) => (
+              <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
+                {block.heading && (
+                  <h3 className="text-pretty break-keep text-body font-semibold text-text">
+                    {block.heading}
+                  </h3>
+                )}
+                {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
+                  {block.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {section.key === "solution" && project.features.length > 0 && (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {project.features.map((shot) => (
+                  <FeatureCard key={shot.alt} shot={shot} />
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
         </div>
       </div>
 
@@ -303,70 +312,28 @@ export default function ProjectDetail({ project }: { project: Project }) {
   );
 }
 
-// 그림 한 칸 — 이미지는 원본 비율로 칸 폭을 채운다(import가 width·height를 넣어 자리를 미리 잡는다).
-// image 없으면 16:9 점선 자리에 alt를 대체 텍스트로 띄운다
-function ShotFrame({ shot }: { shot: Shot }) {
+// Solution 장 핵심 기능 카드 — 이미지가 있으면 원본 비율로, 없으면 아이콘 + 이름 자리
+function FeatureCard({ shot }: { shot: Shot }) {
   if (shot.image) {
     return (
-      <Image
-        src={shot.image}
-        alt={shot.alt}
-        sizes="(min-width: 1024px) 60vw, 100vw"
-        unoptimized
-        className="h-auto w-full bg-bg-elevated"
-      />
-    );
-  }
-  return (
-    <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
-      {/* 이미지 준비 전 자리 — 점선이 "아직 빈칸"임을 말한다 */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border p-6 text-center">
-        <FiImage aria-hidden className="text-text-muted" />
-        <p className="text-pretty break-keep text-meta tracking-normal text-text-muted">{shot.alt}</p>
-      </div>
-    </div>
-  );
-}
-
-// 장 그림 — image 전폭 / compare BEFORE·AFTER 2열 / steps N열
-function Figure({ media }: { media: Media }) {
-  if (media.kind === "image") {
-    return (
-      <figure className="mt-6">
-        <ShotFrame shot={media.shot} />
-        {media.shot.label && (
-          <figcaption className="mt-3 text-meta tracking-normal text-text-muted">{media.shot.label}</figcaption>
-        )}
+      <figure>
+        <Image
+          src={shot.image}
+          alt={shot.alt}
+          sizes="(min-width: 640px) 50vw, 100vw"
+          unoptimized
+          className="h-auto w-full rounded-lg bg-bg-elevated"
+        />
+        <figcaption className="mt-3 text-center text-meta tracking-normal text-text-muted">
+          {shot.alt}
+        </figcaption>
       </figure>
     );
   }
-  if (media.kind === "compare") {
-    // AFTER만 accent — 장마다 accent 하나(§13.8)
-    const cells = [
-      { tag: "BEFORE", shot: media.before, tone: "text-text-muted" },
-      { tag: "AFTER", shot: media.after, tone: "text-accent" },
-    ];
-    return (
-      <div className="mt-6 grid items-start gap-4 sm:grid-cols-2">
-        {cells.map(({ tag, shot, tone }) => (
-          <figure key={tag}>
-            <figcaption className={`mb-3 font-mono text-meta ${tone}`}>{tag}</figcaption>
-            <ShotFrame shot={shot} />
-          </figure>
-        ))}
-      </div>
-    );
-  }
   return (
-    <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 md:grid-cols-3">
-      {media.shots.map((shot) => (
-        <figure key={shot.alt}>
-          <ShotFrame shot={shot} />
-          {shot.label && (
-            <figcaption className="mt-3 text-center text-meta tracking-normal text-text">{shot.label}</figcaption>
-          )}
-        </figure>
-      ))}
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg bg-bg-elevated px-6 py-8 text-center">
+      <FiLayout aria-hidden className="text-text-muted" />
+      <p className="text-pretty break-keep text-body text-text-muted">{shot.alt}</p>
     </div>
   );
 }
