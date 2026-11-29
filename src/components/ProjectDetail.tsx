@@ -4,14 +4,22 @@ import { useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiArrowRight, FiExternalLink, FiLayout } from "react-icons/fi";
+import { FiArrowDown, FiArrowLeft, FiArrowRight, FiExternalLink, FiLayout } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
-import { projects, SECTIONS, type Project, type Shot } from "@/data/projects";
+import {
+  projects,
+  SECTIONS,
+  type ArchNode,
+  type Block,
+  type Engineering,
+  type Project,
+  type Shot,
+} from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
 // 누락 시 렌더에서 터지지 않고 빌드가 깨지게 한다 (Contact.tsx와 같은 패턴)
@@ -266,21 +274,20 @@ export default function ProjectDetail({ project }: { project: Project }) {
               </span>
             </h2>
             <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
-            {project.body[section.key].map((block, j) => (
-              <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
-                {block.heading && (
-                  <h3 className="text-pretty break-keep text-body font-semibold text-text">
-                    {block.heading}
-                  </h3>
-                )}
-                {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
-                  {block.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {section.key === "engineering" ? (
+              <EngineeringBody engineering={project.body.engineering} title={project.title} />
+            ) : (
+              project.body[section.key].map((block, j) => (
+                <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
+                  {block.heading && (
+                    <h3 className="text-pretty break-keep text-body font-semibold text-text">
+                      {block.heading}
+                    </h3>
+                  )}
+                  <Points points={block.points} />
+                </div>
+              ))
+            )}
             {section.key === "solution" && project.features.length > 0 && (
               <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 {project.features.map((shot) => (
@@ -335,5 +342,140 @@ function FeatureCard({ shot }: { shot: Shot }) {
       <FiLayout aria-hidden className="text-text-muted" />
       <p className="text-pretty break-keep text-body text-text-muted">{shot.alt}</p>
     </div>
+  );
+}
+
+// 글머리 목록 — preflight가 list-style을 지워 disc·들여쓰기를 직접 건다
+function Points({ points }: { points: string[] }) {
+  return (
+    <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+}
+
+// Engineering 소단원 머리 — 영문 제목 + 질문(muted)
+function SubHead({ title, question }: { title: string; question: string }) {
+  return (
+    <>
+      <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+      <p className="mt-1 text-body text-text-muted">{question}</p>
+    </>
+  );
+}
+
+// 번호 카드 목록 — Design Decisions·Implementation 공용
+function BlockCards({ blocks }: { blocks: Block[] }) {
+  return (
+    <div className="mt-6 flex flex-col gap-4">
+      {blocks.map((block, i) => (
+        <div key={block.heading ?? i} className="rounded-lg border border-border p-6">
+          {block.heading && (
+            <h4 className="text-pretty break-keep text-body font-semibold text-text">
+              {String(i + 1).padStart(2, "0")}. {block.heading}
+            </h4>
+          )}
+          <div className="max-w-[62ch]">
+            <Points points={block.points} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// 개념도 상자 — core만 accent 틴트(장당 accent 하나)
+function ArchBox({ node, core = false }: { node: ArchNode; core?: boolean }) {
+  return (
+    <div
+      className={
+        core
+          ? "rounded-lg border border-accent/60 bg-accent/[0.07] px-6 py-4 text-center"
+          : "rounded-lg border border-border bg-bg-elevated px-4 py-4 text-center"
+      }
+    >
+      <p className="break-keep text-body font-semibold text-text">{node.name}</p>
+      {node.role && <p className="mt-1 break-keep text-meta tracking-normal text-text-muted">{node.role}</p>}
+    </div>
+  );
+}
+
+// 세로 연결선 — 직접 SVG 대신 1px 테두리(직접 SVG는 DrawSVG 전용 규칙)
+function VLine({ className = "h-8" }: { className?: string }) {
+  return <div aria-hidden className={`mx-auto w-px bg-border ${className}`} />;
+}
+
+// 갈래 칸 수 → sm 열 클래스(Tailwind는 정적 문자열만 컴파일한다)
+const archCols: Record<number, string> = {
+  1: "sm:grid-cols-1",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+};
+
+// Engineering 장 — 개념도 → 설계 결정 → 구현(사용자 시안, 2026-11-25)
+function EngineeringBody({ engineering, title }: { engineering: Engineering; title: string }) {
+  const { top, edge, core, children } = engineering.architecture;
+  const n = children.length;
+  return (
+    <>
+      <div className="mt-10">
+        <SubHead title="Architecture" question="시스템은 어떻게 구성되어 있는가?" />
+        <figure className="mt-6 rounded-xl border border-border px-4 py-8 sm:px-8">
+          <div className="mx-auto flex max-w-sm flex-col">
+            <ArchBox node={top} />
+            {/* 연결 라벨은 선 위에 얹고 배경으로 선을 가린다 — 선 사이에 끼우면 글자를 관통해 보였다 */}
+            <div className="relative flex justify-center">
+              <VLine className={edge ? "h-16" : "h-8"} />
+              {edge && (
+                <p className="absolute top-1/2 max-w-[28ch] -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
+                  {edge}
+                </p>
+              )}
+            </div>
+            <FiArrowDown aria-hidden className="mx-auto -mt-2 mb-1 text-text-muted" />
+            <ArchBox node={core} core />
+          </div>
+          <VLine />
+          {/* 갈래 — sm 이상은 가로 막대가 첫·끝 칸 중앙을 잇는다(칸 폭의 절반만큼 안쪽).
+              좁은 화면은 세로로 쌓고 막대를 숨긴다 */}
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute top-0 hidden h-px bg-border sm:block"
+              style={{ left: `${50 / n}%`, right: `${50 / n}%` }}
+            />
+            <div className={`grid gap-4 sm:gap-6 ${archCols[n] ?? "sm:grid-cols-3"}`}>
+              {children.map((node) => (
+                <div key={node.name} className="flex flex-col">
+                  <VLine className="hidden h-6 sm:block" />
+                  <ArchBox node={node} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <figcaption className="mt-8 text-center text-meta tracking-normal text-text-muted">
+            {title} 시스템 구성도
+          </figcaption>
+        </figure>
+      </div>
+
+      <div className="mt-12">
+        <SubHead title="Design Decisions" question="왜 이러한 구조로 설계했는가?" />
+        <BlockCards blocks={engineering.decisions} />
+      </div>
+
+      <div className="mt-12">
+        <SubHead title="Implementation" question="핵심 기능을 기술적으로 어떻게 구현했는가?" />
+        {/* 시안대로 두 묶음 — 구현 설명과 문제 → 해결 이야기를 한 목록에 섞으면 카드 제목과 내용이 어긋났다 */}
+        {/* 한글 라벨은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
+        <p className="mt-6 font-sans text-meta tracking-normal text-text-muted">핵심 기능 구현</p>
+        <BlockCards blocks={engineering.implementation} />
+        <p className="mt-8 font-mono text-meta text-text-muted">Technical Challenges</p>
+        <BlockCards blocks={engineering.challenges} />
+      </div>
+    </>
   );
 }
