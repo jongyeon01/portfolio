@@ -200,10 +200,13 @@ export default function ProjectDetail({ project }: { project: Project }) {
         <h1 data-title className="mt-6 text-balance font-display text-display-section uppercase [--text-scale:0.80]">
           {project.title}
         </h1>
-        {/* 읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
+        {/* 상세의 글에는 ch 폭 상한(max-w-[Nch])을 두지 않는다 — 글은 자기 칸 폭을 다 쓰고
+            칸보다 길 때만 줄을 바꾼다(2026-11-30 사용자 요청). 강제 nowrap은 좁은 화면에서
+            가로 넘침을 만들어 쓰지 않는다. 새 글 요소를 넣을 때도 상한을 걸지 않는다.
+            읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
             AA는 넘지만 AAA에 못 미쳐 긴 글에서 눈이 빨리 지친다.
             muted는 메타(기간·스택)에만 남긴다 */}
-        <p data-lead className="mt-10 max-w-[52ch] text-pretty break-keep text-lead text-text">
+        <p data-lead className="mt-10 text-pretty break-keep text-lead text-text">
           {project.overview}
         </p>
 
@@ -286,7 +289,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 <EngineeringBody engineering={project.body.engineering} />
               ) : (
                 project.body[section.key].map((block, j) => (
-                  <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
+                  <div key={block.heading ?? j} className="mt-6">
                     {block.heading && (
                       <h3 className="text-pretty break-keep text-body font-semibold text-text">{block.heading}</h3>
                     )}
@@ -360,7 +363,7 @@ function OverviewBody({ overview }: { overview: Overview }) {
   return (
     <>
       {topics.map(([title, text]) => (
-        <div key={title} className="mt-8 max-w-[62ch]">
+        <div key={title} className="mt-8">
           <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
           <p className="mt-2 text-pretty break-keep text-body text-text">{text}</p>
         </div>
@@ -416,9 +419,7 @@ function BlockCards({ blocks }: { blocks: Block[] }) {
               {String(i + 1).padStart(2, "0")}. {block.heading}
             </h4>
           )}
-          <div className="max-w-[62ch]">
-            <Points points={block.points} />
-          </div>
+          <Points points={block.points} />
         </div>
       ))}
     </div>
@@ -469,7 +470,7 @@ function EngineeringBody({ engineering }: { engineering: Engineering }) {
             <div className="relative flex justify-center">
               <VLine className={edge ? "h-16" : "h-8"} />
               {edge && (
-                <p className="absolute top-1/2 max-w-[28ch] -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
+                <p className="absolute top-1/2 -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
                   {edge}
                 </p>
               )}
