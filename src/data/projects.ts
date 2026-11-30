@@ -25,6 +25,18 @@ export const SECTIONS = [
 
 export type SectionKey = (typeof SECTIONS)[number]["key"];
 
+/** Overview 장 — 세 주제(글) + Core Features 카드 그리드(2열) */
+export type Overview = {
+  product: string;
+  target: string;
+  value: string;
+  features: { icon: FeatureIcon; title: string; description: string }[];
+};
+
+/** 아이콘은 이름만 — project가 서버 페이지에서 클라이언트 컴포넌트로 넘어가
+ *  함수(아이콘 컴포넌트)는 직렬화되지 않는다. 매핑은 ProjectDetail의 featureIcons */
+export type FeatureIcon = "grid" | "workflow" | "layers" | "share" | "terminal" | "chart" | "messages" | "shield";
+
 /** 장 안의 항목 — 소제목(h3, 선택) + 글머리 목록 */
 export type Block = { heading?: string; points: string[] };
 
@@ -61,8 +73,11 @@ export type Project = {
   /** 목록 케이스 요약 — 사진 옆에 늘 노출(문제·해결·성과 한 줄씩) */
   summary: { problem: string; solution: string; result: string };
   /** 상세 본문 — SECTIONS 6장 전부를 채운다(빠지면 빌드가 깨진다).
-   *  Engineering만 개념도·카드 구조라 모양이 다르다 */
-  body: Record<Exclude<SectionKey, "engineering">, Block[]> & { engineering: Engineering };
+   *  Overview(주제·기능 카드)와 Engineering(개념도·카드)만 모양이 다르다 */
+  body: Record<Exclude<SectionKey, "overview" | "engineering">, Block[]> & {
+    overview: Overview;
+    engineering: Engineering;
+  };
   /** Solution 장 핵심 기능 카드(2열) */
   features: Shot[];
   links: { label: "Live" | "Repository"; href: string }[];
@@ -104,20 +119,25 @@ export const projects: Project[] = [
         "개발자가 자기 워크플로우를 카드 한 장으로 만들어 링크로 공유하고, 탐색에서 다른 개발자의 조합을 찾아볼 수 있게 됐습니다.",
     },
     body: {
-      overview: [
-        {
-          points: [
-            "AI 에이전트로 일하는 방식(상황, 단계, 도구)을 카드 한 장과 상세 페이지로 만들어 공유하고, 갤러리에서 다른 개발자의 예시를 보는 서비스입니다.",
-          ],
-        },
-      ],
+      // Core Features 문구는 사용자 시안(2026-11-30)
+      overview: {
+        product:
+          "AI 에이전트로 일하는 방식(상황, 단계, 도구)을 카드 한 장과 상세 페이지로 만들어 공유하고, 갤러리에서 다른 개발자의 예시를 보는 서비스입니다.",
+        target: "AI 에이전트를 활용해 개발하며, 다른 개발자의 AI 활용 방식과 도구 조합을 참고하고 싶은 개발자입니다.",
+        value: "개발자 개인의 AI 활용 경험을 다른 개발자도 참고하고 활용할 수 있는 지식으로 전환합니다.",
+        features: [
+          { icon: "grid", title: "워크플로우 탐색", description: "다른 개발자의 AI 활용 방식 발견" },
+          { icon: "workflow", title: "워크플로우 구조화", description: "상황, 단계, 도구를 체계적으로 정리" },
+          { icon: "layers", title: "도구 조합 탐색", description: "작업 목적에 따른 AI 도구 활용 방식 확인" },
+          { icon: "share", title: "워크플로우 공유", description: "개인의 AI 활용 경험 공유" },
+        ],
+      },
       problem: [
         {
           points: [
             "Skills, Plugins, MCP 같은 도구는 이름은 다들 알지만, 실제로 어떻게 조합해서 쓰는지는 잘 소개되지 않는다.",
             "처음 기획은 '내 AI 스택 목록 카드'였습니다. 그런데 Day 3에 다시 따져 보니 도구를 나열하는 것만으로는 '어떻게 쓰는지'가 전달되지 않았습니다.",
-            // 출처: stackd 레포 docs/day1-decisions.md(문제/타겟·핵심 가설), docs/kill-criteria-verdict.md:15-20(판정 기준)
-            "타깃은 Claude Code 같은 AI 코딩 도구를 사용하는 개발자입니다.",
+            // 타깃은 Overview Target으로 옮겼다(2026-11-30). 출처: stackd 레포 docs/day1-decisions.md, docs/kill-criteria-verdict.md:15-20(판정 기준)
           ],
         },
       ],
@@ -256,21 +276,26 @@ export const projects: Project[] = [
         "개발자가 자신의 코딩 에이전트 사용량, 작업 패턴, 프롬프트 작성 습관을 파악하고 이전 작업을 참고하며 개발 과정을 회고할 수 있다.",
     },
     body: {
-      overview: [
-        {
-          points: [
-            "터미널에서 명령어 한 줄을 실행하면 그날의 Claude Code 사용 기록을 스탯 카드와 등급으로 정리해 주는 서비스입니다.",
-            "2026년 8월 11일부터 9월 10일까지 기획부터 런칭까지 혼자 진행했습니다.",
-          ],
-        },
-      ],
+      // 기능 출처: scored 레포 cli/README.md(5-9 실행, 13-16 집계·리포트, 20 네트워크 0).
+      // target은 아래 Problem의 근거(docs/grill-log.md:110), value는 사용자 문구(2026-11-23)
+      overview: {
+        product:
+          "터미널에서 명령어 한 줄을 실행하면 그날의 Claude Code 사용 기록을 스탯 카드와 등급으로 정리해 주는 서비스입니다.",
+        target: "저처럼 Claude Code를 매일 쓰는 개발자입니다.",
+        value: "흩어진 AI 코딩 기록을 하루 단위로 모아, 내가 AI와 어떻게 작업했는지 한눈에 돌아볼 수 있게 합니다.",
+        features: [
+          { icon: "terminal", title: "명령어 한 줄 실행", description: "설치·로그인 없이 npx 한 줄로 시작" },
+          { icon: "chart", title: "오늘의 스탯 카드", description: "프롬프트·세션·토큰·활동 시간·많이 쓴 도구 집계" },
+          { icon: "messages", title: "대화 리포트", description: "오늘 나눈 대화 전체를 다시 열람" },
+          { icon: "shield", title: "내 컴퓨터에서만 분석", description: "대화 원문은 어디에도 올라가지 않음" },
+        ],
+      },
       // 문제의식은 사용자 제공 문구(2026-11-23). 대화 리포트 근거: scored cli/README.md
       problem: [
         {
           points: [
             "AI와 나눈 대화는 프로젝트마다 다른 로그 파일로 흩어져 쌓입니다. 어제 무엇을 물었고 어떻게 해결했는지 다시 보려면 파일을 일일이 열어 찾아야 했습니다.",
-            // 출처: scored 레포 docs/grill-log.md:110(본인이 매일 쓰는 도구), docs/MVP.md:83-85(킬 크라이테리아)
-            "타깃은 저처럼 Claude Code를 매일 쓰는 개발자입니다.",
+            // 타깃은 Overview Target으로 옮겼다(2026-11-30). 출처: scored 레포 docs/grill-log.md:110, docs/MVP.md:83-85(킬 크라이테리아)
             "그래서 흩어진 프롬프트와 작업 기록을 하루 단위로 모아, 쉽게 찾아보고 돌아볼 수 있게 만들고 싶었습니다. 목표는 '흩어진 AI 코딩 기록을, 한눈에'였습니다.",
             "출시 전에 판정 기준도 정했습니다. 출시 2주 뒤 데스크톱 방문자 중 결과 페이지 도달률 20%, 도달한 사람 중 공유·저장률 10%에 못 미치면 방향을 바꾸고, 데스크톱 방문이 150명이 안 되면 판정을 보류합니다.",
           ],
