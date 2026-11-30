@@ -143,7 +143,7 @@ export default function Contact() {
           accent로 칠한다(§13.3: text-*는 자간·굵기까지 한 묶음이라 되돌린다).
           **이메일이 빠진 지금은 이 줄이 섹션의 유일한 디스플레이 타이포다** —
           크기를 더 줄이면 Contact만 위계가 주저앉는다.
-          잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.058em이다 — 값이 갈리는 건
+          잉크 정렬(P33). C의 사이드베어링은 P와 달라 0.041em이다(Schibsted Grotesk, 2026-11-30 재실측) — 값이 갈리는 건
           글자마다 셀 안 여백이 다르기 때문이고, 문구를 바꾸면 다시 잰다.
           --text-scale 0.80은 #work의 PROJECT 라벨과 **같은 값이어야 한다** */}
       {/* 구직 상태 오버라인(시안 A) — 전환은 profile.ts의 workStatus 두 줄 맞바꿈.
@@ -162,7 +162,7 @@ export default function Contact() {
           data-reveal은 그대로라 진입 스태거가 그대로 잡는다 */}
       <h2
         data-reveal
-        className="-ml-[0.058em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]"
+        className="-ml-[0.041em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]"
       >
         CONTACT
       </h2>

@@ -4,7 +4,7 @@ import "./globals.css";
 
 /**
  * 루트 layout 자체가 깨졌을 때만 뜬다 — layout을 **대체**하므로 자체
- * `<html>`/`<body>`가 필수고, layout이 주던 폰트 변수(`--font-syne` 등)가
+ * `<html>`/`<body>`가 필수고, layout이 주던 폰트 변수(`--font-latin` 등)가
  * 없다. 그래서 여기서는 디스플레이 서체를 쓰지 않고 토큰 색만 쓴다.
  * `globals.css`를 직접 import하는 것도 같은 이유다.
  */

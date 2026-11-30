@@ -30,14 +30,16 @@
 }
 
 /* 서체 3역할(§13.2) — 한글 폴백은 본문·모노 티어에만.
-   Syne는 라틴 전용이라 디스플레이는 영문 대문자만 쓴다 */
+   영문 서체(Schibsted Grotesk — layout.tsx의 --font-latin)는 라틴 전용이다 */
 @theme {
-  --font-display: var(--font-syne), sans-serif;
-  /* 한글 디스플레이 — Syne는 라틴 전용이라 별도 티어다(§13.2).
+  --font-display: var(--font-latin), sans-serif;
+  /* 한글 디스플레이 — 영문 디스플레이 서체는 라틴 전용이라 별도 티어다(§13.2).
      Hero 스테이트먼트 전용이고, 영문 디스플레이는 계속 --font-display를 쓴다 */
   --font-display-kr: var(--font-black-han-sans), sans-serif;
-  --font-sans: var(--font-outfit), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-mono: var(--font-plex-mono), "Apple SD Gothic Neo", ui-monospace, monospace;
+  /* 영문은 전부 --font-latin 한 서체(Schibsted Grotesk, 2026-11-30 확정). font-sans·font-mono 유틸 이름은 남겨 두되
+     같은 서체다 — mono는 이제 "데이터 티어(라벨·기간·스택)" 이름일 뿐 고정폭이 아니다 */
+  --font-sans: var(--font-latin), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-latin), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 
   /* 타입 스케일은 아래 @theme inline 블록에 있다 — 이 블록에 두면 안 된다(§13.4) */
 
