@@ -200,9 +200,9 @@ src/
                     RoleLine 동봉 / 핀·관통·커서 광원 없음)
                Projects(Editorial Case Study 행 — 사진 11fr | 제목·개요·기간역할·기술·링크, 아래 문제·해결·결과 3열, 덮개 링크, 와이프·복귀 착지)
                ProjectDetail.tsx(상세 — 상단 복귀(absolute)+히어로 판 걷기+머리(메타·개요·카테고리별 스택 dl·링크)+본문 고정 6장
-                                 (Overview·Problem·Solution·Engineering·Impact·Learnings — 번호 accent+영문 제목+질문+글, SECTIONS가 단일 출처,
+                                 (Overview·Problem·Solution·Engineering·Result·Learnings — 번호 accent+영문 제목+질문+글, SECTIONS가 단일 출처,
                                  그림은 Solution 장 features 카드 2열뿐 — 2026-11-25 사용자 시안. 목차 3열(lg sticky)/본문 9열 유지.
-                                 Engineering만 구조가 다르다: Architecture 개념도(위→핵심(accent)→갈래, CSS 선·SVG 없음) + Design Decisions + Implementation(핵심 기능 구현·Technical Challenges 두 묶음) 번호 카드, 작업 방식은 Learnings)+하단 목록·다음 프로젝트)
+                                 Engineering만 구조가 다르다: Architecture 개념도(위→핵심(accent)→갈래, CSS 선·SVG 없음) + Architecture Decisions + Implementation(핵심 기능 구현·Technical Challenges 두 묶음) 번호 카드, 작업 방식은 Learnings)+하단 목록·다음 프로젝트)
                Contact.tsx(1열 — 구직 오버라인(workStatus)·라벨·초대 문구·COPY EMAIL+RESUME·하단 행(링크/메타)
                            [data-reveal] 5블록 스태거 / 리빌 푸터·드리프트·마그네틱 제거·주소 미노출)
                AccentLink.tsx(메타 링크 + DrawSVG 밑줄 — Contact·상세 공용, wireUnderlines 동봉)
