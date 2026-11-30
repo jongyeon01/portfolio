@@ -188,7 +188,7 @@ export default function Projects() {
           display 티어로 키우고 accent로 칠한다. text-* 유틸은 자간·굵기까지 한
           묶음이라(§13.3) 티어의 -0.025em·700은 mono 대문자에서 뭉쳐 되돌린다 */}
       {/* -ml은 잉크 정렬이다(P33). 레이아웃 박스는 Hero·이미지와 똑같이 72px에
-          서지만 모노스페이스 대문자 P는 셀 안쪽 0.084em(100.8px에서 8.47px)에서
+          서지만 대문자 P는 글자 셀 안쪽 0.077em(Schibsted Grotesk, 2026-11-30 재실측)에서
           잉크가 시작해 **혼자 들여쓴 것처럼 보인다**(사용자 제보). canvas
           actualBoundingBoxLeft 실측값이며 첫 글자가 바뀌면 다시 잰다 */}
       {/* --text-scale 0.80 — 헤드라인 상한을 12rem으로 내린 뒤 라벨만 그대로라
@@ -199,7 +199,7 @@ export default function Projects() {
           h1에서 프로젝트 제목으로 곧장 건너뛰어 섹션 경계가 안 잡혔다.
           제목 계층만 바꾸고 스타일은 그대로다(preflight가 h2 기본 크기·굵기를
           이미 리셋해 둬서 여기 클래스가 그대로 이긴다) */}
-      <h2 className="-ml-[0.084em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]">
+      <h2 className="-ml-[0.077em] font-mono text-display-section font-medium uppercase tracking-normal text-accent [--text-scale:0.80]">
         PROJECT
       </h2>
 
