@@ -19,7 +19,7 @@ export const SECTIONS = [
   { key: "problem", title: "Problem", question: "왜 이 제품을 만들었는가?" },
   { key: "solution", title: "Solution", question: "어떻게 문제를 해결했는가?" },
   { key: "engineering", title: "Engineering", question: "어떤 기술적 판단을 내렸는가?" },
-  { key: "impact", title: "Impact", question: "실제로 무엇이 달라졌는가?" },
+  { key: "result", title: "Result", question: "실제로 무엇이 달라졌는가?" },
   { key: "learnings", title: "Learnings", question: "무엇을 배웠는가?" },
 ] as const;
 
@@ -180,7 +180,7 @@ export const projects: Project[] = [
           },
         ],
       },
-      impact: [
+      result: [
         {
           heading: "1. 런칭 후 지표",
           points: [
@@ -359,7 +359,7 @@ export const projects: Project[] = [
           },
         ],
       },
-      impact: [
+      result: [
         {
           heading: "1. 런칭 후 지표",
           points: [

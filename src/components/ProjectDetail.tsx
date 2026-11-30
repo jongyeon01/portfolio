@@ -366,7 +366,7 @@ function SubHead({ title, question }: { title: string; question: string }) {
   );
 }
 
-// 번호 카드 목록 — Design Decisions·Implementation 공용
+// 번호 카드 목록 — Architecture Decisions·Implementation 공용
 function BlockCards({ blocks }: { blocks: Block[] }) {
   return (
     <div className="mt-6 flex flex-col gap-4">
@@ -463,7 +463,7 @@ function EngineeringBody({ engineering, title }: { engineering: Engineering; tit
       </div>
 
       <div className="mt-12">
-        <SubHead title="Design Decisions" question="왜 이러한 구조로 설계했는가?" />
+        <SubHead title="Architecture Decisions" question="왜 이러한 구조로 설계했는가?" />
         <BlockCards blocks={engineering.decisions} />
       </div>
 
