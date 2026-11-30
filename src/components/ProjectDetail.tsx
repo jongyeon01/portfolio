@@ -15,6 +15,7 @@ import {
   LuShieldCheck,
   LuTerminal,
   LuWorkflow,
+  LuPlus,
 } from "react-icons/lu";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
@@ -50,6 +51,7 @@ const featureIcons: Record<FeatureIcon, IconType> = {
   chart: LuChartColumn,
   messages: LuMessagesSquare,
   shield: LuShieldCheck,
+  plus: LuPlus,
 };
 
 /**
@@ -72,14 +74,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
   // 뒤로 가기 — 히어로를 띄운 채 목록의 제 행으로 돌려보낸다(§7 공간 일관성:
   // 들어온 길로 나간다). 목록 진입과 같은 modifier·중클릭 방어를 쓴다
   function backToList(event: MouseEvent<HTMLAnchorElement>) {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const frame = root.current?.querySelector<HTMLElement>("[data-frame]");
     if (!frame) return;
 
@@ -173,10 +168,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
   // 목록(#work)과 같은 max-w-content·거터를 써야 Flip 클론이 걷히는 순간
   // 프레임이 어긋나지 않는다(§6.2). pb 광학 보정도 목록과 짝을 맞춘다
   return (
-    <main
-      ref={root}
-      className="relative mx-auto max-w-content px-gutter pt-section pb-section-end"
-    >
+    <main ref={root} className="relative mx-auto max-w-content px-gutter pt-section pb-section-end">
       {/* 상단 복귀 — 전폭 16:9 히어로가 첫 화면을 다 먹어서, 하단 링크만으로는
           돌아갈 길이 브라우저 뒤로가기뿐이었다.
           **흐름에서 빼야 한다**: flip-route가 상세 히어로의 목적지 top을
@@ -205,16 +197,16 @@ export default function ProjectDetail({ project }: { project: Project }) {
         {/* --text-scale 0.80 — 메인의 PROJECT·CONTACT 라벨과 같은 값이다
             (사용자 판단). 같은 티어를 쓰는 error·not-found는 안 따라간다 —
             그쪽은 라벨이 아니라 그 화면의 유일한 문구다 */}
-        <h1
-          data-title
-          className="mt-6 text-balance font-display text-display-section uppercase [--text-scale:0.80]"
-        >
+        <h1 data-title className="mt-6 text-balance font-display text-display-section uppercase [--text-scale:0.80]">
           {project.title}
         </h1>
-        {/* 읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
+        {/* 상세의 글에는 ch 폭 상한(max-w-[Nch])을 두지 않는다 — 글은 자기 칸 폭을 다 쓰고
+            칸보다 길 때만 줄을 바꾼다(2026-11-30 사용자 요청). 강제 nowrap은 좁은 화면에서
+            가로 넘침을 만들어 쓰지 않는다. 새 글 요소를 넣을 때도 상한을 걸지 않는다.
+            읽는 글은 muted가 아니라 본문 밝기다 — #757575는 검정에서 4.56:1로
             AA는 넘지만 AAA에 못 미쳐 긴 글에서 눈이 빨리 지친다.
             muted는 메타(기간·스택)에만 남긴다 */}
-        <p data-lead className="mt-10 max-w-[52ch] text-pretty break-keep text-lead text-text">
+        <p data-lead className="mt-10 text-pretty break-keep text-lead text-text">
           {project.overview}
         </p>
 
@@ -225,10 +217,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
             (실측 li 27 대 배지 25)을 없앤다 */}
         <dl className="mt-10 flex flex-col gap-y-5 sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-8 sm:gap-y-4">
           {project.techStack.map(({ category, items }) => (
-            <div
-              key={category}
-              className="flex flex-col gap-y-2 sm:col-span-2 sm:grid sm:grid-cols-subgrid"
-            >
+            <div key={category} className="flex flex-col gap-y-2 sm:col-span-2 sm:grid sm:grid-cols-subgrid">
               <dt className="font-mono text-meta text-text-muted sm:pt-1">{category}</dt>
               <dd>
                 <ul className="flex flex-wrap gap-2">
@@ -282,47 +271,41 @@ export default function ProjectDetail({ project }: { project: Project }) {
             질문 + 글. 장마다 위 구분선으로 나눈다. scroll-mt — 목차로 건너뛰면
             장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다 */}
         <div className="lg:col-span-9">
-        {SECTIONS.map((section, i) => (
-          <section
-            key={section.key}
-            id={section.key}
-            data-para
-            className="scroll-mt-24 border-t border-border py-12 first:pt-10"
-          >
-            <h2 className="flex items-baseline gap-3">
-              <span className="font-mono text-lead text-accent">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="font-display text-display-item [--text-scale:0.8]">
-                {section.title}
-              </span>
-            </h2>
-            <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
-            {section.key === "overview" ? (
-              <OverviewBody overview={project.body.overview} />
-            ) : section.key === "engineering" ? (
-              <EngineeringBody engineering={project.body.engineering} title={project.title} />
-            ) : (
-              project.body[section.key].map((block, j) => (
-                <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
-                  {block.heading && (
-                    <h3 className="text-pretty break-keep text-body font-semibold text-text">
-                      {block.heading}
-                    </h3>
-                  )}
-                  <Points points={block.points} />
+          {SECTIONS.map((section, i) => (
+            <section
+              key={section.key}
+              id={section.key}
+              data-para
+              className="scroll-mt-24 border-t border-border py-12 first:pt-10"
+            >
+              <h2 className="flex items-baseline gap-3">
+                <span className="font-mono text-lead text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-display-item [--text-scale:0.8]">{section.title}</span>
+              </h2>
+              <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
+              {section.key === "overview" ? (
+                <OverviewBody overview={project.body.overview} />
+              ) : section.key === "engineering" ? (
+                <EngineeringBody engineering={project.body.engineering} />
+              ) : (
+                project.body[section.key].map((block, j) => (
+                  <div key={block.heading ?? j} className="mt-6">
+                    {block.heading && (
+                      <h3 className="text-pretty break-keep text-body font-semibold text-text">{block.heading}</h3>
+                    )}
+                    <Points points={block.points} />
+                  </div>
+                ))
+              )}
+              {section.key === "solution" && project.features.length > 0 && (
+                <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                  {project.features.map((shot) => (
+                    <FeatureCard key={shot.alt} shot={shot} />
+                  ))}
                 </div>
-              ))
-            )}
-            {section.key === "solution" && project.features.length > 0 && (
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {project.features.map((shot) => (
-                  <FeatureCard key={shot.alt} shot={shot} />
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
+              )}
+            </section>
+          ))}
         </div>
       </div>
 
@@ -357,9 +340,7 @@ function FeatureCard({ shot }: { shot: Shot }) {
           unoptimized
           className="h-auto w-full rounded-lg bg-bg-elevated"
         />
-        <figcaption className="mt-3 text-center text-meta tracking-normal text-text-muted">
-          {shot.alt}
-        </figcaption>
+        <figcaption className="mt-3 text-center text-meta tracking-normal text-text-muted">{shot.alt}</figcaption>
       </figure>
     );
   }
@@ -382,19 +363,19 @@ function OverviewBody({ overview }: { overview: Overview }) {
   return (
     <>
       {topics.map(([title, text]) => (
-        <div key={title} className="mt-8 max-w-[62ch]">
-          <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+        <div key={title} className="mt-8">
+          <h3 className={subheadClass}>{title}</h3>
           <p className="mt-2 text-pretty break-keep text-body text-text">{text}</p>
         </div>
       ))}
       <div className="mt-10">
-        <h3 className="font-display text-lead font-semibold text-text">Core Features</h3>
+        <h3 className={subheadClass}>Core Features</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {overview.features.map(({ icon, title, description }) => {
             const Icon = featureIcons[icon];
             return (
               <li key={title} className="rounded-lg bg-bg-elevated p-6">
-                <Icon aria-hidden className="size-6 text-text" />
+                <Icon aria-hidden className="size-6 text-accent" />
                 <p className="mt-4 break-keep text-body font-semibold text-text">{title}</p>
                 <p className="mt-1 text-pretty break-keep text-body text-text-muted">{description}</p>
               </li>
@@ -405,6 +386,10 @@ function OverviewBody({ overview }: { overview: Overview }) {
     </>
   );
 }
+
+// 상세 본문 소제목(h3) 규격 — Overview 주제·Core Features·Engineering 소단원 공용.
+// accent로 칠했다가 사용자 판단으로 되돌렸다(2026-12-01). Core Features 아이콘만 accent다
+const subheadClass = "font-display text-lead font-semibold text-text";
 
 // 글머리 목록 — preflight가 list-style을 지워 disc·들여쓰기를 직접 건다
 function Points({ points }: { points: string[] }) {
@@ -421,7 +406,7 @@ function Points({ points }: { points: string[] }) {
 function SubHead({ title, question }: { title: string; question: string }) {
   return (
     <>
-      <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+      <h3 className={subheadClass}>{title}</h3>
       <p className="mt-1 text-body text-text-muted">{question}</p>
     </>
   );
@@ -438,9 +423,7 @@ function BlockCards({ blocks }: { blocks: Block[] }) {
               {String(i + 1).padStart(2, "0")}. {block.heading}
             </h4>
           )}
-          <div className="max-w-[62ch]">
-            <Points points={block.points} />
-          </div>
+          <Points points={block.points} />
         </div>
       ))}
     </div>
@@ -477,7 +460,7 @@ const archCols: Record<number, string> = {
 };
 
 // Engineering 장 — 개념도 → 설계 결정 → 구현(사용자 시안, 2026-11-25)
-function EngineeringBody({ engineering, title }: { engineering: Engineering; title: string }) {
+function EngineeringBody({ engineering }: { engineering: Engineering }) {
   const { top, edge, core, children } = engineering.architecture;
   const n = children.length;
   return (
@@ -491,7 +474,7 @@ function EngineeringBody({ engineering, title }: { engineering: Engineering; tit
             <div className="relative flex justify-center">
               <VLine className={edge ? "h-16" : "h-8"} />
               {edge && (
-                <p className="absolute top-1/2 max-w-[28ch] -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
+                <p className="absolute top-1/2 -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
                   {edge}
                 </p>
               )}
@@ -517,9 +500,6 @@ function EngineeringBody({ engineering, title }: { engineering: Engineering; tit
               ))}
             </div>
           </div>
-          <figcaption className="mt-8 text-center text-meta tracking-normal text-text-muted">
-            {title} 시스템 구성도
-          </figcaption>
         </figure>
       </div>
 
