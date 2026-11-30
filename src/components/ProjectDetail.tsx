@@ -4,14 +4,22 @@ import { useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiArrowRight, FiExternalLink, FiImage } from "react-icons/fi";
+import { FiArrowDown, FiArrowLeft, FiArrowRight, FiExternalLink, FiLayout } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
 import ProjectImage from "@/components/ProjectImage";
 import { Badge } from "@/components/ui/badge";
-import { projects, type Media, type Project, type Shot } from "@/data/projects";
+import {
+  projects,
+  SECTIONS,
+  type ArchNode,
+  type Block,
+  type Engineering,
+  type Project,
+  type Shot,
+} from "@/data/projects";
 
 // label → 아이콘 매핑. 키를 Project["links"]의 label 유니온으로 묶어
 // 누락 시 렌더에서 터지지 않고 빌드가 깨지게 한다 (Contact.tsx와 같은 패턴)
@@ -232,55 +240,63 @@ export default function ProjectDetail({ project }: { project: Project }) {
       <div className="mt-24 grid gap-x-16 gap-y-12 lg:grid-cols-12">
         <nav aria-label="목차" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
           <ol className="flex flex-wrap gap-x-6 gap-y-3 lg:flex-col lg:gap-y-4">
-            {project.body.map((block, i) => (
-              <li key={block.title}>
+            {SECTIONS.map((section, i) => (
+              <li key={section.key}>
                 <a
-                  href={`#part-${i + 1}`}
+                  href={`#${section.key}`}
                   className="flex gap-3 font-mono text-meta text-text-muted transition-colors duration-200 hover:text-accent active:opacity-70"
                 >
                   <span>{String(i + 1).padStart(2, "0")}</span>
-                  {/* 한글 제목은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
-                  <span className="font-sans tracking-normal text-text">{block.title}</span>
+                  <span className="font-sans tracking-normal text-text">{section.title}</span>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        {/* 62ch는 글에만 건다 — 그림은 9열 전폭을 쓴다(3열 칸이 190px로 줄지 않게) */}
+        {/* 본문 — 고정 6장(2026-11-25, 사용자 시안). 장 = 번호(accent) + 영문 제목 +
+            질문 + 글. 장마다 위 구분선으로 나눈다. scroll-mt — 목차로 건너뛰면
+            장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다 */}
         <div className="lg:col-span-9">
-          {/* 장 = 번호 + h2 + 그림(선택) + 항목(h3 선택 + 글머리). 구분선으로 장을 나눈다.
-              scroll-mt — 목차로 건너뛰면 장 머리가 화면 top에 붙지 않게.
-              data-para는 장에 — 한 덩어리로 뜬다 */}
-          {project.body.map((block, i) => (
-            <section
-              key={block.title}
-              id={`part-${i + 1}`}
-              data-para
-              className="mt-16 scroll-mt-24 border-t border-border pt-10 first:mt-0"
-            >
-              <p className="font-mono text-meta text-text-muted">
+        {SECTIONS.map((section, i) => (
+          <section
+            key={section.key}
+            id={section.key}
+            data-para
+            className="scroll-mt-24 border-t border-border py-12 first:pt-10"
+          >
+            <h2 className="flex items-baseline gap-3">
+              <span className="font-mono text-lead text-accent">
                 {String(i + 1).padStart(2, "0")}
-              </p>
-              <h2 className="mt-3 font-display text-lead text-text">{block.title}</h2>
-              {block.media && <Figure media={block.media} />}
-              {block.items.map((item, j) => (
-                <div key={item.heading ?? j} className="mt-6 max-w-[62ch]">
-                  {item.heading && (
-                    <h3 className="text-pretty text-body font-semibold text-text">
-                      {item.heading}
+              </span>
+              <span className="font-display text-display-item [--text-scale:0.8]">
+                {section.title}
+              </span>
+            </h2>
+            <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
+            {section.key === "engineering" ? (
+              <EngineeringBody engineering={project.body.engineering} title={project.title} />
+            ) : (
+              project.body[section.key].map((block, j) => (
+                <div key={block.heading ?? j} className="mt-6 max-w-[62ch]">
+                  {block.heading && (
+                    <h3 className="text-pretty break-keep text-body font-semibold text-text">
+                      {block.heading}
                     </h3>
                   )}
-                  {/* preflight가 list-style을 지워 disc·들여쓰기를 직접 건다 */}
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
-                    {item.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
+                  <Points points={block.points} />
                 </div>
-              ))}
-            </section>
-          ))}
+              ))
+            )}
+            {section.key === "solution" && project.features.length > 0 && (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {project.features.map((shot) => (
+                  <FeatureCard key={shot.alt} shot={shot} />
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
         </div>
       </div>
 
@@ -303,70 +319,163 @@ export default function ProjectDetail({ project }: { project: Project }) {
   );
 }
 
-// 그림 한 칸 — 이미지는 원본 비율로 칸 폭을 채운다(import가 width·height를 넣어 자리를 미리 잡는다).
-// image 없으면 16:9 점선 자리에 alt를 대체 텍스트로 띄운다
-function ShotFrame({ shot }: { shot: Shot }) {
+// Solution 장 핵심 기능 카드 — 이미지가 있으면 원본 비율로, 없으면 아이콘 + 이름 자리
+function FeatureCard({ shot }: { shot: Shot }) {
   if (shot.image) {
     return (
-      <Image
-        src={shot.image}
-        alt={shot.alt}
-        sizes="(min-width: 1024px) 60vw, 100vw"
-        unoptimized
-        className="h-auto w-full bg-bg-elevated"
-      />
+      <figure>
+        <Image
+          src={shot.image}
+          alt={shot.alt}
+          sizes="(min-width: 640px) 50vw, 100vw"
+          unoptimized
+          className="h-auto w-full rounded-lg bg-bg-elevated"
+        />
+        <figcaption className="mt-3 text-center text-meta tracking-normal text-text-muted">
+          {shot.alt}
+        </figcaption>
+      </figure>
     );
   }
   return (
-    <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
-      {/* 이미지 준비 전 자리 — 점선이 "아직 빈칸"임을 말한다 */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border p-6 text-center">
-        <FiImage aria-hidden className="text-text-muted" />
-        <p className="text-pretty break-keep text-meta tracking-normal text-text-muted">{shot.alt}</p>
-      </div>
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg bg-bg-elevated px-6 py-8 text-center">
+      <FiLayout aria-hidden className="text-text-muted" />
+      <p className="text-pretty break-keep text-body text-text-muted">{shot.alt}</p>
     </div>
   );
 }
 
-// 장 그림 — image 전폭 / compare BEFORE·AFTER 2열 / steps N열
-function Figure({ media }: { media: Media }) {
-  if (media.kind === "image") {
-    return (
-      <figure className="mt-6">
-        <ShotFrame shot={media.shot} />
-        {media.shot.label && (
-          <figcaption className="mt-3 text-meta tracking-normal text-text-muted">{media.shot.label}</figcaption>
-        )}
-      </figure>
-    );
-  }
-  if (media.kind === "compare") {
-    // AFTER만 accent — 장마다 accent 하나(§13.8)
-    const cells = [
-      { tag: "BEFORE", shot: media.before, tone: "text-text-muted" },
-      { tag: "AFTER", shot: media.after, tone: "text-accent" },
-    ];
-    return (
-      <div className="mt-6 grid items-start gap-4 sm:grid-cols-2">
-        {cells.map(({ tag, shot, tone }) => (
-          <figure key={tag}>
-            <figcaption className={`mb-3 font-mono text-meta ${tone}`}>{tag}</figcaption>
-            <ShotFrame shot={shot} />
-          </figure>
-        ))}
-      </div>
-    );
-  }
+// 글머리 목록 — preflight가 list-style을 지워 disc·들여쓰기를 직접 건다
+function Points({ points }: { points: string[] }) {
   return (
-    <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 md:grid-cols-3">
-      {media.shots.map((shot) => (
-        <figure key={shot.alt}>
-          <ShotFrame shot={shot} />
-          {shot.label && (
-            <figcaption className="mt-3 text-center text-meta tracking-normal text-text">{shot.label}</figcaption>
+    <ul className="mt-3 list-disc space-y-2 pl-5 text-pretty break-keep text-body text-text marker:text-text-muted first:mt-0">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+}
+
+// Engineering 소단원 머리 — 영문 제목 + 질문(muted)
+function SubHead({ title, question }: { title: string; question: string }) {
+  return (
+    <>
+      <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+      <p className="mt-1 text-body text-text-muted">{question}</p>
+    </>
+  );
+}
+
+// 번호 카드 목록 — Architecture Decisions·Implementation 공용
+function BlockCards({ blocks }: { blocks: Block[] }) {
+  return (
+    <div className="mt-6 flex flex-col gap-4">
+      {blocks.map((block, i) => (
+        <div key={block.heading ?? i} className="rounded-lg border border-border p-6">
+          {block.heading && (
+            <h4 className="text-pretty break-keep text-body font-semibold text-text">
+              {String(i + 1).padStart(2, "0")}. {block.heading}
+            </h4>
           )}
-        </figure>
+          <div className="max-w-[62ch]">
+            <Points points={block.points} />
+          </div>
+        </div>
       ))}
     </div>
+  );
+}
+
+// 개념도 상자 — core만 accent 틴트(장당 accent 하나)
+function ArchBox({ node, core = false }: { node: ArchNode; core?: boolean }) {
+  return (
+    <div
+      className={
+        core
+          ? "rounded-lg border border-accent/60 bg-accent/[0.07] px-6 py-4 text-center"
+          : "rounded-lg border border-border bg-bg-elevated px-4 py-4 text-center"
+      }
+    >
+      <p className="break-keep text-body font-semibold text-text">{node.name}</p>
+      {node.role && <p className="mt-1 break-keep text-meta tracking-normal text-text-muted">{node.role}</p>}
+    </div>
+  );
+}
+
+// 세로 연결선 — 직접 SVG 대신 1px 테두리(직접 SVG는 DrawSVG 전용 규칙)
+function VLine({ className = "h-8" }: { className?: string }) {
+  return <div aria-hidden className={`mx-auto w-px bg-border ${className}`} />;
+}
+
+// 갈래 칸 수 → sm 열 클래스(Tailwind는 정적 문자열만 컴파일한다)
+const archCols: Record<number, string> = {
+  1: "sm:grid-cols-1",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+};
+
+// Engineering 장 — 개념도 → 설계 결정 → 구현(사용자 시안, 2026-11-25)
+function EngineeringBody({ engineering, title }: { engineering: Engineering; title: string }) {
+  const { top, edge, core, children } = engineering.architecture;
+  const n = children.length;
+  return (
+    <>
+      <div className="mt-10">
+        <SubHead title="Architecture" question="시스템은 어떻게 구성되어 있는가?" />
+        <figure className="mt-6 rounded-xl border border-border px-4 py-8 sm:px-8">
+          <div className="mx-auto flex max-w-sm flex-col">
+            <ArchBox node={top} />
+            {/* 연결 라벨은 선 위에 얹고 배경으로 선을 가린다 — 선 사이에 끼우면 글자를 관통해 보였다 */}
+            <div className="relative flex justify-center">
+              <VLine className={edge ? "h-16" : "h-8"} />
+              {edge && (
+                <p className="absolute top-1/2 max-w-[28ch] -translate-y-1/2 text-balance break-keep bg-bg px-2 text-center text-meta tracking-normal text-text-muted">
+                  {edge}
+                </p>
+              )}
+            </div>
+            <FiArrowDown aria-hidden className="mx-auto -mt-2 mb-1 text-text-muted" />
+            <ArchBox node={core} core />
+          </div>
+          <VLine />
+          {/* 갈래 — sm 이상은 가로 막대가 첫·끝 칸 중앙을 잇는다(칸 폭의 절반만큼 안쪽).
+              좁은 화면은 세로로 쌓고 막대를 숨긴다 */}
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute top-0 hidden h-px bg-border sm:block"
+              style={{ left: `${50 / n}%`, right: `${50 / n}%` }}
+            />
+            <div className={`grid gap-4 sm:gap-6 ${archCols[n] ?? "sm:grid-cols-3"}`}>
+              {children.map((node) => (
+                <div key={node.name} className="flex flex-col">
+                  <VLine className="hidden h-6 sm:block" />
+                  <ArchBox node={node} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <figcaption className="mt-8 text-center text-meta tracking-normal text-text-muted">
+            {title} 시스템 구성도
+          </figcaption>
+        </figure>
+      </div>
+
+      <div className="mt-12">
+        <SubHead title="Architecture Decisions" question="왜 이러한 구조로 설계했는가?" />
+        <BlockCards blocks={engineering.decisions} />
+      </div>
+
+      <div className="mt-12">
+        <SubHead title="Implementation" question="핵심 기능을 기술적으로 어떻게 구현했는가?" />
+        {/* 시안대로 두 묶음 — 구현 설명과 문제 → 해결 이야기를 한 목록에 섞으면 카드 제목과 내용이 어긋났다 */}
+        {/* 한글 라벨은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
+        <p className="mt-6 font-sans text-meta tracking-normal text-text-muted">핵심 기능 구현</p>
+        <BlockCards blocks={engineering.implementation} />
+        <p className="mt-8 font-mono text-meta text-text-muted">Technical Challenges</p>
+        <BlockCards blocks={engineering.challenges} />
+      </div>
+    </>
   );
 }
