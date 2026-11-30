@@ -364,18 +364,18 @@ function OverviewBody({ overview }: { overview: Overview }) {
     <>
       {topics.map(([title, text]) => (
         <div key={title} className="mt-8">
-          <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+          <h3 className={subheadClass}>{title}</h3>
           <p className="mt-2 text-pretty break-keep text-body text-text">{text}</p>
         </div>
       ))}
       <div className="mt-10">
-        <h3 className="font-display text-lead font-semibold text-text">Core Features</h3>
+        <h3 className={subheadClass}>Core Features</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {overview.features.map(({ icon, title, description }) => {
             const Icon = featureIcons[icon];
             return (
               <li key={title} className="rounded-lg bg-bg-elevated p-6">
-                <Icon aria-hidden className="size-6 text-text" />
+                <Icon aria-hidden className="size-6 text-accent" />
                 <p className="mt-4 break-keep text-body font-semibold text-text">{title}</p>
                 <p className="mt-1 text-pretty break-keep text-body text-text-muted">{description}</p>
               </li>
@@ -386,6 +386,10 @@ function OverviewBody({ overview }: { overview: Overview }) {
     </>
   );
 }
+
+// 상세 본문 소제목(h3) 규격 — Overview 주제·Core Features·Engineering 소단원 공용.
+// accent로 칠했다가 사용자 판단으로 되돌렸다(2026-12-01). Core Features 아이콘만 accent다
+const subheadClass = "font-display text-lead font-semibold text-text";
 
 // 글머리 목록 — preflight가 list-style을 지워 disc·들여쓰기를 직접 건다
 function Points({ points }: { points: string[] }) {
@@ -402,7 +406,7 @@ function Points({ points }: { points: string[] }) {
 function SubHead({ title, question }: { title: string; question: string }) {
   return (
     <>
-      <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+      <h3 className={subheadClass}>{title}</h3>
       <p className="mt-1 text-body text-text-muted">{question}</p>
     </>
   );
