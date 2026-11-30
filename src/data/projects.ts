@@ -35,7 +35,16 @@ export type Overview = {
 
 /** 아이콘은 이름만 — project가 서버 페이지에서 클라이언트 컴포넌트로 넘어가
  *  함수(아이콘 컴포넌트)는 직렬화되지 않는다. 매핑은 ProjectDetail의 featureIcons */
-export type FeatureIcon = "grid" | "workflow" | "layers" | "share" | "terminal" | "chart" | "messages" | "shield";
+export type FeatureIcon =
+  | "grid"
+  | "workflow"
+  | "layers"
+  | "share"
+  | "terminal"
+  | "chart"
+  | "messages"
+  | "shield"
+  | "plus";
 
 /** 장 안의 항목 — 소제목(h3, 선택) + 글머리 목록 */
 export type Block = { heading?: string; points: string[] };
@@ -126,10 +135,10 @@ export const projects: Project[] = [
         target: "AI 에이전트를 활용해 개발하며, 다른 개발자의 AI 활용 방식과 도구 조합을 참고하고 싶은 개발자입니다.",
         value: "개발자 개인의 AI 활용 경험을 다른 개발자도 참고하고 활용할 수 있는 지식으로 전환합니다.",
         features: [
-          { icon: "grid", title: "워크플로우 탐색", description: "다른 개발자의 AI 활용 방식 발견" },
-          { icon: "workflow", title: "워크플로우 구조화", description: "상황, 단계, 도구를 체계적으로 정리" },
-          { icon: "layers", title: "도구 조합 탐색", description: "작업 목적에 따른 AI 도구 활용 방식 확인" },
-          { icon: "share", title: "워크플로우 공유", description: "개인의 AI 활용 경험 공유" },
+          { icon: "plus", title: "워크플로우 생성", description: "작업 상황, 단계, 도구를 체계적으로 구성" },
+          { icon: "layers", title: "워크플로우 시각화", description: "코딩 에이전트 작업 과정을 직관적인 카드로 표현" },
+          { icon: "grid", title: "워크플로우 탐색", description: "다른 개발자의 코딩 에이전트 활용 방식 발견" },
+          { icon: "share", title: "워크플로우 공유", description: "개인의 코딩 에이전트 활용 경험 공유" },
         ],
       },
       problem: [
@@ -151,7 +160,7 @@ export const projects: Project[] = [
       engineering: {
         architecture: {
           top: { name: "User / Browser" },
-          core: { name: "Next.js Application", role: "Vercel · 서울 리전(icn1)" },
+          core: { name: "Next.js Application", role: "Vercel" },
           children: [
             { name: "Supabase", role: "Database / Auth(GitHub OAuth)" },
             { name: "Sentry", role: "Monitoring" },
