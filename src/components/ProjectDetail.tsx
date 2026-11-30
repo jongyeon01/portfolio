@@ -6,6 +6,16 @@ import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
 import { FiArrowDown, FiArrowLeft, FiArrowRight, FiExternalLink, FiLayout } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
+import {
+  LuChartColumn,
+  LuLayers,
+  LuLayoutGrid,
+  LuMessagesSquare,
+  LuShare2,
+  LuShieldCheck,
+  LuTerminal,
+  LuWorkflow,
+} from "react-icons/lu";
 import { gsap, useGSAP, MQ, DUR, EASE, STAGGER } from "@/lib/gsap";
 import { endEnter, flipToList, isEntering } from "@/lib/flip-route";
 import AccentLink, { wireUnderlines } from "@/components/AccentLink";
@@ -17,6 +27,8 @@ import {
   type ArchNode,
   type Block,
   type Engineering,
+  type FeatureIcon,
+  type Overview,
   type Project,
   type Shot,
 } from "@/data/projects";
@@ -26,6 +38,18 @@ import {
 export const linkIcons: Record<Project["links"][number]["label"], IconType> = {
   Live: FiExternalLink,
   Repository: FaGithub,
+};
+
+// Core Features 아이콘 이름 → 컴포넌트. 데이터는 이름만 갖는다(서버 → 클라이언트 직렬화)
+const featureIcons: Record<FeatureIcon, IconType> = {
+  grid: LuLayoutGrid,
+  workflow: LuWorkflow,
+  layers: LuLayers,
+  share: LuShare2,
+  terminal: LuTerminal,
+  chart: LuChartColumn,
+  messages: LuMessagesSquare,
+  shield: LuShieldCheck,
 };
 
 /**
@@ -274,7 +298,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
               </span>
             </h2>
             <p className="mt-4 text-lead font-semibold text-text">{section.question}</p>
-            {section.key === "engineering" ? (
+            {section.key === "overview" ? (
+              <OverviewBody overview={project.body.overview} />
+            ) : section.key === "engineering" ? (
               <EngineeringBody engineering={project.body.engineering} title={project.title} />
             ) : (
               project.body[section.key].map((block, j) => (
@@ -342,6 +368,41 @@ function FeatureCard({ shot }: { shot: Shot }) {
       <FiLayout aria-hidden className="text-text-muted" />
       <p className="text-pretty break-keep text-body text-text-muted">{shot.alt}</p>
     </div>
+  );
+}
+
+// Overview 장 — 세 주제는 글 한 단락, Core Features는 아이콘 카드 2열(사용자 시안, 2026-11-30).
+// 아이콘은 accent를 쓰지 않는다 — 장 번호가 이미 accent라 카드 4장이 예산을 넘긴다(§13.8)
+function OverviewBody({ overview }: { overview: Overview }) {
+  const topics = [
+    ["Product", overview.product],
+    ["Target", overview.target],
+    ["Core Value", overview.value],
+  ] as const;
+  return (
+    <>
+      {topics.map(([title, text]) => (
+        <div key={title} className="mt-8 max-w-[62ch]">
+          <h3 className="font-display text-lead font-semibold text-text">{title}</h3>
+          <p className="mt-2 text-pretty break-keep text-body text-text">{text}</p>
+        </div>
+      ))}
+      <div className="mt-10">
+        <h3 className="font-display text-lead font-semibold text-text">Core Features</h3>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {overview.features.map(({ icon, title, description }) => {
+            const Icon = featureIcons[icon];
+            return (
+              <li key={title} className="rounded-lg bg-bg-elevated p-6">
+                <Icon aria-hidden className="size-6 text-text" />
+                <p className="mt-4 break-keep text-body font-semibold text-text">{title}</p>
+                <p className="mt-1 text-pretty break-keep text-body text-text-muted">{description}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
   );
 }
 
