@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
-import { Syne, Outfit, IBM_Plex_Mono, Black_Han_Sans } from "next/font/google";
+import { Schibsted_Grotesk, Black_Han_Sans } from "next/font/google";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
 import ScrollTopButton from "@/components/ScrollTopButton";
 import { links, profile } from "@/data/profile";
 import { SITE, siteUrl } from "@/lib/site";
 
-// 디스플레이 — resume와 동일 서체로 통일. 가변폰트라 weight 생략
-const syne = Syne({
+// 영문 서체 — 사이트의 영문은 전부 Schibsted Grotesk 하나다(2026-11-30 확정, resume도 같은 서체).
+// Syne의 소문자 g 꼬리가 소제목 크기에서 잘린 글자로 읽혀 교체했고, 같은 날 본문(Outfit)·
+// 데이터(IBM Plex Mono) 티어까지 통일했다. 후보 비교 경위는 docs/history.md.
+// 변수 이름은 서체와 무관한 --font-latin — 서체를 바꿀 때 이 로더만 고친다
+// (단 PROJECT·CONTACT 라벨의 -ml 잉크 보정은 다시 잰다). 가변폰트라 weight 생략
+const latin = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-syne",
+  variable: "--font-latin",
   display: "swap",
 });
 
-// 한글 디스플레이 — Syne는 라틴 전용이라 교체가 아니라 '추가'다(§13.2).
-// 영문 티어(상세 제목·Contact 이메일)는 계속 Syne를 쓴다.
+// 한글 디스플레이 — 영문 디스플레이 서체는 라틴 전용이라 교체가 아니라 '추가'다(§13.2).
+// 영문 티어(목록·상세 제목)는 계속 --font-display를 쓴다.
 // 가변폰트가 아니라 400 단일이므로 굵기를 올리면 합성 볼드가 걸린다 —
 // 소비 지점에서 font-normal로 못 박는다(Hero)
 // subsets에 "korean"은 없다 — Google Fonts가 노출하는 선택지가 latin뿐이고,
@@ -23,21 +27,6 @@ const blackHanSans = Black_Han_Sans({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-black-han-sans",
-  display: "swap",
-});
-
-// 본문 — 가변폰트
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-// 데이터 티어(라벨·기간·스택) — 가변폰트가 아니라 weight 명시가 필수
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -106,7 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className={`${syne.variable} ${blackHanSans.variable} ${outfit.variable} ${plexMono.variable}`}
+      className={`${latin.variable} ${blackHanSans.variable}`}
     >
       {/* 폰트 패밀리는 globals.css의 --font-sans가 지정한다(한글 폴백 포함) */}
       {/* 커서는 여기(layout)에 둔다 — 상세 라우트에도 링크가 있어 메인 전용인
