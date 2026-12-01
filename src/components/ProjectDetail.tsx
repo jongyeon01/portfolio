@@ -269,8 +269,10 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
         {/* 본문 — 고정 6장(2026-11-25, 사용자 시안). 장 = 번호(accent) + 영문 제목 +
             질문 + 글. 장마다 위 구분선으로 나눈다. scroll-mt — 목차로 건너뛰면
-            장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다 */}
-        <div className="lg:col-span-9">
+            장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다.
+            소제목(본문 h3 전부) 왼쪽 accent 막대는 여기서 일괄로 건다(2026-12-01 사용자 시안) —
+            h3에 개별로 걸지 마라. h2(장 제목)·h4(번호 카드 제목)는 태그로 빠진다 */}
+        <div className="lg:col-span-9 [&_h3]:border-l-3 [&_h3]:border-accent [&_h3]:pl-3">
           {SECTIONS.map((section, i) => (
             <section
               key={section.key}
@@ -353,7 +355,7 @@ function FeatureCard({ shot }: { shot: Shot }) {
 }
 
 // Overview 장 — 세 주제는 글 한 단락, Core Features는 아이콘 카드 2열(사용자 시안, 2026-11-30).
-// 아이콘은 accent를 쓰지 않는다 — 장 번호가 이미 accent라 카드 4장이 예산을 넘긴다(§13.8)
+// 아이콘은 accent다(2026-12-01 사용자 지시 — §13.8 예산 3개를 넘는 것을 감수했다)
 function OverviewBody({ overview }: { overview: Overview }) {
   const topics = [
     ["Product", overview.product],
@@ -388,7 +390,7 @@ function OverviewBody({ overview }: { overview: Overview }) {
 }
 
 // 상세 본문 소제목(h3) 규격 — Overview 주제·Core Features·Engineering 소단원 공용.
-// accent로 칠했다가 사용자 판단으로 되돌렸다(2026-12-01). Core Features 아이콘만 accent다
+// 글자를 accent로 칠했다가 사용자 판단으로 되돌렸다(2026-12-01). 왼쪽 막대는 본문 컨테이너가 건다
 const subheadClass = "font-display text-lead font-semibold text-text";
 
 // 글머리 목록 — preflight가 list-style을 지워 disc·들여쓰기를 직접 건다
