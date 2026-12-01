@@ -1,4 +1,6 @@
 import type { StaticImageData } from "next/image";
+import stackdGallery from "@/assets/projects/stackd/gallery.png";
+import stackdWorkflowCard from "@/assets/projects/stackd/workflow-card.png";
 
 // 값은 전부 실데이터다(링크·썸네일·개요·body).
 // 썸네일은 7MB대 원본 JPG다 — unoptimized라 그대로 나가니 webp 최적화가 남았다.
@@ -251,7 +253,10 @@ export const projects: Project[] = [
         },
       ],
     },
-    features: [{ alt: "워크플로우 카드" }, { alt: "갤러리" }],
+    features: [
+      { image: stackdWorkflowCard, alt: "워크플로우 카드" },
+      { image: stackdGallery, alt: "갤러리" },
+    ],
     links: [
       { label: "Live", href: "https://stackd.kr" },
       { label: "Repository", href: "https://github.com/jongyeon01/stackd" },
