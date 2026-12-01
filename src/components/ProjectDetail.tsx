@@ -358,9 +358,9 @@ function FeatureCard({ shot }: { shot: Shot }) {
 // 아이콘은 accent다(2026-12-01 사용자 지시 — §13.8 예산 3개를 넘는 것을 감수했다)
 function OverviewBody({ overview }: { overview: Overview }) {
   const topics = [
-    ["Product", overview.product],
-    ["Target", overview.target],
-    ["Core Value", overview.value],
+    ["제품 소개", overview.product],
+    ["주요 사용자", overview.target],
+    ["핵심 가치", overview.value],
   ] as const;
   return (
     <>
@@ -371,7 +371,7 @@ function OverviewBody({ overview }: { overview: Overview }) {
         </div>
       ))}
       <div className="mt-10">
-        <h3 className={subheadClass}>Core Features</h3>
+        <h3 className={subheadClass}>핵심 기능</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {overview.features.map(({ icon, title, description }) => {
             const Icon = featureIcons[icon];
@@ -468,7 +468,7 @@ function EngineeringBody({ engineering }: { engineering: Engineering }) {
   return (
     <>
       <div className="mt-10">
-        <SubHead title="Architecture" question="시스템은 어떻게 구성되어 있는가?" />
+        <SubHead title="시스템 아키텍처" question="시스템은 어떻게 구성되어 있는가?" />
         <figure className="mt-6 rounded-xl border border-border px-4 py-8 sm:px-8">
           <div className="mx-auto flex max-w-sm flex-col">
             <ArchBox node={top} />
@@ -506,12 +506,12 @@ function EngineeringBody({ engineering }: { engineering: Engineering }) {
       </div>
 
       <div className="mt-12">
-        <SubHead title="Architecture Decisions" question="왜 이러한 구조로 설계했는가?" />
+        <SubHead title="기술적 의사결정" question="왜 이러한 구조로 설계했는가?" />
         <BlockCards blocks={engineering.decisions} />
       </div>
 
       <div className="mt-12">
-        <SubHead title="Implementation" question="핵심 기능을 기술적으로 어떻게 구현했는가?" />
+        <SubHead title="핵심 구현" question="핵심 기능을 기술적으로 어떻게 구현했는가?" />
         {/* 시안대로 두 묶음 — 구현 설명과 문제 → 해결 이야기를 한 목록에 섞으면 카드 제목과 내용이 어긋났다 */}
         {/* 한글 라벨은 본문 서체 — mono의 넓은 공백이 어절을 벌린다 */}
         <p className="mt-6 font-sans text-meta tracking-normal text-text-muted">핵심 기능 구현</p>
