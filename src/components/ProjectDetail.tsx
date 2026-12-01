@@ -271,7 +271,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
             질문 + 글. 장마다 위 구분선으로 나눈다. scroll-mt — 목차로 건너뛰면
             장 머리가 화면 top에 붙지 않게. data-para는 장에 — 한 덩어리로 뜬다.
             소제목(본문 h3 전부) 왼쪽 accent 막대는 여기서 일괄로 건다(2026-12-01 사용자 시안) —
-            h3에 개별로 걸지 마라. h2(장 제목)·h4(번호 카드 제목)는 태그로 빠진다 */}
+            h3에 개별로 걸지 마라. h2(장 제목)·h4(번호 블록 제목)는 태그로 빠진다 */}
         <div className="lg:col-span-9 [&_h3]:border-l-3 [&_h3]:border-accent [&_h3]:pl-3">
           {SECTIONS.map((section, i) => (
             <section
@@ -404,12 +404,13 @@ function Points({ points }: { points: string[] }) {
   );
 }
 
-// 번호 카드 목록 — 기술적 의사결정·핵심 구현·트러블 슈팅 공용
+// 번호 블록 목록 — 기술적 의사결정·핵심 구현·트러블 슈팅 공용.
+// 항목마다 테두리 카드였는데 한 주제의 글이 조각나 보여 걷었다(2026-12-01 사용자 요청) — 구분은 여백이 맡는다
 function BlockCards({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="mt-6 flex flex-col gap-4">
+    <div className="mt-6 flex flex-col gap-6">
       {blocks.map((block, i) => (
-        <div key={block.heading ?? i} className="rounded-lg border border-border p-6">
+        <div key={block.heading ?? i}>
           {block.heading && (
             <h4 className="text-pretty break-keep text-body font-semibold text-text">
               {String(i + 1).padStart(2, "0")}. {block.heading}
