@@ -71,7 +71,7 @@ export const skills = [
 export const contactTagline = "협업 · 프로젝트 문의 · 커피챗 환영합니다";
 
 // Hero CTA 옆 안내 — 보완이 끝나면 빈 문자열로 두면 사라진다
-export const wipNotice = "아직 보완하고 있는 포트폴리오입니다. 감안하고 봐 주시면 감사하겠습니다.";
+export const wipNotice = "";
 
 // 하단 링크 행 우측의 term-값 쌍(위치·회신) — 스크리닝에서 실제로 채우는 칸.
 // 항목을 늘리면 한 줄 메타가 감긴다 — 둘이 상한이다
