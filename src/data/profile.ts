@@ -57,14 +57,14 @@ export const workStatus = { open: true, label: "OPEN TO WORK" } as const;
 
 // Hero 하단 STACK — 주 기술스택. 프로젝트 stack과 별개다(2026-11-04 분리)
 export const skills = [
+  "CHATGPT",
   "CLAUDE CODE",
+  "SUPABASE",
+  "VERCEL",
+  "CLOUDFLARE",
   "NEXT.JS",
   "TYPESCRIPT",
-  "TAILWINDCSS",
-  "SHADCN/UI",
-  "SUPABASE",
-  "NODE.JS/EXPRESS",
-  "POSTGRESQL (AWS RDS)",
+  "TAILWIND CSS",
 ];
 
 // 제목 바로 아래 초대 문구 — 행동(COPY EMAIL) 전에 읽는 판단 재료
