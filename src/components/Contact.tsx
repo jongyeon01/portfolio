@@ -240,6 +240,10 @@ export default function Contact() {
           ))}
         </dl>
       </div>
+
+      <p data-reveal className="mt-8 font-mono text-meta text-text-muted">
+        by BANKAN
+      </p>
     </footer>
   );
 }
