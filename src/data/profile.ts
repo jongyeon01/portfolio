@@ -40,7 +40,7 @@ export const links = [
   { label: "GitHub", href: "https://github.com/jongyeon01" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/%EC%A2%85%EC%97%B0-%EA%B9%80-a02aa2327" },
   { label: "Blog", href: "https://velog.io/@kjjyyy01" },
-  { label: "Threads", href: "https://www.threads.com/@soma.in.dev" },
+  { label: "Threads", href: "https://www.threads.com/@bankan.in.dev" },
 ] as const;
 
 // 이력서 — 웹 이력서라 라벨에 PDF를 붙이지 않는다
