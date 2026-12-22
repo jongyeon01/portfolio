@@ -193,7 +193,7 @@ src/
                qr/page.tsx(포트폴리오 URL QR — 빌드 타임 SVG, noindex, 클라이언트 JS 0)
                globals.css(토큰+타입스케일) robots.ts(전면 허용 + sitemap 참조) sitemap.ts(메인+상세 슬러그)
                opengraph-image.tsx(ImageResponse — Hero 스테이트먼트 타이포 카드)
-               icon.png(파비콘 — Next `icon.*` 규약, 256px 투명 PNG)
+               icon.svg(파비콘 — BANKAN 괄호 심볼), favicon.ico(SVG 미지원 브라우저용)
                og-display-kr.subset.ttf(OG 전용 Black Han Sans 서브셋 9.0KB)
                projects/[slug]/page.tsx  ← Server, generateStaticParams로 전 슬러그 SSG
   components/  Hero(진입+깊이 패럴랙스+파편 스크럽+앵커 버튼+프로필 사진(1920 이상 헤드라인 왼쪽 흐름 / 미만 숨김),
