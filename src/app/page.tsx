@@ -1,16 +1,17 @@
+import About from "@/components/About";
+import Contact from "@/components/Contact";
 import Hero from "@/components/Hero";
-import ThemeToggle from "@/components/ThemeToggle";
+import Principles from "@/components/Principles";
+import Work from "@/components/Work";
 
 export default function Home() {
   return (
     <>
-      {/* 5단계에서 로고와 메뉴가 있는 Header로 교체한다 */}
-      <header className="wrap flex justify-end border-b border-line py-4">
-        <ThemeToggle />
-      </header>
-      <main>
-        <Hero />
-      </main>
+      <Hero />
+      <Work />
+      <About />
+      <Principles />
+      <Contact />
     </>
   );
 }

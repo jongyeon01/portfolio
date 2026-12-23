@@ -44,15 +44,19 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 에러 경계의 prop은 `reset`이 아니라 `retry`다. `global-error.tsx`는 자체 `<html>`/`<body>`가 필요하다.
 - 중첩 metadata의 `openGraph`·`twitter`는 병합되지 않고 통째로 교체된다. 상세에서 `siteName`·`locale`을 다시 준다.
 - canonical은 루트와 상세 둘 다 선언한다. 루트만 두면 상세가 홈의 중복으로 처리된다.
-- OG 이미지에 한글을 쓰면 폰트 파일을 동봉한다. macOS에서는 멀쩡해 보여도 리눅스 빌드에서 깨진다.
+- OG 이미지에 한글을 쓰면 글꼴을 직접 넘긴다(`pretendard` 패키지의 otf). 빠지면 macOS에서는 멀쩡해 보여도 리눅스 빌드에서 깨진다.
 - 라우트를 지운 뒤 타입 검사가 옛 경로를 찾으면 `.next/dev`를 지우고 다시 빌드한다.
 
-## main 병합 전 복원 체크리스트
-개편 전에 있던 것이다. 값은 태그에서 확인한다.
-- [ ] `siteUrl` 3단 폴백(`NEXT_PUBLIC_SITE_URL` → Vercel → localhost), 루트·상세 canonical
-- [ ] Search Console 인증값, JSON-LD(`Person`, `WebSite`)
-- [ ] sitemap, robots, OG 이미지, 404, 에러 화면, 파비콘
-- [ ] 기존 URL `/projects/stackd`, `/projects/scored`, `/qr`
+## main 병합 전 확인
+- [x] `siteUrl` 3단 폴백, 루트·상세 canonical, Search Console 인증값, JSON-LD
+- [x] sitemap, robots, OG 이미지, 404, 에러 화면, 파비콘
+- [x] 기존 URL `/projects/stackd`, `/projects/scored`, `/qr`
+- [x] `src/data/profile.ts`의 `email` 입력. 비어 있으면 Contact의 이메일 복사 버튼이 나오지 않는다
+
+## 구조
+- `src/data/` 글과 수치(`profile.ts` 브랜드 문안과 링크, `projects.ts` 사례). `src/components/` 화면 조각. `src/lib/site.ts` 사이트 주소와 공통 메타데이터.
+- 상세 본문의 장은 `projects.ts`의 `CHAPTERS`가 정한다. 수치를 고치면 태그의 원본과 대조한다.
+- `opengraph-image.tsx`는 CSS 변수를 못 읽어 토큰 색을 옮겨 적었다. 토큰이 바뀌면 함께 고친다.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -39,7 +39,7 @@ export default function Hero() {
             <br />
             {profile.slogan[1]}
           </p>
-          <p className="mb-6 max-w-90 text-text-muted">{profile.intro}</p>
+          <p className="mb-6 max-w-90 text-text-muted">{profile.positioning}</p>
           <EditorialLink href="#work">작업 보기</EditorialLink>
         </div>
       </div>
