@@ -1,0 +1,200 @@
+/* K. The Crossing — 제목이 사진 경계를 가로지른다(WEBSITE-DESIGN-SPEC.md).
+   제목 글자를 가로 그라디언트로 칠해 사진과 만나는 지점(--split)에서 색을 바꾼다.
+   --split은 사진의 왼쪽 끝과 같은 값이어야 하므로 열 배치와 함께 고친다. */
+.stage {
+  --on-photo: var(--bankan-color-neutral-warm-ivory);
+  --shade: var(--bankan-color-neutral-charcoal);
+  --split: 56px;
+  --headline: clamp(34px, 12.5vw, 58px);
+  --second: calc(var(--headline) * 1.27);
+  display: flex;
+  flex-direction: column;
+  padding-block: 56px 64px;
+}
+
+.identity {
+  margin-bottom: 30px;
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  font-size: var(--headline);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+
+.title span {
+  display: block;
+}
+
+.second {
+  font-size: var(--second);
+}
+
+.crossing {
+  background: linear-gradient(
+    90deg,
+    var(--color-text) 0 var(--split),
+    var(--on-photo) var(--split)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* 모바일은 둘째 줄만 사진과 겹친다. 줄 높이만큼 사진을 끌어올린다 */
+.figure {
+  margin: calc(var(--second) * -1.05) 0 0 var(--split);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 0.9;
+  overflow: hidden;
+}
+
+/* 밝은 사진 위 제목의 대비를 확보하는 음영 */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--shade) 72%, transparent) 0%,
+    color-mix(in srgb, var(--shade) 67%, transparent) 37%,
+    transparent 62%
+  );
+}
+
+.copy {
+  padding: 32px 0 0 16px;
+}
+
+.slogan {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -0.025em;
+}
+
+@media (width < 360px) {
+  .title {
+    white-space: normal;
+  }
+}
+
+@media (width >= 768px) {
+  .stage {
+    /* 8열 중 3열 + 거터 3개 */
+    --split: calc(37.5% + 9px);
+    display: grid;
+    grid-template-columns: repeat(var(--bankan-grid-columns), minmax(0, 1fr));
+    grid-template-rows: 56px auto 1fr;
+    gap: var(--bankan-grid-gutter);
+    align-items: start;
+    min-height: 720px;
+    padding-block: 56px 80px;
+  }
+
+  .identity {
+    grid-area: 1 / 1 / auto / span 3;
+    margin: 0;
+  }
+
+  .title {
+    grid-area: 2 / 1 / auto / -1;
+    font-size: clamp(65px, 9.1vw, 92px);
+    line-height: 1.03;
+    background: linear-gradient(
+      90deg,
+      var(--color-text) 0 var(--split),
+      var(--on-photo) var(--split)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 두 줄이 같은 경계를 쓰도록 그라디언트를 제목 전체에 한 번만 칠한다 */
+  .crossing {
+    background: none;
+  }
+
+  .second {
+    font-size: 1.18em;
+  }
+
+  .figure {
+    grid-area: 1 / 4 / span 3 / -1;
+    margin: 0;
+  }
+
+  .photo {
+    aspect-ratio: 0.97;
+  }
+
+  .copy {
+    grid-area: 3 / 1 / auto / span 3;
+    align-self: end;
+    padding: 32px 0 0;
+  }
+
+  .slogan {
+    font-size: 22px;
+  }
+}
+
+@media (width >= 1024px) {
+  .stage {
+    /* 12열 중 5열 + 거터 5개 */
+    --split: calc(41.666667% + 10px);
+    grid-template-rows: 64px auto 1fr;
+    min-height: clamp(760px, 61vw, 880px);
+    padding-block: 64px 96px;
+  }
+
+  .identity {
+    grid-column: 1 / span 5;
+  }
+
+  .title {
+    font-size: clamp(77px, 8.9vw, 128px);
+  }
+
+  .figure {
+    grid-column: 6 / -1;
+  }
+
+  .copy {
+    grid-column: 1 / span 4;
+    padding-bottom: 32px;
+  }
+}
+
+@media (width >= 1329px) {
+  .stage {
+    --photo-height: clamp(680px, 43vw, 1100px);
+    min-height: calc(var(--photo-height) + 200px);
+  }
+
+  .title {
+    font-size: clamp(128px, 8.9vw, 240px);
+  }
+
+  .photo {
+    aspect-ratio: auto;
+    height: var(--photo-height);
+  }
+}
+
+/* 고대비 모드에서는 교차 효과보다 글자가 보이는 것이 먼저다 */
+@media (forced-colors: active) {
+  .title,
+  .crossing {
+    background: Canvas;
+    background-clip: border-box;
+    color: CanvasText;
+  }
+}
