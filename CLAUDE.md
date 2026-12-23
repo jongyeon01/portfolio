@@ -30,7 +30,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 글꼴: 본문·제목 `font-sans`(Pretendard), 섹션 제목 `font-serif`(Newsreader), 수치·메타 `font-mono`(Geist Mono). Noto Serif KR은 한글 세리프를 실제로 쓸 때 추가한다.
 - `next/font`는 family 이름을 새로 만든다. 글꼴은 토큰 문자열이 아니라 `--font-*` 변수로 연결한다.
 - 테마는 `<html data-theme>`이 정한다. `layout.tsx`의 인라인 스크립트(첫 페인트 전)와 `ThemeToggle`이 같은 규칙(저장값 → 시스템 설정)을 쓰므로 함께 고친다. `dark:` 변형도 `data-theme`을 따른다.
-- 모션은 7단계에서 CSS로만 넣는다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. `prefers-reduced-motion`에서는 최종 상태를 바로 보여준다.
+- 모션은 BDR-20261217-MOTION의 값만 CSS로 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다. 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요).
 - 주요 조작 영역은 44px 이상으로 한다.
 - Hero의 `--split`(제목 색이 바뀌는 지점)은 사진의 왼쪽 끝과 같은 값이다. 열 배치를 바꾸면 함께 고친다(`Hero.module.css`).
 

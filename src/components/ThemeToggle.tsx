@@ -44,7 +44,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="min-h-11 cursor-pointer border border-text-muted px-3 text-small font-semibold hover:bg-surface-muted"
+      className="min-h-11 cursor-pointer border border-text-muted px-3 text-small font-semibold hover:bg-surface-muted motion-safe:transition-transform motion-safe:active:scale-(--bankan-motion-press-scale)"
     >
       <span className="dark:hidden">다크 모드</span>
       <span className="hidden dark:inline">라이트 모드</span>

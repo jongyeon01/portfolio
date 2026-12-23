@@ -198,3 +198,29 @@
     color: CanvasText;
   }
 }
+
+/* 제목이 먼저, 보조 문장이 50ms 뒤에 나온다. 사진은 움직이지 않는다 */
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    animation: rise var(--bankan-motion-reveal) var(--bankan-ease-enter)
+      backwards;
+  }
+
+  .slogan {
+    animation: fade var(--bankan-motion-fast) var(--bankan-ease-enter) 50ms
+      backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.35;
+    transform: translateY(var(--bankan-motion-distance-sm));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.35;
+  }
+}

@@ -3,6 +3,7 @@ import { projects } from "@/data/projects";
 import ChapterHead from "./ChapterHead";
 import EditorialLink from "./EditorialLink";
 import Metrics from "./Metrics";
+import SignalLine from "./SignalLine";
 
 export default function Work() {
   return (
@@ -27,12 +28,15 @@ export default function Work() {
                   className={`col-span-full h-auto w-full md:col-span-4 lg:col-span-7 lg:row-start-1 ${flipped ? "lg:col-start-6" : ""}`}
                 />
                 <div
-                  className={`col-span-full min-w-0 border-l border-accent pl-4 md:col-span-4 md:pl-6 lg:col-span-4 lg:row-start-1 ${
+                  className={`relative col-span-full min-w-0 pl-4 md:col-span-4 md:pl-6 lg:col-span-4 lg:row-start-1 ${
                     flipped
-                      ? "lg:col-start-1 lg:border-r lg:border-l-0 lg:pr-8 lg:pl-0"
+                      ? "lg:col-start-1 lg:pr-8 lg:pl-0"
                       : "lg:col-start-9 lg:pl-8"
                   }`}
                 >
+                  <SignalLine
+                    className={flipped ? "left-0 lg:right-0 lg:left-auto" : "left-0"}
+                  />
                   <h3 className="mb-4 text-[44px] leading-[1.08] font-semibold tracking-[-0.055em] md:text-[clamp(40px,4.6vw,66px)]">
                     {project.title}
                     <span aria-hidden className="text-accent">

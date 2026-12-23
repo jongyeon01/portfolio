@@ -3,7 +3,7 @@ import CopyEmail from "./CopyEmail";
 import { ExternalLink } from "./icons";
 
 const row =
-  "flex min-h-14 w-full items-center justify-between gap-4 text-body-large hover:text-accent";
+  "group flex min-h-14 w-full items-center justify-between gap-4 text-body-large transition-colors hover:text-accent motion-reduce:transition-none";
 
 export default function Contact() {
   return (
@@ -57,7 +57,7 @@ export default function Contact() {
                   className={row}
                 >
                   <span lang="en">{label}</span>
-                  <ExternalLink className="size-5 shrink-0 text-accent" />
+                  <ExternalLink className="nudge size-5 shrink-0 text-accent" />
                 </a>
               </li>
             ),

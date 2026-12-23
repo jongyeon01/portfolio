@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import EditorialLink from "@/components/EditorialLink";
 import Metrics from "@/components/Metrics";
+import SignalLine from "@/components/SignalLine";
 import { ArrowLeft } from "@/components/icons";
 import { CHAPTERS, projects } from "@/data/projects";
 import { SITE } from "@/lib/site";
@@ -110,7 +111,8 @@ export default async function ProjectPage({
           </div>
         </header>
 
-        <div className="col-span-full mb-10 grid content-start gap-6 border-l border-accent pl-5 md:col-span-5 md:mb-0 md:py-12 md:pl-6 lg:col-span-8">
+        <div className="relative col-span-full mb-10 grid content-start gap-6 pl-5 md:col-span-5 md:mb-0 md:py-12 md:pl-6 lg:col-span-8">
+          <SignalLine className="left-0" />
           <Image
             src={project.thumbnail.src}
             alt={project.thumbnail.alt}

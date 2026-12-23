@@ -58,6 +58,9 @@
   --spacing-section: var(--bankan-section-spacing);
   --spacing-gutter: var(--bankan-grid-gutter);
 
+  --default-transition-duration: var(--bankan-motion-micro);
+  --default-transition-timing-function: var(--bankan-ease-standard);
+
   --container-desc: 520px;
   --container-intro: 350px;
 }
@@ -89,4 +92,31 @@
   display: grid;
   grid-template-columns: repeat(var(--bankan-grid-columns), minmax(0, 1fr));
   column-gap: var(--bankan-grid-gutter);
+}
+
+/* 모션은 D. Editorial Signal(BDR-20261217-MOTION)의 값만 쓴다.
+   기본 상태가 최종 모습이고, 동작 줄이기 설정이 없을 때만 움직임을 더한다 */
+@media (prefers-reduced-motion: no-preference) {
+  /* both로 두어야 재생이 끝난 뒤에도 SignalLine이 애니메이션을 찾아 되감을 수 있다 */
+  .signal-line {
+    transform-origin: top;
+    animation: signal-line var(--bankan-motion-transition)
+      var(--bankan-ease-standard) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .nudge {
+    transition: transform var(--bankan-motion-micro) var(--bankan-ease-standard);
+  }
+
+  .group:hover .nudge {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes signal-line {
+  from {
+    transform: scaleY(0);
+  }
 }
