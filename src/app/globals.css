@@ -106,6 +106,14 @@
   }
 }
 
+/* 메뉴는 즉시 열리고 내용만 옅은 상태에서 선명해진다 */
+@media (prefers-reduced-motion: no-preference) and (width < 768px) {
+  .menu-fade {
+    animation: menu-fade var(--bankan-motion-transition)
+      var(--bankan-ease-enter);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .nudge {
     transition: transform var(--bankan-motion-micro) var(--bankan-ease-standard);
@@ -119,5 +127,11 @@
 @keyframes signal-line {
   from {
     transform: scaleY(0);
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0.35;
   }
 }

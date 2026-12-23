@@ -32,6 +32,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 테마는 `<html data-theme>`이 정한다. `layout.tsx`의 인라인 스크립트(첫 페인트 전)와 `ThemeToggle`이 같은 규칙(저장값 → 시스템 설정)을 쓰므로 함께 고친다. `dark:` 변형도 `data-theme`을 따른다.
 - 모션은 BDR-20261217-MOTION의 값만 CSS로 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다. 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요).
 - 주요 조작 영역은 44px 이상으로 한다.
+- 768px 미만 헤더는 로고와 햄버거 버튼만 둔다. 메뉴와 테마 버튼은 `Header.tsx`의 `#site-menu` 하나를 CSS로 배치만 바꿔 쓴다.
 - Hero의 `--split`(제목 색이 바뀌는 지점)은 사진의 왼쪽 끝과 같은 값이다. 열 배치를 바꾸면 함께 고친다(`Hero.module.css`).
 - Hero 제목은 1329px부터 상한 없이 `max(128px, 8.9vw)`다. 규격 문서의 240px 상한은 초광폭에서 교차를 깨뜨려 쓰지 않는다(2026-12-23 소유자 결정).
 
