@@ -11,7 +11,7 @@ export default function Metrics({
         {metrics.map(({ label, value }) => (
           <div
             key={label}
-            className="min-w-0 pr-3 last:border-l last:border-line last:pr-0 last:pl-4"
+            className="flex min-w-0 flex-col justify-between pr-3 last:border-l last:border-line last:pr-0 last:pl-4"
           >
             <dt className="text-caption text-text-muted">{label}</dt>
             <dd className="mt-2 text-[clamp(30px,3vw,40px)] leading-[1.3] font-semibold tracking-[-0.05em]">

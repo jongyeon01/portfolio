@@ -38,7 +38,6 @@ export const principles = {
 };
 
 export const contact = {
-  /** 초안. 6단계에서 확정한다 */
   heading: ["함께 풀 문제를", "들려주세요"],
   text: "협업, 프로젝트 문의, 커피챗을 환영합니다.",
   /** 구직을 멈추면 빈 문자열로 둔다 */

@@ -85,6 +85,9 @@ export default async function ProjectPage({
             <p className="font-mono text-caption text-text-muted">
               {project.period} · {project.role}
             </p>
+            <p className="mt-1 text-caption text-text-muted">
+              {project.status}
+            </p>
           </div>
           <div className="border-l border-accent pl-4 lg:pl-6">
             <p className="mb-6 max-w-desc text-body-large">
