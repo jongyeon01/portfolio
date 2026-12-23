@@ -1,414 +1,92 @@
-/* 스캔 범위를 src/로 한정한다 — 기본 자동 탐지는 docs/·.omc/의 산문까지 훑어
-   문서에 예시로 적힌 클래스명이 죽은 CSS로 컴파일된다 */
-@import "tailwindcss" source("../");
+@import "tailwindcss";
+/* 브랜드 토큰 원본(bankan-brand/tokens). 값을 여기서 고치지 않고 원본을 다시 복사한다 */
+@import "./design-tokens.css";
 
-/* 컬러 토큰 — resume에서 이식했으나 2026-08-12 사용자 지시로 순검정·순백 계열을
-   완화(#121212/#FAFAFA). resume과 값이 갈라졌다 — 통일하려면 resume도 맞춘다 */
+/* dark: 변형이 시스템 설정이 아니라 data-theme을 따르게 한다 */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* 웹사이트 전용 값. 규격이 범용 토큰 덮어쓰기를 금지해 --web-* 로 분리한다
+   (WEBSITE-DESIGN-SPEC.md 2~3절) */
 :root {
-  --color-bg: #121212;
-  /* elevated는 bg보다 밝아야 한다 — bg를 올리며 함께 올렸다(현재 소비자 0곳) */
-  --color-bg-elevated: #1a1a1a;
-  --color-text: #fafafa;
-  /* #757575는 #121212 배경에서 4.07:1로 WCAG AA(4.5:1) 미달 — #828282로 올려
-     4.88:1 */
-  --color-text-muted: #828282;
-  /* #f17400(채도 100%)은 원색 티가 나 #e8863a(채도 79%·명도 57%)로 완화(2026-08-15) —
-     #121212 위 6.9:1, OG(lib/site.ts)와 같은 값 */
-  --color-accent: #e8863a;
-  /* 헤어라인 단일 토큰 — 임의값(white/10) 대신 이것만 사용 */
-  --color-border: rgba(255, 255, 255, 0.14);
+  color-scheme: light;
+  --web-surface-muted: #edeae4;
+  --web-line: #d8d3cb;
 }
 
-/* Tailwind v4 유틸리티 생성 — bg-bg / text-accent / border-border */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --web-surface-muted: #252525;
+  --web-line: #68645f;
+}
+
+/* inline이어야 var()가 소비 지점에서 풀려 테마·화면 폭에 따라 값이 바뀐다 */
 @theme inline {
-  --color-bg: var(--color-bg);
-  --color-bg-elevated: var(--color-bg-elevated);
-  --color-text: var(--color-text);
-  --color-text-muted: var(--color-text-muted);
-  --color-accent: var(--color-accent);
-  --color-border: var(--color-border);
+  --color-bg: var(--bankan-color-background);
+  --color-surface: var(--bankan-color-surface);
+  --color-surface-muted: var(--web-surface-muted);
+  --color-text: var(--bankan-color-primary-text);
+  --color-text-muted: var(--bankan-color-secondary-text);
+  --color-accent: var(--bankan-color-accent-text);
+  --color-signature: var(--bankan-color-signature);
+  --color-line: var(--web-line);
+
+  /* next/font는 family 이름을 새로 만들어 토큰의 글꼴 문자열과 맞지 않는다.
+     Pretendard만 npm CSS라 토큰 이름이 그대로 통한다 */
+  --font-sans: var(--bankan-font-primary);
+  --font-serif: var(--font-newsreader), "Noto Serif KR", serif;
+  --font-mono: var(--font-geist-mono), "Pretendard Variable", monospace;
+
+  --text-display: var(--bankan-type-display);
+  --text-display--line-height: var(--bankan-leading-display);
+  --text-h1: var(--bankan-type-h1);
+  --text-h1--line-height: var(--bankan-leading-h1);
+  --text-h2: var(--bankan-type-h2);
+  --text-h2--line-height: var(--bankan-leading-h2);
+  --text-h3: var(--bankan-type-h3);
+  --text-h3--line-height: var(--bankan-leading-h3);
+  --text-h4: var(--bankan-type-h4);
+  --text-h4--line-height: var(--bankan-leading-h4);
+  --text-body-large: var(--bankan-type-body-large);
+  --text-body-large--line-height: var(--bankan-leading-body-large);
+  --text-body: var(--bankan-type-body);
+  --text-body--line-height: var(--bankan-leading-body);
+  --text-small: var(--bankan-type-small);
+  --text-small--line-height: var(--bankan-leading-small);
+  --text-caption: var(--bankan-type-caption);
+  --text-caption--line-height: var(--bankan-leading-caption);
+
+  --spacing-section: var(--bankan-section-spacing);
+  --spacing-gutter: var(--bankan-grid-gutter);
+
+  --container-desc: 520px;
+  --container-intro: 350px;
 }
 
-/* 서체 3역할(§13.2) — 한글 폴백은 본문·모노 티어에만.
-   영문 서체(Schibsted Grotesk — layout.tsx의 --font-latin)는 라틴 전용이다 */
-@theme {
-  --font-display: var(--font-latin), sans-serif;
-  /* 한글 디스플레이 — 영문 디스플레이 서체는 라틴 전용이라 별도 티어다(§13.2).
-     Hero 스테이트먼트 전용이고, 영문 디스플레이는 계속 --font-display를 쓴다 */
-  --font-display-kr: var(--font-black-han-sans), sans-serif;
-  /* 영문은 전부 --font-latin 한 서체(Schibsted Grotesk, 2026-11-30 확정). font-sans·font-mono 유틸 이름은 남겨 두되
-     같은 서체다 — mono는 이제 "데이터 티어(라벨·기간·스택)" 이름일 뿐 고정폭이 아니다 */
-  --font-sans: var(--font-latin), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-mono: var(--font-latin), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--bankan-type-body);
+    line-height: var(--bankan-leading-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
 
-  /* 타입 스케일은 아래 @theme inline 블록에 있다 — 이 블록에 두면 안 된다(§13.4) */
-
-  /* 여백(§13.5) — 8/16/24/40/64/96/160px는 Tailwind 기본 스케일이 이미 표현한다.
-     clamp 값만 토큰으로 둔다 */
-  --spacing-gutter: clamp(1.25rem, 5vw, 6rem);
-  --spacing-section: clamp(6rem, 14vh, 12rem);
-  /* 섹션 하단은 상단보다 15% 크다 — 위아래가 수치상 같으면 눈에는 아래가
-     좁아 보인다(광학 보정). pt-section + pb-section-end로 짝지어 쓴다 */
-  --spacing-section-end: clamp(6.9rem, 16.1vh, 13.8rem);
-
-  /* 콘텐츠 최대폭 — 거터만으로는 초광폭에서 폭이 무한정 늘어난다.
-     Hero·Contact에는 걸지 않는다: 두 곳의 디스플레이 타입은 100vw 기준으로
-     크기를 역산하므로(.text-fit-display) 컨테이너를 씌우면 글자가 넘친다 */
-  --container-content: 120rem;
-}
-
-/* 타입 스케일(§13.3) — 크기·행간·자간·굵기를 유틸 하나가 다 붙인다.
-   조절 손잡이는 --text-scale **하나뿐**이고 컴포넌트 className에서 건다:
-   `text-display-section [--text-scale:0.9]`, `lg:[--text-scale:0.75]`.
-   상속되므로 컨테이너에 걸면 그 안 텍스트가 함께 움직인다.
-   아래 .text-fit-display도 **같은 변수**를 곱한다 — 계산식이 글자 수 역산이든
-   vw clamp든 컴포넌트에서 만지는 이름은 하나다.
-
-   **`inline`이 필수다.** 일반 @theme은 토큰을 :root에 내보내는데, 커스텀
-   프로퍼티 값 안의 var()는 **선언된 곳에서 치환된다** — :root에는
-   --text-scale이 없으니 폴백 1로 굳어 컴포넌트 지정이 통째로 무시된다.
-   .text-fit-display가 계산을 :root가 아닌 소비 지점에 둔 것과 같은 함정이다.
-   inline은 값을 유틸 규칙 안에 그대로 박아 넣어 var()가 그 요소에서 풀린다.
-   대가: 토큰이 :root에 안 실려 var(--text-body) 같은 직접 참조가 불가능하다
-   (현재 0건 — 전부 유틸로만 쓴다. 참조를 새로 만들려면 이 블록을 되돌려야 한다) */
-@theme inline {
-  /* hero만 --text-scale을 곱하지 않는다. 이 티어의 크기는 화면에 안 쓰인다 —
-     h1의 자식 .text-fit-display가 font-size를 덮으므로 Hero의 손잡이는 그쪽이
-     맡는다. 대신 이 값이 SplitText 마스크 패딩 `0.12em`의 **em 기준**이다
-     (Hero.tsx). 지금은 줄만 scale을 받아 패딩이 상대적으로 커지는데, 여기에도
-     곱하면 패딩이 같은 비율로 줄어 실측 여유(500px 폭에서 0.6px)가 음수로 갈 수
-     있다 — 헤드라인 윗면이 잘리는 그 버그다. 곱하지 않는 것이 안전한 쪽이다 */
-  --text-display-hero: clamp(2rem, 13vw, 15rem);
-  --text-display-hero--line-height: 0.85;
-  --text-display-hero--letter-spacing: -0.03em;
-  --text-display-hero--font-weight: 800;
-
-  /* 계수 6vw는 아래 --text-display-item(3.2vw)과 **한 쌍이다**(2026-08-10 감사).
-     라벨은 --text-scale 0.8로 소비되므로 실효 4.8vw이고 4.8 ÷ 3.2 = 1.50 —
-     유동 구간에서 라벨:제목 비율이 폭과 무관하게 고정된다. 7vw이던 시절엔
-     이 비율이 1.14 → 1.75 → 1.12로 **왕복했다**: 두 티어의 하한 해제 지점과
-     상한 도달 지점이 어긋나 구간이 다섯으로 쪼개졌고, 비율이 일정한 건
-     875~1600px 하나뿐이었다. 상한 도달도 맞췄다 — 라벨 89.6px는 1867px,
-     제목 60px는 1875px에서 걸려 8px 차이로 사실상 동시다.
-     **한쪽 계수를 바꾸면 반드시 다른 쪽도 바꾼다.** */
-  --text-display-section: calc(clamp(2.5rem, 6vw, 7rem) * var(--text-scale, 1));
-  --text-display-section--line-height: 0.9;
-  --text-display-section--letter-spacing: -0.025em;
-  --text-display-section--font-weight: 700;
-
-  /* 상한 3.75rem(60px) — 위 --text-display-section과 **한 쌍이다**. 라벨 실효
-     상한 89.6px ÷ 1.50 = 59.7 ≈ 60px이라 둘이 같은 폭(1867/1875)에서 멈춘다.
-     **3rem으로는 안 된다**: 초광폭에서 이미지만 계속 커져 위계가 뒤집힌다
-     (실측 2560: 제목 48px 대 이미지 2362px = 2%). 60px은 그 값보다 25% 크고
-     2560에서 제목:이미지가 2.5%다. 5rem이던 시절엔 제목이 2500px까지 자라
-     1600px에서 멈추는 라벨을 따라잡아 **2560에서 89.6 대 80 = 1.12**로 둘이
-     같은 크기로 읽혔다(사용자 화면 판정). 위 --container-content와도 한 쌍 */
-  --text-display-item: calc(clamp(1.75rem, 3.2vw, 3.75rem) * var(--text-scale, 1));
-  --text-display-item--line-height: 1;
-  --text-display-item--letter-spacing: -0.015em;
-  --text-display-item--font-weight: 700;
-
-  --text-lead: calc(clamp(1.0625rem, 1.4vw, 1.375rem) * var(--text-scale, 1));
-  --text-lead--line-height: 1.55;
-
-  --text-body: calc(1rem * var(--text-scale, 1));
-  --text-body--line-height: 1.65;
-
-  /* meta만 유동이다 — 이건 읽는 글이 아니라 **라벨**이라 디스플레이 쪽에 붙는다
-     (2026-08-10 감사). 고정 12px일 때 2560에서 hero:meta가 16:1이라 목록 행의
-     기간 `2025.03 – 현재`가 80px 제목 옆에서 사라졌다. 12 → 16px으로 12:1이 된다.
-     **body는 여전히 고정이다**(읽는 글은 어디서든 16px이어야 한다).
-     딸린 효과: micro(11px 고정)와의 간격이 1.09 → 1.45로 벌어져 두 티어가
-     비로소 구분된다. **micro를 meta에 흡수하지 않은 이유**는 소비자가 게이지
-     숫자 2곳만이 아니라 badge.tsx의 sm 사이즈와 global-error의 digest까지
-     4곳이라, 흡수하면 배지 기하와 에러 화면이 함께 움직이기 때문이다 */
-  --text-meta: calc(clamp(0.75rem, 0.9vw, 1rem) * var(--text-scale, 1));
-  --text-meta--line-height: 1.4;
-  --text-meta--letter-spacing: 0.12em;
-  --text-meta--font-weight: 500;
-
-  --text-micro: calc(0.6875rem * var(--text-scale, 1));
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.14em;
-  --text-micro--font-weight: 400;
-}
-
-/* html scroll-behavior: smooth 는 이식하지 않는다 — ScrollSmoother와 충돌 */
-
-/* 모션 줄이기 — resume 원본 이식 */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important; /* 무한 반복 정지 */
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
   }
 }
 
-/* 스크롤바를 항상 띄워 폭을 고정한다.
-   html이 overflow:visible이면 뷰포트 overflow가 body에서 전파돼, 무엇이든
-   body를 `overflow: hidden`으로 잠그는 순간 스크롤바가 사라진다 →
-   clientWidth가 6px 늘었다가 해제 시 되돌아오며 중앙 정렬 콘텐츠가 3px 튄다
-   (실측: 292ms 제거 → 2084ms 복귀, 커튼이 걷히는 순간과 겹침).
-   html에 값을 주면 전파가 끊겨 body의 hidden이 뷰포트에 닿지 않는다.
-   scrollbar-gutter로는 못 고친다 — gutter는 overflow:hidden에 예약되지 않는다.
-
-   **그 전파 차단의 이면: body overflow는 스크롤 잠금 수단이 될 수 없다.**
-   2026-08-09까지 옛 프리로더가 그걸 잠금으로 믿고 있었고 그동안 스크롤이
-   그대로 됐다(실측 휠 1400 → scrollY 1400). 스크롤을 잠가야 하면 레이아웃을
-   안 건드리는 입력 차단(스무더 paused / ScrollTrigger.observe)을 쓴다 */
-html {
-  overflow-y: scroll;
-  /* Hero 관통이 #hero-inner를 scale 1.35로 키우면 좌우로 넘친 만큼 페이지가
-     가로로 밀린다(§9 위반, 실측 1024 터치에서 178px). Hero 쪽을 클립하면
-     관통의 chars 흩어짐까지 다시 잘리므로(420c2a1이 걷어낸 문제) 페이지에서 막는다.
-     한 축이 scroll이면 다른 축의 clip은 어차피 hidden으로 계산되므로 hidden으로 적는다.
-     overflow-y: scroll은 그대로 남아 스크롤바 폭 고정(위 3px 튐 방지)이 유지된다 */
-  overflow-x: hidden;
+/* 공통 외곽선. 데스크톱 최대 너비가 없는 것이 확정안이다(BDR-20261217-WEBSITE-GRID) */
+@utility wrap {
+  width: 100%;
+  padding-inline: var(--bankan-container-padding);
 }
 
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-/* 앰비언트 광원 — ScrollSmoother wrapper 바깥 독립 레이어(§5.3 P15).
-   #smooth-content::before에 두면 content의 transform이 fixed 기준계를 뺏어
-   광원이 본문과 함께 스크롤된다.
-   z-20 = 콘텐츠 '위' 오버레이(P15 개정). 메인 main이 불투명(bg-bg)이라
-   밑에 깔면 광원이 가려진다.
-   알파 3~9% 그라디언트라 텍스트 위에 얹혀도 식별되지 않는다 */
-#ambient {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background:
-    radial-gradient(700px circle at 85% 8%, rgba(241, 116, 0, 0.09), transparent 65%),
-    radial-gradient(1000px circle at 8% 95%, rgba(241, 116, 0, 0.05), transparent 65%),
-    radial-gradient(600px circle at 45% 55%, rgba(241, 116, 0, 0.03), transparent 70%);
-}
-
-/* 커서 추적 광원(#ambient::after, --mx/--my)은 제거했다(2026-08-09, 사용자 판단).
-   위 고정 광원만 남는다 — 짝인 Hero의 pointermove도 함께 사라졌다 */
-
-/* 배경 종이 질감은 제거했다(2026-11-21, 사용자 요청). 재도입 이력·수치는 docs/history.md */
-
-/* Hero 진입 전 숨김 — 마크업 그대로의 Hero가 보이다가 진입 시작값으로 숨었다
-   다시 올라오는 번쩍임을 막는다. 진입 타임라인이 시작값을 박은 직후 Hero.tsx가
-   인라인 visibility로 푼다. JS가 없거나 reduced면 진입이 없으므로 걸지 않는다.
-   JS가 죽어도 Hero가 영영 숨지 않게 3초 뒤 CSS가 강제로 드러낸다(애니메이션은
-   인라인 스타일보다 우선이지만 종착값이 visible이라 정상 경로와 충돌하지 않는다) */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  #hero-inner {
-    visibility: hidden;
-    animation: hero-failsafe 0s linear 3s forwards;
-  }
-}
-
-@keyframes hero-failsafe {
-  to {
-    visibility: visible;
-  }
-}
-
-/* AccentLink 밑줄(§6.3) — 기본은 그려지지 않은 상태다. DrawSVG가 hover에
-   인라인 대시를 덮어쓰고, 그 전(하이드레이션 이전)과 reduced 분기에서는
-   이 규칙이 남아 accent 밑줄이 영영 그어진 채 보이지 않게 한다.
-   viewBox 폭이 100이라 경로 길이도 100 사용자 단위다 */
-[data-underline] {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-}
-
-/* Flip 라우트 전환 클론(§6.2) — body 직속 fixed. wrapper 안에 두면
-   #smooth-content의 transform이 fixed 기준계를 뺏는다(§5.2 함정 1).
-   좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다.
-   z-30 = 광원(20) 위, 최상단 버튼(40) 아래(§5.3) */
-#flip-clone {
-  position: fixed;
-  z-index: 30;
-  margin: 0;
-  pointer-events: none;
-}
-
-/* 커스텀 커서 — 좌표만 JS가 주고 레이어·히트 테스트는 여기서 정한다(#flip-clone과 같은 규약).
-   z-60 = 사이트 최상위 레이어. 어떤 오버레이 위에서도 커서는 보여야 한다.
-   pointer-events는 반드시 none — 자기 자신이 히트 테스트에 잡히면
-   pointerover의 closest가 커서를 짚어 판정이 굳는다.
-   기본이 hidden이라 JS가 없거나 터치 기기(finePointer 미충족)면 숨은 채 남는다 —
-   GSAP의 autoAlpha가 첫 pointermove에서 visible로 되돌린다 */
-#cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  pointer-events: none;
-  visibility: hidden;
-  /* 합성 레이어로 승격 — 커서 이동이 페인트를 유발하지 않게 한다.
-     이게 없으면 커서가 지나가는 자리마다 그 아래의
-     #ambient의 반투명 그라디언트 3겹이 매 프레임 다시 래스터되고, 그 비용이
-     프레임을 떨어뜨려 "감도가 느리다 / 끊으면 휙휙"으로 보인다.
-     승격하면 이동이 레이어 transform으로 끝나고 도트↔화살표 전환의 scale까지
-     이 레이어 안에서 처리된다. 32px 한 겹이라 메모리 비용은 무시할 수준이다 */
-  will-change: transform;
-}
-
-/* 네이티브 커서 숨김 — 커스텀 커서가 실제로 기동한 뒤에만 붙는 속성이다.
-   자손 선택자가 필요하다: UA 스타일시트가 a:any-link에 cursor: pointer를 주므로
-   html에만 걸면 링크 위에서 네이티브 화살표가 되살아난다.
-   레이어 밖 규칙이라 같은 명시도의 Tailwind 유틸(cursor-*)보다 우선한다 */
-[data-cursor="custom"],
-[data-cursor="custom"] * {
-  cursor: none;
-}
-
-/* 복귀 클론이 떠 있는 동안 떠나는 상세 히어로를 감춘다(§6.2 P29).
-   클론과 원본이 같은 자리에 겹쳐 있다 — 상세로 들어가는 비행은 2026-10-20에
-   제거돼 지금은 복귀(flipToList)만 이 표식을 켠다.
-   자식 선택자로 상세 히어로만 집는다: 메인 목록의 프레임도 #smooth-content가
-   <main>이라 후손 선택자에 걸리는데, 그러면 떠나는 목록의 행까지 사라진다.
-   visibility라 레이아웃은 그대로 차지한다 — 자리가 접히면 착지 좌표가 흔들린다.
-   해제는 flip-route의 removeClone이 맡는다(성공·페일세이프 양쪽이 지난다) */
-[data-flipping] main > [data-frame] {
-  visibility: hidden;
-}
-
-/* 상세에서 복귀해 착지하는 동안 페이지를 덮는다(§6.2 P35).
-   목록이 마운트된 뒤 스크롤을 그 행으로 되돌리기까지 rAF 3프레임이 든다 —
-   Hero 핀이 문서 높이를 확정한 뒤에야 좌표를 읽을 수 있기 때문이다. 그동안
-   화면은 상세에서 넘어온 스크롤값이 가리키는 엉뚱한 자리를 비춘다(실측
-   t=43·59·64 세 프레임 동안 뷰포트 중앙이 Hero, 약 35ms). 클론이 있는 경로도
-   클론은 이미지 크기만 덮어 위아래 여백으로 그 자리가 드러난다.
-   남는 것은 body(검정)와 클론뿐이라 라우트 전환으로 읽힌다.
-   해제는 flip-route의 done()과 removeClone 양쪽이 맡는다 — settle이 90프레임
-   타임아웃으로 끝나는 경로도 done()을 지나므로 영영 가려지지 않는다.
-   **visibility가 아니라 opacity로 가린다(2026-10-30).** visibility는 자식이
-   visible을 직접 걸면 부모가 숨겨도 그 자식만 보인다 — #hero-inner는 진입
-   숨김 해제(Hero.tsx gsap.set)와 hero-failsafe 애니메이션 두 곳에서 visible을
-   걸어, 덮개가 켜진 프레임에 Hero가 클론 뒤로 비쳤다(사용자 제보, 실측
-   3프레임 중 1프레임). opacity는 자식이 빠져나갈 수 없다.
-   pointer-events는 visibility가 하던 히트 테스트 제외를 대신한다 */
-[data-landing] #smooth-content {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* §13.4 시그니처 — 디스플레이 한 줄이 거터 사이를 정확히 채운다.
-   사용처가 가장 긴 줄의 글자 수를 --fit-ch로 넘기면 크기를 역산한다.
-   §13.3의 고정 13vw는 375px에서 6자까지만 담겨 실제 카피가 뷰포트를 넘겼다.
-   계산은 반드시 소비 지점(이 규칙)에 있어야 한다 — :root의 커스텀 프로퍼티
-   안에 두면 var(--fit-ch)가 :root에서 치환돼 기본값으로 굳는다.
-   --display-char-width = 평균 글자폭(em). 기본 1.08은 Syne 대문자 단어 실측치(1.05)에
-   여유를 준 값이고, 숫자·I·1이 많은 문자열은 사용처에서 낮춰 잡는다(§13.4 문자열별 튜닝).
-   기본값을 이 규칙 안에 선언하면 안 된다 — 이 규칙은 레이어 밖이라
-   Tailwind 유틸(@layer utilities)의 문자열별 지정을 눌러버린다. var() 폴백으로 둔다 */
-.text-fit-display {
-  /* 하한 1.5rem — 이보다 높으면 좁은 뷰포트에서 하한이 계산을 눌러
-     긴 줄이 거터를 잠식한다.
-     **소비자는 이제 Hero 헤드라인 3줄뿐이다(2026-08-10).** Contact 이메일이
-     이 유틸을 함께 쓰다가 주소를 화면에서 빼면서 빠졌고, 그때 이메일의
-     줄바꿈을 막으려 1.125rem까지 내렸던 값을 원래대로 되돌렸다.
-     Hero는 이 하한에 원리상 안 닿는다 — 375에서 가장 작은 줄이 53px,
-     320px에서도 44px이다. **다시 소비자를 늘리면 그 문자열의 자연폭을
-     실측해(nowrap으로 100px 기준) 하한이 거터를 넘지 않는지 검산한다.** */
-  /* 100vw는 클래식 스크롤바 폭(Windows·Firefox)을 포함하므로 그만큼을 뺀다.
-     macOS 오버레이 스크롤바에서는 이 여유가 남을 뿐 해가 없다.
-     컨테이너 쿼리 단위(cqw)가 더 정확하지만 container-type이 layout containment를
-     걸어 position:fixed 자손의 기준계를 뺏는다 — P15와 같은 함정이라 쓰지 않는다 */
-  /* --text-scale = 거터 폭을 몇 할까지 채울지(기본 1 = 거터에 닿는다).
-     **위 @theme inline의 clamp 티어와 같은 변수다** — 곱하는 자리만 다르고
-     (여기는 분자, 저기는 결과) 컴포넌트에서 만지는 이름은 하나다.
-     글자 실측폭인 --display-char-width와는 의미가 달라 변수를 나눈다 —
-     크기만 줄이려고 char-width를 올리면 문자열별 튜닝값이 뭉개진다.
-     하한 1.5rem이 계산을 누르면 거터를 잠식하므로 375px에서 검산할 것 */
-  font-size: clamp(
-    1.5rem,
-    /* 100vw가 아니라 min(100vw, --container-content)다. 순수 100vw면 이 유틸을
-       쓰는 Hero·Contact에 컨테이너를 씌울 수 없어(글자가 컨테이너를 넘는다)
-       두 곳만 거터 기준으로 남았고, max-w-content가 걸린 #work는 1920px을
-       넘는 화면에서 (vw-1920)/2 만큼 더 들여써져 **축이 갈렸다**
-       (2560에서 Hero 96px 대 #work 416px, 사용자 제보).
-       상한을 컨테이너로 묶으면 세 섹션에 같은 컨테이너를 씌워도 글자가 넘지 않는다 */
-    calc(
-        (min(100vw, var(--container-content)) - 2 * var(--spacing-gutter) - 1rem) * var(--text-scale, 1) /
-          (var(--fit-ch, 8) * var(--display-char-width, 1.08))
-      ),
-    /* 상한이 rem 고정이면 세로가 긴 화면에서 헤드라인만 그대로라 위아래
-       여백이 계속 늘어난다(실측 1440×960에서 role↔헤드라인 139px).
-       21vh를 함께 걸면 폭 기준 계산이 커도 세로 예산을 넘지 못한다 —
-       720에서 151px, 960에서 202px, 그 위에서 rem 상한이 다시 주도한다.
-       Hero가 --text-scale을 크게 잡을 수 있는 근거가 이 상한이다.
-
-       **큰 화면의 크기를 정하는 건 --text-scale이 아니라 여기다(2026-08-10).**
-       실측 1920×1080에서 폭 계산이 317px인데 화면은 226.8px(=21vh),
-       2560×1266은 240px(=옛 15rem 상한)이었다 — scale을 0.75에서 더 내려도
-       **0.567 아래로 가기 전엔 화면이 한 픽셀도 안 바뀐다.** 그래서 "큰 화면에서
-       너무 크다"(사용자 제보)는 이 상한으로 잡는다. 15rem → 12rem으로 내려
-       2560에서 240 → 192px(−20%), 1920에서 226.8 → 192px(−15%)가 되고
-       **1440×900은 21vh(189)와 폭 계산(180.8)이 먼저라 그대로다** — 큰 화면만
-       골라 줄이는 값이 12rem이다. 더 내리면(10rem=160) 노트북까지 따라 줄어든다.
-       이메일도 같은 규칙을 쓰지만 계산값이 2560에서 92px이라 상한에 안 닿는다 */
-    min(12rem, 21vh)
-  );
-}
-
-/* 포커스 링 — 제거 금지(§13.7) */
-:focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: 4px;
-}
-
-/* Accent 텍스트 글로우.
-   SplitText의 mask:"lines"가 만든 래퍼는 overflow:clip이라 그 '자손'의
-   페인트 결과를 자른다 — span에 걸면 drop-shadow가 줄 박스에서 직선으로
-   잘려 후광이 아니라 색 박스로 보인다(실측).
-   요소 자신의 filter 출력은 자기 overflow에 잘리지 않으므로 자르는 요소
-   쪽으로 올린다. 인덱스가 아니라 '어느 래퍼가 accent span을 품었는가'로
-   잡아, 문구가 바뀌어 줄 수가 달라져도 따라간다.
-   첫 셀렉터는 분할 전 상태(reduced 분기 포함)를 덮는다.
-
-   훅이 Tailwind의 text-accent 유틸이다 — 예전에는 .text-gradient-accent라는
-   전용 클래스가 있었지만, 색이 단색이 된 지금은 그 클래스가 할 일이 색을
-   칠하는 것뿐이라 유틸과 중복된다. 헤드라인 안에서 accent로 칠해진 줄은
-   정의상 이 줄 하나뿐이라 선택자로도 정확하다 */
-#hero-headline > .text-accent,
-#hero-headline > div:has(.text-accent) {
-  /* 18px/0.35는 100px 이상 글자에서 획 사이를 오렌지 안개로 채워 accent 줄이
-     오히려 흐려 보였다(실측 대조). 광채는 남기고 번짐만 줄인다.
-     0.24 → 0.14: 그라디언트에서 accent보다 밝은 색이 빠지면서 남은 밝기가
-     전부 이 후광에서 나오게 됐다. 끄지는 않는다 — 200px 글자를 순수 단색으로
-     두면 면적이 커서 평평해 보이고, 이 후광이 그 공기를 대신한다 */
-  filter: drop-shadow(0 0 12px rgba(241, 116, 0, 0.14));
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-/* Selection */
-::selection {
-  background: var(--color-accent);
-  color: var(--color-bg);
+/* 4 / 8 / 12열. 열 수와 거터는 토큰의 미디어 쿼리가 바꾼다 */
+@utility site-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bankan-grid-columns), minmax(0, 1fr));
+  column-gap: var(--bankan-grid-gutter);
 }
