@@ -95,8 +95,9 @@
 }
 
 /* 모션은 D. Editorial Signal(BDR-20261217-MOTION)의 값만 쓴다.
-   기본 상태가 최종 모습이고, 동작 줄이기 설정이 없을 때만 움직임을 더한다 */
-@media (prefers-reduced-motion: no-preference) {
+   기본 상태가 최종 모습이고, 동작 줄이기 설정이 없을 때만 움직임을 더한다.
+   screen으로 좁혀 인쇄할 때 아직 재생하지 않은 선이 빠지지 않게 한다 */
+@media screen and (prefers-reduced-motion: no-preference) {
   /* both로 두어야 재생이 끝난 뒤에도 SignalLine이 애니메이션을 찾아 되감을 수 있다 */
   .signal-line {
     transform-origin: top;

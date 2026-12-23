@@ -37,7 +37,7 @@ export default function Header() {
                   aria-current={
                     section && pathname.startsWith(section) ? "true" : undefined
                   }
-                  className="inline-flex min-h-11 min-w-11 items-center border-b-2 border-transparent text-small hover:underline hover:underline-offset-4 aria-[current]:border-accent aria-[current]:font-semibold"
+                  className="inline-flex min-h-11 min-w-11 items-center border-b-2 border-transparent text-small hover:underline hover:underline-offset-4 aria-[current]:border-accent aria-[current]:font-semibold forced-colors:not-aria-[current]:border-[Canvas]"
                 >
                   {label}
                 </Link>

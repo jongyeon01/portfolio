@@ -180,7 +180,9 @@
   }
 
   .title {
-    font-size: clamp(128px, 8.9vw, 240px);
+    /* 규격의 상한 240px을 두지 않는다. 약 3000px부터 제목이 사진에 닿지 않아
+       교차가 깨진다(2026-12-23 소유자 결정) */
+    font-size: max(128px, 8.9vw);
   }
 
   .photo {
@@ -189,13 +191,18 @@
   }
 }
 
-/* 고대비 모드에서는 교차 효과보다 글자가 보이는 것이 먼저다 */
+/* 고대비 모드에서는 교차 효과보다 글자가 보이는 것이 먼저다.
+   글자 뒤에만 배경을 깔아 사진을 덮지 않는다 */
 @media (forced-colors: active) {
   .title,
   .crossing {
-    background: Canvas;
-    background-clip: border-box;
+    background: none;
     color: CanvasText;
+  }
+
+  .title span {
+    width: fit-content;
+    background: Canvas;
   }
 }
 

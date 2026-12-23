@@ -33,6 +33,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 모션은 BDR-20261217-MOTION의 값만 CSS로 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다. 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요).
 - 주요 조작 영역은 44px 이상으로 한다.
 - Hero의 `--split`(제목 색이 바뀌는 지점)은 사진의 왼쪽 끝과 같은 값이다. 열 배치를 바꾸면 함께 고친다(`Hero.module.css`).
+- Hero 제목은 1329px부터 상한 없이 `max(128px, 8.9vw)`다. 규격 문서의 240px 상한은 초광폭에서 교차를 깨뜨려 쓰지 않는다(2026-12-23 소유자 결정).
 
 ## 검증
 - 시각 변경은 수치 측정과 **스크린샷을 직접 여는 확인**을 모두 한다. 숫자만 보고 통과로 보고하지 않는다.
