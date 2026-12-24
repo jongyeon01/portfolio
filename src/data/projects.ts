@@ -210,12 +210,14 @@ export const projects: Project[] = [
       alt: "Scored의 하루 활동 스탯 카드와 등급 화면",
     },
     metrics: [
-      { label: "출시 후 2주 활성 사용자", value: "21명" },
-      { label: "판정 표본(데스크톱)", value: "13명" },
+      {
+        label: "하루 프롬프트 집계(본인 기록 1일 측정)",
+        value: "28개 → 15개",
+      },
     ],
     verdict: {
-      result: "가설 판정 보류",
-      reason: "최소 표본 150명 미충족",
+      result: "중복 집계 제거",
+      reason: "재개한 대화의 복제 기록을 고유 ID로 판별",
     },
     liveUrl: "https://scored.kr",
     repositoryUrl: "https://github.com/jongyeon01/scored",
