@@ -1,4 +1,6 @@
 import type { StaticImageData } from "next/image";
+import scoredDashboard from "@/assets/projects/scored-dashboard.webp";
+import scoredReport from "@/assets/projects/scored-report.webp";
 import scoredThumbnail from "@/assets/projects/scored.jpg";
 import stackdCard from "@/assets/projects/stackd-card.webp";
 import stackdGallery from "@/assets/projects/stackd-gallery.webp";
@@ -20,7 +22,7 @@ export const CHAPTERS = [
 type Block = {
   heading?: string;
   text: string;
-  image?: { src: StaticImageData; alt: string };
+  images?: { src: StaticImageData; alt: string; caption?: string }[];
 };
 
 export type ArchNode = { name: string; role?: string };
@@ -113,18 +115,22 @@ export const projects: Project[] = [
         {
           heading: "워크플로우 카드",
           text: "작업 상황, 단계, 도구를 정리하면 카드 한 장과 상세 페이지가 만들어지고, 링크로 공유할 수 있습니다.",
-          image: {
-            src: stackdCard,
-            alt: "상황과 단계별 도구를 정리한 Stackd 워크플로우 카드",
-          },
+          images: [
+            {
+              src: stackdCard,
+              alt: "상황과 단계별 도구를 정리한 Stackd 워크플로우 카드",
+            },
+          ],
         },
         {
           heading: "탐색",
           text: "다른 개발자가 코딩 에이전트를 어떻게 쓰는지, 어떤 도구를 조합하는지 찾아볼 수 있습니다.",
-          image: {
-            src: stackdGallery,
-            alt: "여러 개발자의 카드가 모인 Stackd 탐색 화면",
-          },
+          images: [
+            {
+              src: stackdGallery,
+              alt: "여러 개발자의 카드가 모인 Stackd 탐색 화면",
+            },
+          ],
         },
         {
           heading: "신고와 문의를 처리하는 관리자 화면",
@@ -242,6 +248,18 @@ export const projects: Project[] = [
         {
           heading: "명령어 한 줄로 보는 하루",
           text: "설치와 로그인 없이 npx 한 줄로 시작합니다. 프롬프트, 세션, 토큰, 활동 시간, 많이 쓴 도구를 집계해 스탯 카드와 대시보드로 보여주고, 시간대별 사용량으로 개발 활동 패턴을 확인할 수 있습니다.",
+          images: [
+            {
+              src: scoredReport,
+              alt: "유형과 B+ 등급, 프롬프트·세션·토큰·활동 시간을 정리한 Scored 성적표",
+              caption: "성적표 (샘플 데이터 화면)",
+            },
+            {
+              src: scoredDashboard,
+              alt: "24시간 타임라인과 이번 주 추이를 보여주는 Scored 대시보드",
+              caption: "대시보드 일부 (샘플 데이터 화면)",
+            },
+          ],
         },
         {
           heading: "의존성 없는 CLI",
