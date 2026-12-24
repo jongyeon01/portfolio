@@ -136,7 +136,7 @@ export default async function ProjectPage({
             <section className={chapterRow}>
               <h2 className={chapterTitle}>{title}</h2>
               <div className={chapterBody}>
-                {project.chapters[key].map(({ heading, text, images }) => (
+                {project.chapters[key].map(({ heading, text, image }) => (
                   <div key={text}>
                     {heading && (
                       <h3 className="mb-3 text-h4 font-semibold">{heading}</h3>
@@ -144,21 +144,21 @@ export default async function ProjectPage({
                     <p className="leading-[1.8] text-text-muted md:text-body-large">
                       {text}
                     </p>
-                    {images?.map(({ src, alt, caption }) => (
-                      <figure key={src.src} className="mt-6">
+                    {image && (
+                      <figure className="mt-6">
                         <Image
-                          src={src}
-                          alt={alt}
+                          src={image.src}
+                          alt={image.alt}
                           sizes="(min-width: 768px) 720px, 100vw"
                           className="h-auto w-full border border-line"
                         />
-                        {caption && (
+                        {image.caption && (
                           <figcaption className="mt-2 text-small text-text-muted">
-                            {caption}
+                            {image.caption}
                           </figcaption>
                         )}
                       </figure>
-                    ))}
+                    )}
                   </div>
                 ))}
               </div>
