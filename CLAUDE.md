@@ -57,7 +57,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 
 ## 구조
 - `src/data/` 글과 수치(`profile.ts` 브랜드 문안과 링크, `projects.ts` 사례). `src/components/` 화면 조각. `src/lib/site.ts` 사이트 주소와 공통 메타데이터.
-- 상세 본문의 장은 `projects.ts`의 `CHAPTERS`가 정한다. 시스템 아키텍처 구성도는 `architecture` 값을 `Architecture.tsx`가 "발견과 판단" 뒤에 그린다. 수치를 고치면 태그의 원본과 대조한다.
+- 상세 본문의 장은 `projects.ts`의 `CHAPTERS`가 정한다. 시스템 아키텍처 구성도는 `architecture` 값을 `Architecture.tsx`가 "해결" 뒤에 그린다. 수치를 고치면 태그의 원본과 대조한다.
 - 수치에는 측정 기준과 한계를 함께 적는다. 판정 기록의 원본은 `stackd/docs/kill-criteria-verdict.md`와 `scored/docs/PLAN.md`다.
 - **2026-12-28 Stackd 2.0 판정 뒤** `projects.ts`의 "진행 중인 2.0" 항목과 `status`를 고친다.
 - `opengraph-image.tsx`는 CSS 변수를 못 읽어 토큰 색을 옮겨 적었다. 토큰이 바뀌면 함께 고친다.

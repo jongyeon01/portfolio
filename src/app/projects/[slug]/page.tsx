@@ -156,7 +156,7 @@ export default async function ProjectPage({
                 ))}
               </div>
             </section>
-            {key === "discovery" && (
+            {key === "solution" && (
               <section className={chapterRow}>
                 <h2 className={chapterTitle}>시스템 아키텍처</h2>
                 <div className={chapterBody}>
