@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
+import Architecture from "@/components/Architecture";
 import EditorialLink from "@/components/EditorialLink";
 import Metrics from "@/components/Metrics";
 import SignalLine from "@/components/SignalLine";
@@ -130,29 +132,39 @@ export default async function ProjectPage({
 
       <div className="border-t border-line">
         {CHAPTERS.map(({ key, title }) => (
-          <section key={key} className={chapterRow}>
-            <h2 className={chapterTitle}>{title}</h2>
-            <div className={chapterBody}>
-              {project.chapters[key].map(({ heading, text, image }) => (
-                <div key={text}>
-                  {heading && (
-                    <h3 className="mb-3 text-h4 font-semibold">{heading}</h3>
-                  )}
-                  <p className="leading-[1.8] text-text-muted md:text-body-large">
-                    {text}
-                  </p>
-                  {image && (
-                    <Image
-                      src={image.src}
-                      alt={image.alt}
-                      sizes="(min-width: 768px) 720px, 100vw"
-                      className="mt-6 h-auto w-full border border-line"
-                    />
-                  )}
+          <Fragment key={key}>
+            <section className={chapterRow}>
+              <h2 className={chapterTitle}>{title}</h2>
+              <div className={chapterBody}>
+                {project.chapters[key].map(({ heading, text, image }) => (
+                  <div key={text}>
+                    {heading && (
+                      <h3 className="mb-3 text-h4 font-semibold">{heading}</h3>
+                    )}
+                    <p className="leading-[1.8] text-text-muted md:text-body-large">
+                      {text}
+                    </p>
+                    {image && (
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        sizes="(min-width: 768px) 720px, 100vw"
+                        className="mt-6 h-auto w-full border border-line"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+            {key === "discovery" && (
+              <section className={chapterRow}>
+                <h2 className={chapterTitle}>시스템 아키텍처</h2>
+                <div className={chapterBody}>
+                  <Architecture {...project.architecture} />
                 </div>
-              ))}
-            </div>
-          </section>
+              </section>
+            )}
+          </Fragment>
         ))}
         <section className={chapterRow}>
           <h2 className={chapterTitle}>사용 기술</h2>

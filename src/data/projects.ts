@@ -23,6 +23,16 @@ type Block = {
   image?: { src: StaticImageData; alt: string };
 };
 
+export type ArchNode = { name: string; role?: string };
+
+/** 시스템 아키텍처 구성도. edge는 위와 핵심을 잇는 선의 설명이다 */
+export type Architecture = {
+  top: ArchNode;
+  edge?: string;
+  core: ArchNode;
+  children: ArchNode[];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -38,6 +48,7 @@ export type Project = {
   liveUrl: string;
   repositoryUrl: string;
   stack: { category: string; items: string[] }[];
+  architecture: Architecture;
   chapters: Record<(typeof CHAPTERS)[number]["key"], Block[]>;
 };
 
@@ -83,6 +94,15 @@ export const projects: Project[] = [
       { category: "Deployment & Monitoring", items: ["Vercel", "Sentry"] },
       { category: "Analytics", items: ["GA4", "Microsoft Clarity"] },
     ],
+    architecture: {
+      top: { name: "User / Browser" },
+      core: { name: "Next.js Application", role: "Vercel" },
+      children: [
+        { name: "Supabase", role: "Database / Auth(GitHub OAuth)" },
+        { name: "Sentry", role: "Monitoring" },
+        { name: "GA4 / Clarity", role: "Analytics" },
+      ],
+    },
     chapters: {
       problem: [
         {
@@ -207,6 +227,15 @@ export const projects: Project[] = [
       },
       { category: "Test", items: ["node:test", "Playwright"] },
     ],
+    architecture: {
+      top: { name: "CLI (npx)", role: "내 컴퓨터에서 세션 로그 분석" },
+      edge: "URL # 뒤 집계 결과 — 서버로 전송되지 않음",
+      core: { name: "Next.js Application", role: "Vercel · 백엔드·DB 없음" },
+      children: [
+        { name: "Sentry", role: "Monitoring" },
+        { name: "GA4 / Clarity", role: "Analytics(결과 페이지 제외)" },
+      ],
+    },
     chapters: {
       problem: [
         {
