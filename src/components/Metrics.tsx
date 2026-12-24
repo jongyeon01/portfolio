@@ -7,11 +7,11 @@ export default function Metrics({
 }: Pick<Project, "metrics" | "verdict">) {
   return (
     <>
-      <dl className="grid grid-cols-2 border-y border-line py-5">
+      <dl className="grid auto-cols-fr grid-flow-col border-y border-line py-5">
         {metrics.map(({ label, value }) => (
           <div
             key={label}
-            className="flex min-w-0 flex-col justify-between pr-3 last:border-l last:border-line last:pr-0 last:pl-4"
+            className="flex min-w-0 flex-col justify-between not-first:border-l not-first:border-line not-first:pl-4 not-last:pr-3"
           >
             <dt className="text-caption text-text-muted">{label}</dt>
             <dd className="mt-2 text-[clamp(30px,3vw,40px)] leading-[1.3] font-semibold tracking-[-0.05em]">

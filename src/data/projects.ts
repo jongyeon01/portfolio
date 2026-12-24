@@ -46,7 +46,7 @@ export type Project = {
   status: string;
   thumbnail: { src: StaticImageData; alt: string };
   metrics: { label: string; value: string }[];
-  /** 가설 판정 결과와 근거 */
+  /** 수치 아래 한 줄. 결과와 근거 */
   verdict: { result: string; reason: string };
   liveUrl: string;
   repositoryUrl: string;
@@ -69,12 +69,14 @@ export const projects: Project[] = [
       alt: "Stackd의 워크플로우 카드와 탐색 화면",
     },
     metrics: [
-      { label: "출시 후 약 한 달 방문자(본인·봇 포함)", value: "59명" },
-      { label: "외부 사용자 카드 생성", value: "0건" },
+      {
+        label: "서버 응답 시간(TTFB, 프리뷰 환경 측정)",
+        value: "574~1,402ms → 133~138ms",
+      },
     ],
     verdict: {
-      result: "생성·공유 가설 종료",
-      reason: "외부 작성자 3명 미만",
+      result: "추가 비용 없이 개선",
+      reason: "함수 리전을 미국에서 서울로 변경",
     },
     liveUrl: "https://stackd.kr",
     repositoryUrl: "https://github.com/jongyeon01/stackd",
