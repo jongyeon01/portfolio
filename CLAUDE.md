@@ -3,10 +3,10 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 프로젝트 개요
-Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브랜드 디자인으로 전면 개편 중이다(2026-12-23 시작).
-- 작업 브랜치: `feat/bankan-website-design`. **8단계 점검과 사용자 승인 전에는 `main`에 병합하거나 push하지 않는다.** `main`은 운영본이다.
+Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브랜드 디자인으로 전면 개편해 2026-12-23에 운영 배포했다.
+- `main`에 병합하면 Vercel이 운영에 배포한다. 작업은 `main`에서 새 브랜치를 만들어 하고, 병합과 배포는 사용자가 요청할 때만 한다.
 - 개편 전 소스: 로컬 태그 `pre-bankan-redesign`. `git show pre-bankan-redesign:<경로>`로 읽는다.
-- 단계: 0 초기화 → 1 완성 모습 → 2 현황 → 3 색·글자·간격 → 4 Hero → 5 나머지 화면 → 6 문구 → 7 모션 → 8 점검. 진행 기록은 `docs/history.md`(로컬 전용)에 남긴다.
+- 결정과 변경 기록은 `docs/history.md`(로컬 전용)에 남긴다.
 
 ## 개발 명령어
 `npm run dev` / `npm run build` / `npm start` / `npm run lint`. CI(`.github/workflows/ci.yml`)는 lint → build를 돌린다.
@@ -49,15 +49,15 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - OG 이미지에 한글을 쓰면 글꼴을 직접 넘긴다(`pretendard` 패키지의 otf). 빠지면 macOS에서는 멀쩡해 보여도 리눅스 빌드에서 깨진다.
 - 라우트를 지운 뒤 타입 검사가 옛 경로를 찾으면 `.next/dev`를 지우고 다시 빌드한다.
 
-## main 병합 전 확인
-- [x] `siteUrl` 3단 폴백, 루트·상세 canonical, Search Console 인증값, JSON-LD
-- [x] sitemap, robots, OG 이미지, 404, 에러 화면, 파비콘
-- [x] 기존 URL `/projects/stackd`, `/projects/scored`, `/qr`
-- [x] `src/data/profile.ts`의 `email` 입력. 비어 있으면 Contact의 이메일 복사 버튼이 나오지 않는다
+## 바꿀 때 깨지면 안 되는 것
+- `siteUrl` 3단 폴백, 루트·상세 canonical, Search Console 인증값, JSON-LD
+- sitemap, robots, OG 이미지, 404, 에러 화면, 파비콘
+- 기존 URL `/projects/stackd`, `/projects/scored`, `/qr`
+- `src/data/profile.ts`의 `email` 입력. 비어 있으면 Contact의 이메일 복사 버튼이 나오지 않는다
 
 ## 구조
 - `src/data/` 글과 수치(`profile.ts` 브랜드 문안과 링크, `projects.ts` 사례). `src/components/` 화면 조각. `src/lib/site.ts` 사이트 주소와 공통 메타데이터.
-- 상세 본문의 장은 `projects.ts`의 `CHAPTERS`가 정한다. 수치를 고치면 태그의 원본과 대조한다.
+- 상세 본문의 장은 `projects.ts`의 `CHAPTERS`가 정한다. 시스템 아키텍처 구성도는 `architecture` 값을 `Architecture.tsx`가 "발견과 판단" 뒤에 그린다. 수치를 고치면 태그의 원본과 대조한다.
 - 수치에는 측정 기준과 한계를 함께 적는다. 판정 기록의 원본은 `stackd/docs/kill-criteria-verdict.md`와 `scored/docs/PLAN.md`다.
 - **2026-12-28 Stackd 2.0 판정 뒤** `projects.ts`의 "진행 중인 2.0" 항목과 `status`를 고친다.
 - `opengraph-image.tsx`는 CSS 변수를 못 읽어 토큰 색을 옮겨 적었다. 토큰이 바뀌면 함께 고친다.
