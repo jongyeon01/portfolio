@@ -1,0 +1,285 @@
+/* A4 지면. 화면 토큰은 폭에 따라 글자 크기가 바뀌므로 크기는 여기서 고정하고 색과 글꼴만 토큰을 쓴다 */
+@page {
+  size: 210mm 297mm;
+  margin: 48px 56px 64px;
+  background: #f7f6f2;
+
+  @bottom-left {
+    content: "김종연 포트폴리오";
+    color: #68645f;
+    font: 11px "Pretendard Variable";
+  }
+
+  @bottom-right {
+    content: counter(page);
+    color: #68645f;
+    font: 11px "Pretendard Variable";
+  }
+}
+
+@page stackd {
+  @bottom-left {
+    content: "김종연 포트폴리오 · Stackd";
+  }
+}
+
+@page scored {
+  @bottom-left {
+    content: "김종연 포트폴리오 · Scored";
+  }
+}
+
+@page :first {
+  margin-bottom: 36px;
+
+  @bottom-left {
+    content: none;
+  }
+
+  @bottom-right {
+    content: none;
+  }
+}
+
+body:has(.print-doc) > :is(header, footer, a) {
+  display: none;
+}
+
+.print-doc {
+  max-width: 682px;
+  margin-inline: auto;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  print-color-adjust: exact;
+
+  h1,
+  h2,
+  h3,
+  .value,
+  .slogan,
+  .summary,
+  .cover-title,
+  dd,
+  a {
+    color: var(--color-text);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    break-after: avoid;
+  }
+
+  h1 {
+    font-size: 60px;
+    line-height: 1.05;
+    letter-spacing: -0.065em;
+  }
+
+  h2 {
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+
+  h3 {
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  p {
+    orphans: 2;
+    widows: 2;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 3px;
+  }
+
+  .accent {
+    color: var(--color-accent);
+  }
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  .small,
+  figcaption {
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .cover {
+    display: flex;
+    flex-direction: column;
+    height: 1030px;
+    break-after: page;
+
+    > img {
+      width: 100%;
+      height: 560px;
+      margin-bottom: 8px;
+      object-fit: cover;
+    }
+  }
+
+  .cover-logo {
+    width: 132px;
+    color: var(--color-text);
+  }
+
+  .cover-title {
+    margin-block: 60px 24px;
+    font-size: 92px;
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.06em;
+  }
+
+  .cover-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  .slogan {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.03em;
+  }
+
+  .cover-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .case,
+  .closing {
+    break-before: page;
+  }
+
+  .case-stackd {
+    page: stackd;
+  }
+
+  .case-scored {
+    page: scored;
+  }
+
+  .case-head {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 28px;
+    margin-bottom: 20px;
+
+    > div:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  .case-visual {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding-left: 26px;
+    border-left: 2px solid var(--color-accent);
+  }
+
+  .metric {
+    padding-block: 12px;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .value {
+    margin-block: 4px;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 156px 1fr;
+    padding-bottom: 18px;
+
+    /* .row에 선을 그으면 내용이 다음 쪽으로 넘어갈 때 선만 앞 쪽에 남는다 */
+    > h2,
+    > .row-body > :first-child {
+      padding-top: 16px;
+      border-top: 1px solid var(--color-line);
+    }
+  }
+
+  .block {
+    break-inside: avoid;
+
+    + .block {
+      margin-top: 14px;
+    }
+  }
+
+  /* 구성도는 화면용 크기로 그려져 있어 비율을 지켜 줄인다.
+     컨테이너 쿼리를 쓰는 요소에는 break-inside: avoid가 듣지 않아 inline-block으로 쪽 사이에서 잘리지 않게 한다 */
+  .diagram > figure {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    color: var(--color-text);
+    zoom: 0.72;
+  }
+
+  .shots {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+
+    img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 220px;
+      border: 1px solid var(--color-line);
+    }
+  }
+
+  figcaption {
+    margin-top: 6px;
+  }
+
+  .stack > div {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    align-items: baseline;
+    padding-block: 2px;
+  }
+
+  .closing h1 {
+    margin-bottom: 32px;
+    font-size: 40px;
+    line-height: 1.25;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+  }
+}

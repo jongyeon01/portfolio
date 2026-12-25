@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Close, Menu } from "./icons";
+import { Close, Download, Menu } from "./icons";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
@@ -97,8 +97,19 @@ export default function Header() {
                 ))}
               </ul>
             </nav>
-            <div className="max-md:mt-6">
+            {/* 음수 여백은 아이콘 획을 바깥 여백선에 맞춘다 */}
+            <div className="flex max-md:mt-6 max-md:-ml-3 md:-mr-3">
               <ThemeToggle />
+              {/* 파일은 npm run pdf가 만든다 */}
+              <a
+                href="/portfolio.pdf"
+                download="김종연_포트폴리오.pdf"
+                aria-label="포트폴리오 PDF 내려받기"
+                title="PDF 내려받기"
+                className="grid size-11 place-items-center hover:text-accent motion-safe:transition motion-safe:active:scale-(--bankan-motion-press-scale)"
+              >
+                <Download className="size-5" />
+              </a>
             </div>
           </div>
         </div>
