@@ -17,18 +17,6 @@
   }
 }
 
-@page stackd {
-  @bottom-left {
-    content: "김종연 포트폴리오 · Stackd";
-  }
-}
-
-@page scored {
-  @bottom-left {
-    content: "김종연 포트폴리오 · Scored";
-  }
-}
-
 @page :first {
   margin-bottom: 36px;
 
@@ -166,17 +154,13 @@ body:has(.print-doc) > :is(header, footer, a) {
     border-top: 1px solid var(--color-line);
   }
 
-  .case,
+  /* 빈 자리가 남지 않게 사례는 새 쪽에서 시작하지 않고 이어 붙인다 */
+  .case + .case {
+    margin-top: 28px;
+  }
+
   .closing {
     break-before: page;
-  }
-
-  .case-stackd {
-    page: stackd;
-  }
-
-  .case-scored {
-    page: scored;
   }
 
   .case-head {
@@ -184,6 +168,7 @@ body:has(.print-doc) > :is(header, footer, a) {
     grid-template-columns: 250px 1fr;
     gap: 28px;
     margin-bottom: 20px;
+    break-inside: avoid;
 
     > div:first-child {
       display: flex;
@@ -226,11 +211,31 @@ body:has(.print-doc) > :is(header, footer, a) {
     }
   }
 
+  .block + .block {
+    margin-top: 14px;
+  }
+
   .block {
     break-inside: avoid;
+  }
 
-    + .block {
-      margin-top: 14px;
+  /* 장의 첫 항목에는 break-inside: avoid가 듣지 않아 제목만 앞 쪽에 남는다. inline-block은 나뉘지 않는다 */
+  .row-body > .block:first-child:not(:has(.shots), .principles) {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+  }
+
+  /* 이미지가 한 장이면 글 옆에 두어 쪽 끝에 남는 자리를 줄인다 */
+  .block:has(figure:only-child):not(.diagram) {
+    display: grid;
+    grid-template-columns: 1fr 230px;
+    grid-template-rows: auto 1fr;
+    column-gap: 20px;
+
+    > .shots {
+      grid-area: 1 / 2 / span 2;
+      margin-top: 4px;
     }
   }
 

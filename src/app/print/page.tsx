@@ -35,7 +35,7 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 
 function Case({ project }: { project: Project }) {
   return (
-    <article className={`case case-${project.slug}`}>
+    <article className="case">
       <header className="case-head">
         <div>
           <p className="meta">Product Case Study</p>
