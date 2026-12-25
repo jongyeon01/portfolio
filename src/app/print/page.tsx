@@ -33,6 +33,25 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** 이미지가 한 장인 항목이 이어지면 마지막 항목 아래에 나란히 모은다. 지면에서 크게 보이면서 쪽수가 늘지 않는다 */
+function gatherShots(blocks: Project["chapters"]["solution"]) {
+  let held: NonNullable<(typeof blocks)[number]["images"]> = [];
+  return blocks.map((block, i) => {
+    const shots = [
+      ...held,
+      // 글과 떨어지므로 설명이 없으면 항목 제목으로 구분한다
+      ...(block.images ?? []).map((image) => ({
+        ...image,
+        caption: image.caption ?? block.heading,
+      })),
+    ];
+    const joinsNext =
+      block.images?.length === 1 && blocks[i + 1]?.images?.length === 1;
+    held = joinsNext ? shots : [];
+    return { ...block, shots: joinsNext ? [] : shots };
+  });
+}
+
 function Case({ project }: { project: Project }) {
   return (
     <article className="case">
@@ -78,13 +97,13 @@ function Case({ project }: { project: Project }) {
       {CHAPTERS.map(({ key, title }) => (
         <Fragment key={key}>
           <Row title={title}>
-            {project.chapters[key].map(({ heading, text, images }) => (
+            {gatherShots(project.chapters[key]).map(({ heading, text, shots }) => (
               <div key={text} className="block">
                 {heading && <h3>{heading}</h3>}
                 <p>{text}</p>
-                {images && (
+                {shots.length > 0 && (
                   <div className="shots">
-                    {images.map(({ src, alt, caption }) => (
+                    {shots.map(({ src, alt, caption }) => (
                       <figure key={src.src}>
                         <Image src={src} alt={alt} loading="eager" unoptimized />
                         {caption && <figcaption>{caption}</figcaption>}

@@ -229,7 +229,7 @@ body:has(.print-doc) > :is(header, footer, a) {
   /* 이미지가 한 장이면 글 옆에 두어 쪽 끝에 남는 자리를 줄인다 */
   .block:has(figure:only-child):not(.diagram) {
     display: grid;
-    grid-template-columns: 1fr 230px;
+    grid-template-columns: 1fr 320px;
     grid-template-rows: auto 1fr;
     column-gap: 20px;
 
@@ -258,8 +258,18 @@ body:has(.print-doc) > :is(header, footer, a) {
       width: auto;
       max-width: 100%;
       height: auto;
-      max-height: 220px;
       border: 1px solid var(--color-line);
+    }
+
+    /* 두 장은 왼쪽 제목 칸까지 넓힌다. 높이를 더 키우면 본문 폭을 넘어 쪽 전체가 축소된다 */
+    &:has(figure + figure) {
+      justify-content: space-between;
+      width: 682px;
+      margin-left: -156px;
+
+      img {
+        height: 302px;
+      }
     }
   }
 
