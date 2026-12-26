@@ -61,8 +61,10 @@ export const projects: Project[] = [
     title: "Stackd",
     summary:
       "코딩 에이전트로 일하는 방식을 카드 한 장으로 만들어 공유하고, 다른 개발자의 예시를 찾아보는 서비스입니다.",
-    period: "2026.08.12 – 2026.09.10",
-    role: "1인 프로젝트",
+    // 좁은 칸에서도 " · " 뒤에서만 줄이 바뀌게 한다. – 뒤는 NBSP만으로 막히지 않아 \u2060을 더한다
+    period:
+      "2026.08\u00A0–\u2060\u00A02026.09\u00A0개발 · 2026.10\u00A0–\u2060\u00A0현재\u00A0운영",
+    role: "1인\u00A0프로젝트",
     status: "서비스 운영 중, 2.0 검증 중",
     thumbnail: {
       src: stackdThumbnail,
