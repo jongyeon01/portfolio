@@ -33,7 +33,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 모션은 BDR-20261217-MOTION의 값만 CSS로 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다. 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요).
 - 주요 조작 영역은 44px 이상으로 한다.
 - 768px 미만 헤더는 로고와 햄버거 버튼만 둔다. 메뉴와 테마 버튼은 `Header.tsx`의 `#site-menu` 하나를 CSS로 배치만 바꿔 쓴다.
-- Hero 사진은 CSS 배경이고 테마 2 × 화면 폭 3(768, 1329에서 바뀜) = 6장이다. 사진마다 인물 위치를 글과 겹치지 않게 맞췄으므로 **제목 문구·크기·Hero 높이를 바꾸면 375~3840px에서 겹침을 다시 본다.** 폭 구간을 바꾸면 `Hero.module.css`와 `Hero.tsx`의 미리 받기 스크립트를 함께 고친다. 사진 원본과 만드는 스크립트는 `~/Downloads/hero-bg/`에 있다.
+- Hero 사진은 CSS 배경이고 테마 2 × 화면 폭 3(768, 1329에서 바뀜) = 6장이다. 사진마다 인물 위치를 글과 겹치지 않게 맞췄으므로 **제목 문구·크기·Hero 높이를 바꾸면 375~3840px에서 겹침을 다시 본다.** 폭 구간을 바꾸면 `Hero.module.css`와 `Hero.tsx`의 `PRELOADS`를 함께 고친다. 사진을 만드는 스크립트와 결과물은 `~/Downloads/hero-bg/`, 원본(흐린·선명 사진)은 `~/Downloads/hero-{light,dark}-{blur,sharp}.webp`다.
 - Hero 제목은 1329px부터 상한 없이 `max(128px, 8.9vw)`다. 규격 문서의 240px 상한은 쓰지 않는다(2026-12-23 소유자 결정).
 
 ## 검증

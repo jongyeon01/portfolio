@@ -32,7 +32,7 @@ export default function Hero() {
       media: `${width} and (prefers-color-scheme: dark)`,
     });
   }
-  // 인물 사진은 CSS 배경이다. 테마와 화면 폭에 맞는 한 장만 내려받게 하려는 선택이다
+  // 인물 사진은 CSS 배경이다. 테마와 화면 폭에 맞는 사진만 쓰게 하려는 선택이다
   return (
     <section aria-labelledby="hero-title" className={`wrap ${styles.hero}`}>
       <div className={styles.stage}>
