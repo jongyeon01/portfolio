@@ -150,9 +150,9 @@ export default function PrintPage() {
       <section className="cover">
         <Logo className="cover-logo" />
         <p lang="en" className="cover-title">
-          From friction
+          From problem
           <br />
-          to form.
+          to product.
         </p>
         <Image
           src={heroImage}

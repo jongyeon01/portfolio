@@ -13,8 +13,8 @@ export default function Hero() {
         </p>
         {/* 두 줄이 블록이라 공백이 없으면 검색엔진과 스크린리더가 붙여 읽는다 */}
         <h1 id="hero-title" lang="en" className={styles.title}>
-          <span>From friction</span>{" "}
-          <span className={`${styles.second} ${styles.crossing}`}>to form.</span>
+          <span>From problem</span>{" "}
+          <span className={`${styles.second} ${styles.crossing}`}>to product.</span>
         </h1>
         <figure className={styles.figure}>
           <div className={styles.photo}>
