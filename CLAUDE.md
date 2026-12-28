@@ -18,7 +18,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 3. 태그 `brand-process-archive`의 `reviews/application/website-final-design/source/site/` — SOMA 시절 자료라 배치 수치만 참고한다. 로고는 현재 `assets/logo/`만 쓴다.
 
 확정 사항
-- Home: Header → Hero(The Crossing) → Selected work → About → Principles → Contact → Footer. 메뉴는 Work, About, Contact.
+- Home: Header → Hero(인물 사진 배경, BDR-20261228-HERO-PORTRAIT) → Selected work → About → Principles → Contact → Footer. 메뉴는 Work, About, Contact.
 - Journal은 이번 범위에서 제외한다. Velog 링크는 Contact에 둔다.
 - `docs/website/previews/` 그림 속 문구와 수치는 쓰지 않는다. 사실과 수치는 태그의 `src/data/`에서 확인한 값만 쓰고, 새 문안은 사용자 확인을 받는다.
 
@@ -33,8 +33,8 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 모션은 BDR-20261217-MOTION의 값만 CSS로 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다. 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요).
 - 주요 조작 영역은 44px 이상으로 한다.
 - 768px 미만 헤더는 로고와 햄버거 버튼만 둔다. 메뉴와 테마 버튼은 `Header.tsx`의 `#site-menu` 하나를 CSS로 배치만 바꿔 쓴다.
-- Hero의 `--split`(제목 색이 바뀌는 지점)은 사진의 왼쪽 끝과 같은 값이다. 열 배치를 바꾸면 함께 고친다(`Hero.module.css`).
-- Hero 제목은 1329px부터 상한 없이 `max(128px, 8.9vw)`다. 규격 문서의 240px 상한은 초광폭에서 교차를 깨뜨려 쓰지 않는다(2026-12-23 소유자 결정).
+- Hero 사진은 CSS 배경이고 테마 2 × 화면 폭 3(768, 1329에서 바뀜) = 6장이다. 사진마다 인물 위치를 글과 겹치지 않게 맞췄으므로 **제목 문구·크기·Hero 높이를 바꾸면 375~3840px에서 겹침을 다시 본다.** 폭 구간을 바꾸면 `Hero.module.css`와 `Hero.tsx`의 미리 받기 스크립트를 함께 고친다. 사진 원본과 만드는 스크립트는 `~/Downloads/hero-bg/`에 있다.
+- Hero 제목은 1329px부터 상한 없이 `max(128px, 8.9vw)`다. 규격 문서의 240px 상한은 쓰지 않는다(2026-12-23 소유자 결정).
 
 ## 검증
 - 시각 변경은 수치 측정과 **스크린샷을 직접 여는 확인**을 모두 한다. 숫자만 보고 통과로 보고하지 않는다.

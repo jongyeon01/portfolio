@@ -1,12 +1,40 @@
-import Image from "next/image";
-import bridge from "@/assets/hero-bridge.webp";
+import { preload } from "react-dom";
+import desktopDark from "@/assets/hero-desktop-dark.webp";
+import desktopLight from "@/assets/hero-desktop-light.webp";
+import mobileDark from "@/assets/hero-mobile-dark.webp";
+import mobileLight from "@/assets/hero-mobile-light.webp";
+import tabletDark from "@/assets/hero-tablet-dark.webp";
+import tabletLight from "@/assets/hero-tablet-light.webp";
 import { profile } from "@/data/profile";
 import EditorialLink from "./EditorialLink";
 import styles from "./Hero.module.css";
 
+// CSS 배경 사진은 CSS를 읽은 뒤에야 요청돼 느린 회선에서 LCP가 0.8초 → 4초로 늘었다.
+// HTML의 <link rel="preload">로 바로 받게 한다. 테마는 스크립트가 정해 미리 알 수 없으므로
+// 시스템 설정(prefers-color-scheme)으로 고른다. 저장한 테마가 시스템과 다르면 사진을
+// 한 장 더 받는다. 폭 구간은 Hero.module.css와 같아야 한다
+const PRELOADS = [
+  [mobileLight, mobileDark, "(width < 768px)"],
+  [tabletLight, tabletDark, "(768px <= width < 1329px)"],
+  [desktopLight, desktopDark, "(width >= 1329px)"],
+] as const;
+
 export default function Hero() {
+  for (const [light, dark, width] of PRELOADS) {
+    preload(light.src, {
+      as: "image",
+      fetchPriority: "high",
+      media: `${width} and (prefers-color-scheme: light)`,
+    });
+    preload(dark.src, {
+      as: "image",
+      fetchPriority: "high",
+      media: `${width} and (prefers-color-scheme: dark)`,
+    });
+  }
+  // 인물 사진은 CSS 배경이다. 테마와 화면 폭에 맞는 한 장만 내려받게 하려는 선택이다
   return (
-    <section aria-labelledby="hero-title" className="wrap">
+    <section aria-labelledby="hero-title" className={`wrap ${styles.hero}`}>
       <div className={styles.stage}>
         <p className={`${styles.identity} font-medium text-text-muted`}>
           {profile.name} · {profile.role}
@@ -14,25 +42,8 @@ export default function Hero() {
         {/* 두 줄이 블록이라 공백이 없으면 검색엔진과 스크린리더가 붙여 읽는다 */}
         <h1 id="hero-title" lang="en" className={styles.title}>
           <span>From problem</span>{" "}
-          <span className={`${styles.second} ${styles.crossing}`}>to product.</span>
+          <span className={styles.second}>to product.</span>
         </h1>
-        <figure className={styles.figure}>
-          <div className={styles.photo}>
-            {/* 세로로 긴 틀에 가로 사진을 채워 틀보다 넓게 그려진다. sizes는 그 폭이다 */}
-            <Image
-              src={bridge}
-              alt="두 돌 블록 사이의 틈을 투명한 주황색 판이 다리처럼 잇는 모습"
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes="(min-width: 1329px) 72vw, (min-width: 768px) 95vw, 130vw"
-              className="object-cover"
-            />
-          </div>
-          <figcaption className="mt-2 text-caption text-text-muted">
-            개념 이미지 · AI 생성
-          </figcaption>
-        </figure>
         <div className={styles.copy}>
           <p className={styles.slogan}>
             {profile.slogan[0]}
