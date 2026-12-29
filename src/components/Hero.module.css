@@ -1,32 +1,43 @@
 /* 인물 사진이 Hero 전체의 배경이다(BDR-20261228-HERO-PORTRAIT).
    사진은 흐린 배경에 선명한 창과 테두리를 그려 넣은 한 장이고, 배경색은 토큰과 같다.
    화면 폭마다 인물 위치를 맞춘 사진이 따로 있어 제목·문구와 겹치지 않는다.
-   - 768px 미만: 글이 폭을 다 써서 사진을 글 아래 400px 띠로 둔다
+   - 768px 미만: 글 아래 남은 높이를 사진 띠(.band)가 채운다
    - 768~1328px: 인물이 오른쪽 아래, Hero 높이의 약 58%
    - 1329px 이상: 사진이 Hero 전체를 채운다
-   제목 폭이나 Hero 높이를 바꾸면 사진의 인물 위치도 다시 확인한다 */
-.hero {
-  padding-bottom: 400px;
-  background-image: url("../assets/hero-mobile-light.webp");
-  background-repeat: no-repeat;
-  background-position: right bottom;
-  background-size: auto 400px;
-}
 
-:global([data-theme="dark"]) .hero {
-  background-image: url("../assets/hero-mobile-dark.webp");
+   Hero는 어느 화면에서도 첫 화면 한 장(--fold)에 담긴다. 제목 크기와 여백이 화면 높이(svh)에도
+   맞춰 줄어들고, 사진은 Hero 높이를 따라간다. 화면이 극단적으로 낮으면 글 높이가 우선한다.
+   제목 문구나 크기 식을 바꾸면 375~3840px, 낮은 화면(예: 1280×720)에서 다시 확인한다 */
+.hero {
+  /* 81px은 헤더 높이(min-h-20 + 선 1px) */
+  --fold: calc(100svh - 81px);
+  display: flex;
+  flex-direction: column;
+  min-height: var(--fold);
 }
 
 .stage {
-  --headline: clamp(34px, 12.5vw, 58px);
+  --headline: clamp(28px, min(12.5vw, 6.2svh), 58px);
   --second: calc(var(--headline) * 1.27);
   display: flex;
   flex-direction: column;
-  padding-block: 56px 32px;
+  padding-block: clamp(20px, 5svh, 56px) clamp(12px, 2.5svh, 32px);
+}
+
+.band {
+  flex: 1;
+  /* 낮은 휴대폰에서도 얼굴이 알아볼 만큼은 남긴다. 그보다 낮으면 Hero가 화면을 조금 넘는다 */
+  min-height: 120px;
+  background: url("../assets/hero-mobile-light.webp") right bottom / auto 100%
+    no-repeat;
+}
+
+:global([data-theme="dark"]) .band {
+  background-image: url("../assets/hero-mobile-dark.webp");
 }
 
 .identity {
-  margin-bottom: 30px;
+  margin-bottom: clamp(12px, 3svh, 30px);
 }
 
 .title {
@@ -46,7 +57,7 @@
 }
 
 .copy {
-  padding: 32px 0 0 16px;
+  padding: clamp(12px, 3svh, 32px) 0 0 16px;
 }
 
 .slogan {
@@ -57,6 +68,14 @@
   letter-spacing: -0.025em;
 }
 
+/* 모바일은 사진 띠 위쪽 빈 배경에 겹쳐 둔다. 줄을 따로 차지하면 낮은 화면에서 Hero가 넘친다 */
+.credit {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  margin-bottom: -24px;
+}
+
 @media (width < 360px) {
   .title {
     white-space: normal;
@@ -65,23 +84,29 @@
 
 @media (width >= 768px) {
   .hero {
-    padding-bottom: 0;
-    background-image: url("../assets/hero-tablet-light.webp");
-    background-size: auto 100%;
+    /* 세로로 긴 태블릿에서 사진이 화면 높이만큼 커지면 얼굴이 소개 문구 뒤로 들어온다.
+       높이를 폭의 94%(예전 768px 화면의 720px 비율)까지로 묶는다 */
+    background: url("../assets/hero-tablet-light.webp") right bottom / auto
+      min(100%, 94vw) no-repeat;
   }
 
   :global([data-theme="dark"]) .hero {
     background-image: url("../assets/hero-tablet-dark.webp");
   }
 
+  .band {
+    display: none;
+  }
+
   .stage {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(var(--bankan-grid-columns), minmax(0, 1fr));
-    grid-template-rows: 56px auto 1fr;
-    gap: var(--bankan-grid-gutter);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--bankan-grid-gutter);
+    row-gap: clamp(12px, 2.5svh, 24px);
     align-items: start;
-    min-height: 720px;
-    padding-block: 56px 80px;
+    padding-block: clamp(24px, 6svh, 64px) clamp(24px, 8svh, 96px);
   }
 
   .identity {
@@ -89,9 +114,10 @@
     margin: 0;
   }
 
+  /* 폭 기준 크기와 높이 기준 크기 중 작은 쪽. 36svh − 171px은 제목을 뺀 글·여백 높이를 덜어 낸 값이다 */
   .title {
     grid-area: 2 / 1 / auto / -1;
-    font-size: clamp(65px, 9.1vw, 92px);
+    font-size: clamp(40px, min(9.1vw, calc(36svh - 171px)), 92px);
     line-height: 1.03;
   }
 
@@ -99,10 +125,17 @@
     font-size: 1.18em;
   }
 
+  /* 이름 줄과 같은 높이의 오른쪽 끝. 사진의 빈 배경 위다 */
+  .credit {
+    grid-area: 1 / 5 / auto / -1;
+    justify-self: end;
+    margin: 0;
+  }
+
   .copy {
     grid-area: 3 / 1 / auto / span 3;
     align-self: end;
-    padding: 32px 0 0;
+    padding: clamp(8px, 2svh, 32px) 0 0;
   }
 
   .slogan {
@@ -111,42 +144,37 @@
 }
 
 @media (width >= 1024px) {
-  .stage {
-    grid-template-rows: 64px auto 1fr;
-    min-height: clamp(760px, 61vw, 880px);
-    padding-block: 64px 96px;
-  }
-
   .identity {
     grid-column: 1 / span 5;
   }
 
+  .credit {
+    grid-column: 9 / -1;
+  }
+
   .title {
-    font-size: clamp(77px, 8.9vw, 128px);
+    font-size: clamp(40px, min(8.9vw, calc(36svh - 171px)), 128px);
   }
 
   .copy {
     grid-column: 1 / span 4;
-    padding-bottom: 32px;
   }
 }
 
 @media (width >= 1329px) {
   .hero {
     background-image: url("../assets/hero-desktop-light.webp");
+    background-size: auto 100%;
   }
 
   :global([data-theme="dark"]) .hero {
     background-image: url("../assets/hero-desktop-dark.webp");
   }
 
-  .stage {
-    min-height: calc(clamp(680px, 43vw, 1100px) + 200px);
-  }
-
   .title {
-    /* 규격의 상한 240px을 두지 않는다(2026-12-23 소유자 결정) */
-    font-size: max(128px, 8.9vw);
+    /* 폭 기준은 상한 없는 max(128px, 8.9vw)(2026-12-23 소유자 결정), 화면 높이가 낮으면 그보다 줄인다
+       (2026-12-29 소유자 결정: 어느 화면에서도 한 화면에 담기) */
+    font-size: max(40px, min(max(128px, 8.9vw), calc(36svh - 171px)));
   }
 }
 
