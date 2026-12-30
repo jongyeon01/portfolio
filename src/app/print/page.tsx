@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
-import heroImage from "@/assets/hero-bridge.webp";
+import heroImage from "@/assets/hero-print.webp";
 import Architecture from "@/components/Architecture";
 import Logo from "@/components/Logo";
 import { about, contact, links, principles, profile } from "@/data/profile";
@@ -156,11 +156,11 @@ export default function PrintPage() {
         </p>
         <Image
           src={heroImage}
-          alt="두 돌 블록 사이를 잇는 투명한 오렌지색 다리"
+          alt="안경을 쓰고 검은 터틀넥에 회색 재킷을 입은 김종연의 정면 사진"
           loading="eager"
           unoptimized
         />
-        <p className="small">개념 이미지 · AI 생성</p>
+        <p className="small">AI 보정 이미지</p>
         <div className="cover-intro">
           <p className="slogan">
             {profile.slogan[0]}
