@@ -54,9 +54,9 @@ export default function Project() {
                   <div className="mt-4 flex flex-wrap gap-4">
                     <EditorialLink
                       href={`/projects/${project.slug}`}
-                      label={`${project.title} 사례 보기`}
+                      label={`${project.title} 상세 보기`}
                     >
-                      사례 보기
+                      상세 보기
                     </EditorialLink>
                     <EditorialLink
                       href={project.repositoryUrl}
