@@ -34,7 +34,7 @@ export default function Hero() {
   }
   // 인물 사진은 CSS 배경이다. 테마와 화면 폭에 맞는 사진만 쓰게 하려는 선택이다
   return (
-    <section aria-labelledby="hero-title" className={`wrap ${styles.hero}`}>
+    <section aria-labelledby="hero-title" className={`fit-screen wrap ${styles.hero}`}>
       <div className={styles.stage}>
         <p className={`${styles.identity} font-medium text-text-muted`}>
           {profile.name} · {profile.role}

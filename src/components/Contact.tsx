@@ -22,7 +22,7 @@ export default function Contact() {
           )}
           <h2
             id="contact-title"
-            className="text-[clamp(46px,12vw,68px)] leading-[1.14] font-semibold tracking-[-0.07em] md:text-[clamp(48px,7vw,100px)]"
+            className="text-[clamp(46px,12vw,68px)] leading-[1.14] font-semibold tracking-[-0.07em] md:text-[clamp(48px,7vw,calc(100*var(--web-unit)))]"
           >
             {contact.heading[0]}
             <br />

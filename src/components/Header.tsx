@@ -49,7 +49,7 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header ref={header} className="relative z-10 border-b border-line">
+    <header ref={header} className="fit-screen relative z-10 border-b border-line">
       <div className="wrap flex min-h-20 items-center justify-between gap-x-6 py-4">
         <Link
           href="/"

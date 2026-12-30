@@ -24,7 +24,7 @@ export default function Metrics({
             className="flex min-w-0 flex-col justify-between not-first:border-l not-first:border-line not-first:pl-4 not-last:pr-3"
           >
             <dt className="text-caption text-text-muted">{label}</dt>
-            <dd className="mt-2 text-[clamp(30px,3vw,40px)] leading-[1.3] font-semibold tracking-[-0.05em]">
+            <dd className="mt-2 text-[clamp(30px,3vw,calc(40*var(--web-unit)))] leading-[1.3] font-semibold tracking-[-0.05em]">
               {value.split(" → ").map((part, i) => (
                 <Fragment key={part}>
                   {i > 0 && (

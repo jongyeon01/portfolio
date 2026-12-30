@@ -37,7 +37,7 @@ export default function Project() {
                   <SignalLine
                     className={flipped ? "left-0 lg:right-0 lg:left-auto" : "left-0"}
                   />
-                  <h3 className="mb-4 text-[44px] leading-[1.08] font-semibold tracking-[-0.055em] md:text-[clamp(40px,4.6vw,66px)]">
+                  <h3 className="mb-4 text-[44px] leading-[1.08] font-semibold tracking-[-0.055em] md:text-[clamp(40px,4.6vw,calc(66*var(--web-unit)))]">
                     {project.title}
                     <span aria-hidden className="text-accent">
                       .

@@ -50,9 +50,9 @@ export async function generateMetadata({
 const chapterRow =
   "site-grid items-start gap-y-4 border-b border-line py-8 md:py-12";
 const chapterTitle =
-  "col-span-full border-l border-line pl-4 text-[25px] leading-[1.3] font-semibold tracking-[-0.04em] md:col-span-3 md:text-[clamp(24px,3vw,36px)] lg:col-span-4";
+  "col-span-full border-l border-line pl-4 text-[25px] leading-[1.3] font-semibold tracking-[-0.04em] md:col-span-3 md:text-[clamp(24px,3vw,calc(36*var(--web-unit)))] lg:col-span-4";
 const chapterBody =
-  "col-span-full grid max-w-[720px] gap-10 md:col-span-5 lg:col-span-8";
+  "col-span-full grid max-w-[calc(720*var(--web-unit))] gap-10 md:col-span-5 lg:col-span-8";
 
 /** B. The Fold — 왼쪽 제목과 오른쪽 이미지·근거를 오렌지 선으로 나눈다 */
 export default async function ProjectPage({
@@ -80,7 +80,7 @@ export default async function ProjectPage({
             <p lang="en" className="font-mono text-caption text-text-muted">
               Product Case Study
             </p>
-            <h1 className="mt-5 mb-6 text-[clamp(64px,17vw,90px)] leading-[1.04] font-semibold tracking-[-0.075em] md:text-[clamp(46px,6.4vw,76px)] lg:text-[clamp(56px,7.6vw,110px)]">
+            <h1 className="mt-5 mb-6 text-[clamp(64px,17vw,90px)] leading-[1.04] font-semibold tracking-[-0.075em] md:text-[clamp(46px,6.4vw,76px)] lg:text-[clamp(56px,7.6vw,calc(110*var(--web-unit)))]">
               {project.title}
               <span aria-hidden className="text-accent">
                 .
@@ -150,7 +150,7 @@ export default async function ProjectPage({
                         <Image
                           src={src}
                           alt={alt}
-                          sizes="(min-width: 768px) 720px, 100vw"
+                          sizes="(min-width: 1440px) 50vw, (min-width: 768px) 720px, 100vw"
                           className="h-auto w-full border border-line"
                         />
                         {caption && (
