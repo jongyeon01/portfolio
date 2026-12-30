@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * 이미지와 글 사이의 오렌지 경계선. 부모가 relative여야 한다.
- * 움직임은 CSS(.signal-line, .reveal-*)에 있고, 여기서는 화면 밖에 있던 것이 들어올 때 한 번 재생되게만 한다.
- * 함께 재생할 범위는 가장 가까운 data-reveal 요소이고, 없으면 부모다.
+ * 움직임은 CSS(.signal-line, .reveal-step)에 있고, 여기서는 화면 밖에 있던 것이 들어올 때 한 번 재생되게만 한다.
+ * 부모 안의 전후 수치도 함께 재생한다.
  * JS가 없거나 동작 줄이기 설정이면 완성된 모습이 그대로 보인다.
  */
 export default function SignalLine({ className = "" }: { className?: string }) {
@@ -13,7 +13,7 @@ export default function SignalLine({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const line = ref.current;
-    const area = line?.closest("[data-reveal]") ?? line?.parentElement;
+    const area = line?.parentElement;
     if (!area) return;
     // 링크 hover 같은 transition은 빼고 keyframes 애니메이션만 고른다
     const animations = area

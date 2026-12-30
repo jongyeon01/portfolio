@@ -121,7 +121,7 @@ export default async function ProjectPage({
             loading="eager"
             fetchPriority="high"
             sizes="(min-width: 1024px) 66vw, (min-width: 768px) 62vw, 100vw"
-            className="reveal-image h-auto w-full"
+            className="h-auto w-full"
           />
           <div>
             <h2 className="mb-6 font-semibold">핵심 성과</h2>

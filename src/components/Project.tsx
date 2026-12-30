@@ -19,7 +19,6 @@ export default function Project() {
             return (
               <article
                 key={project.slug}
-                data-reveal
                 className="site-grid items-center gap-y-6"
               >
                 <Image

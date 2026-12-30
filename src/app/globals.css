@@ -13,7 +13,6 @@
   --web-line: #d8d3cb;
   /* 섹션 모션의 길이. 브랜드 토큰(최대 600ms)으로는 빠르게 느껴져 웹에서만 늘린다(2026-12-30 소유자 결정) */
   --web-motion-title: 900ms;
-  --web-motion-image: 1000ms;
   --web-motion-detail: 500ms;
 }
 
@@ -109,13 +108,7 @@
       var(--bankan-ease-standard) both;
   }
 
-  /* 선 → 이미지 → 전후 수치 순서. 이미지를 완전히 가린 채 시작하므로 lazy 이미지에는 쓰지 않는다.
-     브라우저가 안 보이는 이미지로 보고 재생이 끝난 뒤에야 받아 튀어나온다 */
-  .reveal-image {
-    animation: reveal-image var(--web-motion-image) var(--bankan-ease-standard)
-      300ms both;
-  }
-
+  /* 선이 그어진 뒤 전후 수치가 읽는 순서대로 나타난다 */
   .reveal-step {
     display: inline-block;
     animation: reveal-step var(--web-motion-detail) var(--bankan-ease-enter)
@@ -185,15 +178,6 @@
 @keyframes signal-line {
   from {
     transform: scaleY(0);
-  }
-}
-
-@keyframes reveal-image {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 
