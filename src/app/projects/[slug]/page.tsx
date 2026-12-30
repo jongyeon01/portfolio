@@ -124,7 +124,7 @@ export default async function ProjectPage({
             className="h-auto w-full"
           />
           <div>
-            <h2 className="mb-6 font-semibold">검증 기록</h2>
+            <h2 className="mb-6 font-semibold">핵심 성과</h2>
             <Metrics metrics={project.metrics} verdict={project.verdict} />
           </div>
         </div>
@@ -163,7 +163,7 @@ export default async function ProjectPage({
                 ))}
               </div>
             </section>
-            {key === "solution" && (
+            {key === "features" && (
               <section className={chapterRow}>
                 <h2 className={chapterTitle}>시스템 아키텍처</h2>
                 <div className={chapterBody}>

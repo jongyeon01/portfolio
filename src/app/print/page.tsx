@@ -34,7 +34,7 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** 이미지가 한 장인 항목이 이어지면 마지막 항목 아래에 나란히 모은다. 지면에서 크게 보이면서 쪽수가 늘지 않는다 */
-function gatherShots(blocks: Project["chapters"]["solution"]) {
+function gatherShots(blocks: Project["chapters"]["features"]) {
   let held: NonNullable<(typeof blocks)[number]["images"]> = [];
   return blocks.map((block, i) => {
     const shots = [
@@ -114,7 +114,7 @@ function Case({ project }: { project: Project }) {
               </div>
             ))}
           </Row>
-          {key === "solution" && (
+          {key === "features" && (
             <Row title="시스템 아키텍처">
               <div className="block diagram">
                 <Architecture {...project.architecture} />
