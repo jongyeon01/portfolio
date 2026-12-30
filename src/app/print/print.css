@@ -229,7 +229,7 @@ body:has(.print-doc) > :is(header, footer, a) {
   /* 이미지가 한 장이면 글 옆에 두어 쪽 끝에 남는 자리를 줄인다 */
   .block:has(figure:only-child):not(.diagram) {
     display: grid;
-    grid-template-columns: 1fr 320px;
+    grid-template-columns: 1fr 280px;
     grid-template-rows: auto 1fr;
     column-gap: 20px;
 
@@ -246,7 +246,7 @@ body:has(.print-doc) > :is(header, footer, a) {
     width: 100%;
     vertical-align: top;
     color: var(--color-text);
-    zoom: 0.72;
+    zoom: 0.64;
   }
 
   .shots {
