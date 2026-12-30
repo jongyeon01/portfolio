@@ -109,7 +109,8 @@
       var(--bankan-ease-standard) both;
   }
 
-  /* 선 → 이미지 → 전후 수치 순서. 이미지는 선이 있는 쪽부터 열리고, 방향은 --wipe로 준다 */
+  /* 선 → 이미지 → 전후 수치 순서. 이미지를 완전히 가린 채 시작하므로 lazy 이미지에는 쓰지 않는다.
+     브라우저가 안 보이는 이미지로 보고 재생이 끝난 뒤에야 받아 튀어나온다 */
   .reveal-image {
     animation: reveal-image var(--web-motion-image) var(--bankan-ease-standard)
       300ms both;
@@ -189,7 +190,7 @@
 
 @keyframes reveal-image {
   from {
-    clip-path: inset(var(--wipe, 0 100% 0 0));
+    clip-path: inset(0 100% 0 0);
   }
   to {
     clip-path: inset(0);

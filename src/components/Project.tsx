@@ -26,7 +26,7 @@ export default function Project() {
                   src={project.thumbnail.src}
                   alt={project.thumbnail.alt}
                   sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
-                  className={`reveal-image col-span-full h-auto w-full md:col-span-4 md:[--wipe:0_0_0_100%] lg:col-span-7 lg:row-start-1 ${flipped ? "lg:col-start-6 lg:[--wipe:0_100%_0_0]" : ""}`}
+                  className={`col-span-full h-auto w-full md:col-span-4 lg:col-span-7 lg:row-start-1 ${flipped ? "lg:col-start-6" : ""}`}
                 />
                 <div
                   className={`relative col-span-full min-w-0 pl-4 md:col-span-4 md:pl-6 lg:col-span-4 lg:row-start-1 ${
