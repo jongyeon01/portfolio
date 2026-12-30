@@ -8,7 +8,7 @@ export default function About() {
   return (
     <section id="about" className="border-t border-line py-section">
       <div className="wrap">
-        <ChapterHead title="About.">
+        <ChapterHead title="About">
           {`${profile.name} · ${profile.role}`}
         </ChapterHead>
         <div className="site-grid items-start gap-y-6">
