@@ -42,7 +42,12 @@ export default function Hero() {
         {/* 두 줄이 블록이라 공백이 없으면 검색엔진과 스크린리더가 붙여 읽는다 */}
         <h1 id="hero-title" lang="en" className={styles.title}>
           <span>From problem</span>{" "}
-          <span className={styles.second}>to product.</span>
+          <span className={styles.second}>
+            to product
+            <span aria-hidden className="text-accent">
+              .
+            </span>
+          </span>
         </h1>
         <div className={styles.copy}>
           <p className={styles.slogan}>
