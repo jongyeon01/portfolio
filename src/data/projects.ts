@@ -68,7 +68,7 @@ export const projects: Project[] = [
     status: "서비스 운영 중, 2.0 검증 중",
     thumbnail: {
       src: stackdThumbnail,
-      alt: "Stackd의 워크플로우 카드와 탐색 화면",
+      alt: "“도구는 아는데, 어떻게 쓰는지는 모른다.” 문구와 Stackd의 워크플로우 카드 탐색 화면",
     },
     metrics: [
       {
@@ -209,7 +209,7 @@ export const projects: Project[] = [
     status: "서비스 운영 중",
     thumbnail: {
       src: scoredThumbnail,
-      alt: "Scored의 하루 활동 스탯 카드와 등급 화면",
+      alt: "“흩어진 AI 코딩 기록을, 한눈에.” 문구와 Scored의 오늘의 성적표 화면",
     },
     metrics: [
       {
