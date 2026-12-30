@@ -8,7 +8,7 @@ import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
 const menu = [
-  { href: "/#work", label: "Work", section: "/projects" },
+  { href: "/#project", label: "Project", section: "/projects" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ];

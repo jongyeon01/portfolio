@@ -5,11 +5,11 @@ import EditorialLink from "./EditorialLink";
 import Metrics from "./Metrics";
 import SignalLine from "./SignalLine";
 
-export default function Work() {
+export default function Project() {
   return (
-    <section id="work" className="border-t border-line py-section">
+    <section id="project" className="border-t border-line py-section">
       <div className="wrap">
-        <ChapterHead title="Selected work.">
+        <ChapterHead title="Project.">
           스스로 발견한 문제를 제품으로 만들고 검증한 기록입니다.
         </ChapterHead>
         <div className="grid gap-16 lg:gap-20">

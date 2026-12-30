@@ -18,7 +18,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 3. 태그 `brand-process-archive`의 `reviews/application/website-final-design/source/site/` — SOMA 시절 자료라 배치 수치만 참고한다. 로고는 현재 `assets/logo/`만 쓴다.
 
 확정 사항
-- Home: Header → Hero(인물 사진 배경, BDR-20261228-HERO-PORTRAIT) → Selected work → About → Principles → Contact → Footer. 메뉴는 Work, About, Contact.
+- Home: Header → Hero(인물 사진 배경, BDR-20261228-HERO-PORTRAIT) → Project → About → Principles → Contact → Footer. 메뉴는 Project, About, Contact.
 - Journal은 이번 범위에서 제외한다. Velog 링크는 Contact에 둔다.
 - `docs/website/previews/` 그림 속 문구와 수치는 쓰지 않는다. 사실과 수치는 태그의 `src/data/`에서 확인한 값만 쓰고, 새 문안은 사용자 확인을 받는다.
 

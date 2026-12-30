@@ -66,11 +66,11 @@ export default async function ProjectPage({
   return (
     <article className="wrap">
       <Link
-        href="/#work"
+        href="/#project"
         className="mt-3 inline-flex min-h-11 items-center gap-2 text-small text-text-muted hover:text-text md:mt-8"
       >
         <ArrowLeft className="size-5" />
-        <span lang="en">Selected work</span>
+        <span lang="en">Project</span>
       </Link>
 
       <div className="site-grid">
@@ -193,7 +193,7 @@ export default async function ProjectPage({
         className="flex flex-wrap items-center justify-between gap-4 pt-8 pb-16"
       >
         <Link
-          href="/#work"
+          href="/#project"
           className="inline-flex min-h-11 items-center gap-2 text-small text-text-muted hover:text-text"
         >
           <ArrowLeft className="size-5" />

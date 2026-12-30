@@ -56,7 +56,7 @@ export default function Hero() {
             {profile.slogan[1]}
           </p>
           <p className="mb-6 max-w-90 text-text-muted">{profile.positioning}</p>
-          <EditorialLink href="#work">작업 보기</EditorialLink>
+          <EditorialLink href="#project">프로젝트 보기</EditorialLink>
         </div>
         {/* 사진을 AI로 보정했음을 밝힌다. 사진의 빈 배경(오른쪽 위)에 둬 얼굴·옷과 겹치지 않게 한다 */}
         <p className={`${styles.credit} text-caption text-text-muted`}>
