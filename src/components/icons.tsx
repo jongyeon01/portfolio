@@ -25,6 +25,15 @@ export function ArrowRight(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ArrowUp(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="m5 12 7-7 7 7" />
+      <path d="M12 19V5" />
+    </Icon>
+  );
+}
+
 export function ArrowLeft(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

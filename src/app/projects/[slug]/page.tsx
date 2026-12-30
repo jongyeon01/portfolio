@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import Architecture from "@/components/Architecture";
+import BackToTop from "@/components/BackToTop";
 import EditorialLink from "@/components/EditorialLink";
 import Metrics from "@/components/Metrics";
 import SignalLine from "@/components/SignalLine";
@@ -203,6 +204,7 @@ export default async function ProjectPage({
           다음 사례: {next.title}
         </EditorialLink>
       </nav>
+      <BackToTop />
     </article>
   );
 }

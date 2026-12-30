@@ -70,6 +70,8 @@
 
 @layer base {
   body {
+    /* .to-top이 문서 전체 높이를 기준으로 자리 잡게 한다 */
+    position: relative;
     background: var(--color-bg);
     color: var(--color-text);
     font-size: var(--bankan-type-body);
@@ -81,6 +83,38 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 4px;
+  }
+}
+
+/* 맨 위로 버튼. resume 저장소와 같은 값을 쓴다.
+   한 화면 아래에서 시작하는 띠 안에 sticky로 두어, 스크립트 없이 내렸을 때만 보인다 */
+@layer components {
+  .to-top {
+    position: absolute;
+    top: 100vh;
+    right: 20px;
+    bottom: 20px;
+    pointer-events: none;
+
+    @media print {
+      display: none;
+    }
+  }
+
+  .to-top a {
+    position: sticky;
+    top: calc(100dvh - 64px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-text-muted);
+    background: var(--color-bg);
+    pointer-events: auto;
+  }
+
+  .to-top a:hover {
+    border-color: var(--color-accent);
   }
 }
 

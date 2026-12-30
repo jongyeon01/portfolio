@@ -1,4 +1,5 @@
 import About from "@/components/About";
+import BackToTop from "@/components/BackToTop";
 import Contact from "@/components/Contact";
 import Hero from "@/components/Hero";
 import Principles from "@/components/Principles";
@@ -12,6 +13,7 @@ export default function Home() {
       <About />
       <Principles />
       <Contact />
+      <BackToTop />
     </>
   );
 }
