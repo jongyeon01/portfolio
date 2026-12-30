@@ -1,6 +1,7 @@
 import { contact, links, profile } from "@/data/profile";
 import CopyEmail from "./CopyEmail";
 import { ExternalLink } from "./icons";
+import styles from "./Contact.module.css";
 
 const row =
   "group flex min-h-14 w-full items-center justify-between gap-4 text-body-large transition-colors hover:text-accent motion-reduce:transition-none";
@@ -40,7 +41,9 @@ export default function Contact() {
             ))}
           </dl>
         </div>
-        <ul className="col-span-full divide-y divide-line border-y border-line md:col-span-3 lg:col-span-4">
+        <ul
+          className={`${styles.list} col-span-full divide-y divide-line border-y border-line md:col-span-3 lg:col-span-4`}
+        >
           {profile.email && (
             <li>
               <CopyEmail className={row} />

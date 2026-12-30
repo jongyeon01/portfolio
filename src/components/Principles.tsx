@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { principles } from "@/data/profile";
 
 export default function Principles() {
@@ -12,9 +13,17 @@ export default function Principles() {
             .
           </span>
         </h2>
-        <ul className="grid grid-cols-2 gap-x-gutter gap-y-6 lg:grid-cols-4">
-          {principles.items.map(({ title, text }) => (
-            <li key={title} className="border-t border-line pt-5">
+        <ul className="scroll-list grid grid-cols-2 gap-x-gutter gap-y-6 lg:grid-cols-4">
+          {principles.items.map(({ title, text }, i) => (
+            <li
+              key={title}
+              className="relative pt-5.25"
+              style={{ "--i": i } as CSSProperties}
+            >
+              <span
+                aria-hidden
+                className="rule absolute inset-x-0 top-0 h-px bg-line"
+              />
               <h3
                 lang="en"
                 className="mb-3 text-body-large leading-[1.3] font-semibold tracking-[-0.02em] md:text-[22px]"

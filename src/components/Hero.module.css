@@ -179,23 +179,32 @@
   }
 }
 
-/* 제목이 먼저, 보조 문장이 50ms 뒤에 나온다. 사진은 움직이지 않는다 */
-@media (prefers-reduced-motion: no-preference) {
-  .title {
-    animation: rise var(--bankan-motion-reveal) var(--bankan-ease-enter)
+/* 제목 두 줄이 가려진 자리에서 차례로 올라오고 소개 문구가 선명해진다. 사진은 움직이지 않는다 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 아래로 0.16em 넓혀 p의 꼬리가 잘리지 않게 한다 */
+  .title > span {
+    clip-path: inset(0 -0.1em -0.16em 0);
+  }
+
+  .line {
+    display: block;
+    animation: rise var(--web-motion-title) var(--bankan-ease-enter)
       backwards;
   }
 
-  .slogan {
-    animation: fade var(--bankan-motion-fast) var(--bankan-ease-enter) 50ms
+  .second .line {
+    animation-delay: 200ms;
+  }
+
+  .copy {
+    animation: fade var(--web-motion-detail) var(--bankan-ease-enter) 800ms
       backwards;
   }
 }
 
 @keyframes rise {
   from {
-    opacity: 0.35;
-    transform: translateY(var(--bankan-motion-distance-sm));
+    transform: translateY(120%);
   }
 }
 

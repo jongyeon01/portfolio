@@ -11,6 +11,10 @@
   color-scheme: light;
   --web-surface-muted: #edeae4;
   --web-line: #d8d3cb;
+  /* 섹션 모션의 길이. 브랜드 토큰(최대 600ms)으로는 빠르게 느껴져 웹에서만 늘린다(2026-12-30 소유자 결정) */
+  --web-motion-title: 900ms;
+  --web-motion-image: 1000ms;
+  --web-motion-detail: 500ms;
 }
 
 [data-theme="dark"] {
@@ -101,8 +105,61 @@
   /* both로 두어야 재생이 끝난 뒤에도 SignalLine이 애니메이션을 찾아 되감을 수 있다 */
   .signal-line {
     transform-origin: top;
-    animation: signal-line var(--bankan-motion-transition)
+    animation: signal-line var(--bankan-motion-signature)
       var(--bankan-ease-standard) both;
+  }
+
+  /* 선 → 이미지 → 전후 수치 순서. 이미지는 선이 있는 쪽부터 열리고, 방향은 --wipe로 준다 */
+  .reveal-image {
+    animation: reveal-image var(--web-motion-image) var(--bankan-ease-standard)
+      300ms both;
+  }
+
+  .reveal-step {
+    display: inline-block;
+    animation: reveal-step var(--web-motion-detail) var(--bankan-ease-enter)
+      calc(1000ms + var(--i) * 150ms) both;
+  }
+
+  /* 스크롤 위치를 따라가는 움직임. 지원하지 않는 브라우저에는 완성된 모습이 보인다.
+     animation 축약형이 timeline과 range를 초기화하므로 반드시 그 뒤에 둔다 */
+  @supports (animation-timeline: view()) {
+    .scroll-ink {
+      view-timeline: --ink block;
+    }
+
+    .scroll-ink > span {
+      animation: ink linear both;
+      animation-timeline: --ink;
+      animation-range: cover calc(22% + var(--i) * 4.5%) cover
+        calc(26.5% + var(--i) * 4.5%);
+    }
+
+    .scroll-list {
+      view-timeline: --list block;
+    }
+
+    .scroll-list > li,
+    .scroll-list > li > .rule {
+      animation: item-ink linear both;
+      animation-timeline: --list;
+      animation-range: cover calc(5% + var(--i) * 8%) cover
+        calc(21% + var(--i) * 8%);
+    }
+
+    /* 화면이 아주 높으면 목록이 위로 다 올라오기 전에 문서가 끝난다. 그 전에 완성되도록 앞당긴다 */
+    @media (height >= 1500px) {
+      .scroll-list > li,
+      .scroll-list > li > .rule {
+        animation-range: cover calc(3% + var(--i) * 5%) cover
+          calc(13% + var(--i) * 5%);
+      }
+    }
+
+    .scroll-list > li > .rule {
+      transform-origin: left;
+      animation-name: rule;
+    }
   }
 }
 
@@ -127,6 +184,41 @@
 @keyframes signal-line {
   from {
     transform: scaleY(0);
+  }
+}
+
+@keyframes reveal-image {
+  from {
+    clip-path: inset(var(--wipe, 0 100% 0 0));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes reveal-step {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--bankan-motion-distance-md)));
+  }
+}
+
+/* 스크롤을 멈춘 채로도 큰 글자 대비 3:1을 넘는 회색에서 시작한다 */
+@keyframes ink {
+  from {
+    color: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-bg));
+  }
+}
+
+@keyframes item-ink {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes rule {
+  from {
+    transform: scaleX(0);
   }
 }
 

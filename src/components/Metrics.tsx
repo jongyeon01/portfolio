@@ -1,4 +1,14 @@
+import { type CSSProperties, Fragment } from "react";
 import type { Project } from "@/data/projects";
+
+/** 전 → 후 수치가 읽는 순서대로 나타나게 하는 조각 */
+function Step({ i, children }: { i: number; children: string }) {
+  return (
+    <span className="reveal-step" style={{ "--i": i } as CSSProperties}>
+      {children}
+    </span>
+  );
+}
 
 /** 근거 수치. 수치와 구분선은 중립색을 유지하고 판정에만 강조색을 쓴다 */
 export default function Metrics({
@@ -15,7 +25,17 @@ export default function Metrics({
           >
             <dt className="text-caption text-text-muted">{label}</dt>
             <dd className="mt-2 text-[clamp(30px,3vw,40px)] leading-[1.3] font-semibold tracking-[-0.05em]">
-              {value}
+              {value.split(" → ").map((part, i) => (
+                <Fragment key={part}>
+                  {i > 0 && (
+                    <>
+                      {" "}
+                      <Step i={i * 2 - 1}>→</Step>{" "}
+                    </>
+                  )}
+                  <Step i={i * 2}>{part}</Step>
+                </Fragment>
+              ))}
             </dd>
           </div>
         ))}

@@ -1,0 +1,70 @@
+/* 고른 줄의 아래 선을 오렌지 선 하나가 따라다닌다. 줄 높이(56px)와 구분선(1px)이 고정이라 순번으로 위치를 구한다.
+   :has()는 중첩할 수 없어 li의 hover와 그 안의 초점을 나눠 적는다. 줄 높이를 바꾸면 57px을 함께 고친다. 터치 화면은 hover가 남아 붙으므로 제외한다 */
+@media (hover: hover) and (pointer: fine) {
+  .list {
+    --active: 0;
+    position: relative;
+  }
+
+  .list::after {
+    content: "";
+    position: absolute;
+    top: 55px;
+    left: 0;
+    right: 0;
+    height: var(--bankan-accent-line);
+    background: var(--color-accent);
+    pointer-events: none;
+    transform-origin: left;
+    translate: 0 calc(var(--active) * 57px);
+    scale: 0 1;
+    /* 떠날 때 위치를 붙잡아 둬야 선이 첫 줄로 튀지 않고 제자리에서 사라진다 */
+    transition:
+      scale var(--bankan-motion-transition) var(--bankan-ease-standard),
+      translate 0s 9999s;
+  }
+
+  .list > li {
+    transition: opacity 300ms var(--bankan-ease-standard);
+  }
+
+  .list:has(> li:hover, > li :focus-visible)::after {
+    scale: 1 1;
+    transition:
+      scale 450ms var(--bankan-ease-standard),
+      translate 450ms var(--bankan-ease-standard);
+  }
+
+  .list:has(> li:hover, > li :focus-visible)
+    > li:not(:hover, :has(:focus-visible)) {
+    opacity: 0.6;
+  }
+
+  .list:has(> li:nth-child(2):hover, > li:nth-child(2) :focus-visible) {
+    --active: 1;
+  }
+
+  .list:has(> li:nth-child(3):hover, > li:nth-child(3) :focus-visible) {
+    --active: 2;
+  }
+
+  .list:has(> li:nth-child(4):hover, > li:nth-child(4) :focus-visible) {
+    --active: 3;
+  }
+
+  .list:has(> li:nth-child(5):hover, > li:nth-child(5) :focus-visible) {
+    --active: 4;
+  }
+
+  .list:has(> li:nth-child(6):hover, > li:nth-child(6) :focus-visible) {
+    --active: 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list > li,
+  .list::after,
+  .list:has(> li)::after {
+    transition: none !important;
+  }
+}
