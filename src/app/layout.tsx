@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { links, profile } from "@/data/profile";
 import { SITE, siteUrl } from "@/lib/site";
+import SmoothScroll from "@/components/SmoothScroll";
 
 // opsz(광학 크기) 축은 기본으로 빠진다. 없으면 큰 제목도 본문용 뭉툭한 자형으로 나온다
 const newsreader = Newsreader({
@@ -79,16 +80,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* 브라우저 확장이 하이드레이션 전에 body 속성을 바꾸는 경우가 있어 이 요소만 경고를 끈다 */}
       <body className="antialiased" suppressHydrationWarning>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a
           href="#main"
           className="absolute top-2 left-2 z-10 -translate-y-20 bg-text px-6 py-3 text-bg focus:translate-y-0"
         >
           본문으로 건너뛰기
         </a>
+        <SmoothScroll />
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
