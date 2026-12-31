@@ -17,14 +17,14 @@ export default function Metrics({
 }: Pick<Project, "metrics" | "verdict">) {
   return (
     <>
-      <dl className="grid auto-cols-fr grid-flow-col border-y border-line py-5">
+      <dl className="grid auto-cols-fr grid-flow-col border-y border-line py-4">
         {metrics.map(({ label, value }) => (
           <div
             key={label}
             className="flex min-w-0 flex-col justify-between not-first:border-l not-first:border-line not-first:pl-4 not-last:pr-3"
           >
             <dt className="text-caption text-text-muted">{label}</dt>
-            <dd className="mt-2 text-[clamp(30px,3vw,calc(40*var(--web-unit)))] leading-[1.3] font-semibold tracking-[-0.05em]">
+            <dd className="mt-2 font-semibold tracking-[-0.05em] text-h3">
               {value.split(" → ").map((part, i) => (
                 <Fragment key={part}>
                   {i > 0 && (

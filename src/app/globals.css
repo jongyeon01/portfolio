@@ -16,29 +16,6 @@
   --web-motion-detail: 500ms;
 }
 
-/* 1440px보다 넓은 화면은 1440px의 모습을 비례로 키운다. 열과 이미지만 커지고 글자는 멈춰
-   화면마다 구성이 달라 보였다(2026-12-30 소유자 결정).
-   - --web-unit: 1440px 화면의 1px. 고정 크기를 calc(66 * var(--web-unit))로 쓴다
-   - --web-grow: 1440px까지는 0. 화면 폭에 따라 값이 바뀌는 토큰을 max(토큰, 값)으로 키울 때 쓴다
-   .fit-screen은 첫 화면 한 장에 담겨야 하는 헤더와 Hero다. 가로로 긴 화면에서 넘치지 않게 높이도 본다 */
-:root,
-.fit-screen {
-  --web-unit: 1px;
-  --web-grow: 0px;
-}
-
-@media (width >= 1440px) {
-  :root {
-    --web-unit: calc(100vw / 1440);
-    --web-grow: var(--web-unit);
-  }
-
-  .fit-screen {
-    --web-unit: max(1px, min(100vw / 1440, 100svh / 900));
-    --web-grow: var(--web-unit);
-  }
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
   --web-surface-muted: #252525;
@@ -62,35 +39,34 @@
   --font-serif: var(--font-newsreader), "Noto Serif KR", serif;
   --font-mono: var(--font-geist-mono), "Pretendard Variable", monospace;
 
-  --text-display: max(var(--bankan-type-display), 64 * var(--web-grow));
+  --text-display: var(--bankan-type-display);
   --text-display--line-height: var(--bankan-leading-display);
-  --text-h1: max(var(--bankan-type-h1), 48 * var(--web-grow));
+  --text-h1: var(--bankan-type-h1);
   --text-h1--line-height: var(--bankan-leading-h1);
-  --text-h2: max(var(--bankan-type-h2), 36 * var(--web-grow));
+  --text-h2: var(--bankan-type-h2);
   --text-h2--line-height: var(--bankan-leading-h2);
-  --text-h3: max(var(--bankan-type-h3), 28 * var(--web-grow));
+  --text-h3: var(--bankan-type-h3);
   --text-h3--line-height: var(--bankan-leading-h3);
-  --text-h4: max(var(--bankan-type-h4), 24 * var(--web-grow));
+  --text-h4: var(--bankan-type-h4);
   --text-h4--line-height: var(--bankan-leading-h4);
-  --text-body-large: max(var(--bankan-type-body-large), 18 * var(--web-grow));
+  --text-body-large: var(--bankan-type-body-large);
   --text-body-large--line-height: var(--bankan-leading-body-large);
-  --text-body: max(var(--bankan-type-body), 16 * var(--web-grow));
+  --text-body: var(--bankan-type-body);
   --text-body--line-height: var(--bankan-leading-body);
-  --text-small: max(var(--bankan-type-small), 14 * var(--web-grow));
+  --text-small: var(--bankan-type-small);
   --text-small--line-height: var(--bankan-leading-small);
-  --text-caption: max(var(--bankan-type-caption), 12 * var(--web-grow));
+  --text-caption: var(--bankan-type-caption);
   --text-caption--line-height: var(--bankan-leading-caption);
 
-  /* 여백, 아이콘, 버튼처럼 숫자로 쓰는 크기의 기준(p-4, size-5 등) */
-  --spacing: calc(4 * var(--web-unit));
-  --spacing-section: max(var(--bankan-section-spacing), 96 * var(--web-grow));
+  --spacing-section: var(--bankan-section-spacing);
+  --spacing-group: var(--bankan-gap-group);
   --spacing-gutter: var(--bankan-grid-gutter);
 
   --default-transition-duration: var(--bankan-motion-micro);
   --default-transition-timing-function: var(--bankan-ease-standard);
 
-  --container-desc: calc(520 * var(--web-unit));
-  --container-intro: calc(350 * var(--web-unit));
+  --container-desc: 520px;
+  --container-intro: 352px;
 }
 
 @layer base {
@@ -99,15 +75,10 @@
     position: relative;
     background: var(--color-bg);
     color: var(--color-text);
-    font-size: max(var(--bankan-type-body), 16 * var(--web-grow));
+    font-size: var(--bankan-type-body);
     line-height: var(--bankan-leading-body);
     word-break: keep-all;
     overflow-wrap: anywhere;
-  }
-
-  /* 글자 크기는 body에서 계산이 끝난 값으로 상속되므로 이 안의 단위로 다시 정한다 */
-  .fit-screen {
-    font-size: max(var(--bankan-type-body), 16 * var(--web-grow));
   }
 
   :focus-visible {
@@ -116,14 +87,14 @@
   }
 }
 
-/* 맨 위로 버튼. 1440px까지 resume 저장소와 같은 값이다.
+/* 맨 위로 버튼. 크기는 아이콘 버튼 규격(DESIGN.md 7.6.11)을 따른다.
    한 화면 아래에서 시작하는 띠 안에 sticky로 두어, 스크립트 없이 내렸을 때만 보인다 */
 @layer components {
   .to-top {
     position: absolute;
     top: 100vh;
-    right: calc(20 * var(--web-unit));
-    bottom: calc(20 * var(--web-unit));
+    right: var(--bankan-space-6);
+    bottom: var(--bankan-space-6);
     pointer-events: none;
 
     @media print {
@@ -133,11 +104,13 @@
 
   .to-top a {
     position: sticky;
-    top: calc(100dvh - 64 * var(--web-unit));
+    top: calc(
+      100dvh - var(--bankan-icon-button-height) - var(--bankan-space-6)
+    );
     display: grid;
     place-items: center;
-    width: calc(44 * var(--web-unit));
-    height: calc(44 * var(--web-unit));
+    width: var(--bankan-icon-button-height);
+    height: var(--bankan-icon-button-height);
     border: 1px solid var(--color-text-muted);
     background: var(--color-bg);
     pointer-events: auto;

@@ -1,5 +1,5 @@
 /* 고른 줄의 아래 선을 오렌지 선 하나가 따라다닌다. 줄 높이(min-h-14)와 구분선(1px)이 모두 같아 순번으로 위치를 구한다.
-   :has()는 중첩할 수 없어 li의 hover와 그 안의 초점을 나눠 적는다. 줄 높이를 바꾸면 아래의 56을 함께 고친다. 터치 화면은 hover가 남아 붙으므로 제외한다 */
+   :has()는 중첩할 수 없어 li의 hover와 그 안의 초점을 나눠 적는다. 터치 화면은 hover가 남아 붙으므로 제외한다 */
 @media (hover: hover) and (pointer: fine) {
   .list {
     --active: 0;
@@ -9,14 +9,14 @@
   .list::after {
     content: "";
     position: absolute;
-    top: calc(56 * var(--web-unit) - 1px);
+    top: calc(var(--bankan-list-row-min-height) - 1px);
     left: 0;
     right: 0;
     height: var(--bankan-accent-line);
     background: var(--color-accent);
     pointer-events: none;
     transform-origin: left;
-    translate: 0 calc(var(--active) * (56 * var(--web-unit) + 1px));
+    translate: 0 calc(var(--active) * (var(--bankan-list-row-min-height) + 1px));
     scale: 0 1;
     /* 떠날 때 위치를 붙잡아 둬야 선이 첫 줄로 튀지 않고 제자리에서 사라진다 */
     transition:

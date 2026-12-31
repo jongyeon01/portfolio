@@ -20,7 +20,7 @@ export default function EditorialLink({
       href={href}
       aria-label={label && (external ? `${label} (새 탭)` : label)}
       {...(external && { target: "_blank", rel: "noreferrer" })}
-      className="group inline-flex min-h-11 min-w-32 items-center justify-between gap-3 border-b border-text text-small font-semibold transition-colors hover:border-accent motion-reduce:transition-none md:min-w-36"
+      className="group inline-flex min-h-(--bankan-link-height) min-w-32 items-center justify-between gap-3 border-b border-text text-[length:var(--bankan-link-font-size)] leading-7 font-semibold transition-colors hover:border-accent motion-reduce:transition-none md:min-w-36"
     >
       {children}
       <Icon className="nudge size-5 shrink-0 text-accent" />

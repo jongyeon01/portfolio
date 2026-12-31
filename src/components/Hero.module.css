@@ -10,7 +10,7 @@
    제목 문구나 크기 식을 바꾸면 375~3840px, 낮은 화면(예: 1280×720)에서 다시 확인한다 */
 .hero {
   /* 헤더 높이(min-h-20 + 선 1px)를 뺀 첫 화면 한 장 */
-  --fold: calc(100svh - 80 * var(--web-unit) - 1px);
+  --fold: calc(100svh - 81px);
   display: flex;
   flex-direction: column;
   min-height: var(--fold);
@@ -62,10 +62,10 @@
 }
 
 .slogan {
-  margin-bottom: calc(16 * var(--web-unit));
-  font-size: 20px;
+  margin-bottom: 16px;
+  font-size: var(--bankan-type-h3);
   font-weight: 600;
-  line-height: 1.55;
+  line-height: var(--bankan-leading-h3);
   letter-spacing: -0.025em;
 }
 
@@ -105,9 +105,9 @@
     grid-template-columns: repeat(var(--bankan-grid-columns), minmax(0, 1fr));
     grid-template-rows: auto auto 1fr;
     column-gap: var(--bankan-grid-gutter);
-    row-gap: clamp(12px, 2.5svh, 24 * var(--web-unit));
+    row-gap: clamp(12px, 2.5svh, 24px);
     align-items: start;
-    padding-block: clamp(24px, 6svh, 64 * var(--web-unit)) clamp(24px, 8svh, 96 * var(--web-unit));
+    padding-block: clamp(24px, 6svh, 64px) clamp(24px, 8svh, 96px);
   }
 
   .identity {
@@ -136,11 +136,7 @@
   .copy {
     grid-area: 3 / 1 / auto / span 3;
     align-self: end;
-    padding: clamp(8px, 2svh, 32 * var(--web-unit)) 0 0;
-  }
-
-  .slogan {
-    font-size: calc(22 * var(--web-unit));
+    padding: clamp(8px, 2svh, 32px) 0 0;
   }
 }
 
@@ -177,8 +173,16 @@
        (2026-12-29 소유자 결정: 어느 화면에서도 한 화면에 담기) */
     font-size: max(
       40px,
-      min(max(128px, 8.9vw), calc(36svh - 171 * var(--web-unit)))
+      min(max(128px, 8.9vw), calc(36svh - max(171px, min(11.875vw, 19svh))))
     );
+  }
+}
+
+/* 낮은 화면(예: 1024×600)에서는 소개 문구를 휴대폰 크기로 줄여 Hero를 첫 화면 한 장에 담는다 */
+@media (width >= 1024px) and (height < 800px) {
+  .slogan + p {
+    font-size: 16px;
+    line-height: 28px;
   }
 }
 

@@ -48,11 +48,11 @@ export async function generateMetadata({
 }
 
 const chapterRow =
-  "site-grid items-start gap-y-4 border-b border-line py-8 md:py-12";
+  "site-grid items-start gap-y-4 border-b border-line py-group";
 const chapterTitle =
-  "col-span-full border-l border-line pl-4 text-[25px] leading-[1.3] font-semibold tracking-[-0.04em] md:col-span-3 md:text-[clamp(24px,3vw,calc(36*var(--web-unit)))] lg:col-span-4";
+  "col-span-full border-l border-line pl-4 text-h2 font-semibold tracking-[-0.04em] md:col-span-3 lg:col-span-4";
 const chapterBody =
-  "col-span-full grid max-w-[calc(720*var(--web-unit))] gap-10 md:col-span-5 lg:col-span-8";
+  "col-span-full grid max-w-[720px] gap-group md:col-span-5 lg:col-span-8";
 
 /** B. The Fold — 왼쪽 제목과 오른쪽 이미지·근거를 오렌지 선으로 나눈다 */
 export default async function ProjectPage({
@@ -68,19 +68,19 @@ export default async function ProjectPage({
     <article className="wrap">
       <Link
         href="/#project"
-        className="mt-3 inline-flex min-h-11 items-center gap-2 text-small text-text-muted hover:text-text md:mt-8"
+        className="mt-3 inline-flex min-h-12 items-center gap-2 text-small text-text-muted hover:text-text md:mt-8"
       >
         <ArrowLeft className="size-5" />
         <span lang="en">Project</span>
       </Link>
 
       <div className="site-grid">
-        <header className="col-span-full flex flex-col justify-center gap-6 py-9 md:col-span-3 md:gap-8 md:pt-11 md:pb-18 lg:col-span-4">
+        <header className="col-span-full flex flex-col justify-center gap-6 py-8 md:col-span-3 md:gap-8 md:py-12 lg:col-span-4">
           <div>
             <p lang="en" className="font-mono text-caption text-text-muted">
               Product Case Study
             </p>
-            <h1 className="mt-5 mb-6 text-[clamp(64px,17vw,90px)] leading-[1.04] font-semibold tracking-[-0.075em] md:text-[clamp(46px,6.4vw,76px)] lg:text-[clamp(56px,7.6vw,calc(110*var(--web-unit)))]">
+            <h1 className="my-4 text-h1 font-semibold tracking-[-0.075em]">
               {project.title}
               <span aria-hidden className="text-accent">
                 .
@@ -94,7 +94,7 @@ export default async function ProjectPage({
             </p>
           </div>
           <div className="border-l border-accent pl-4 lg:pl-6">
-            <p className="mb-6 max-w-desc text-body-large">
+            <p className="mb-group max-w-desc text-body-large">
               {project.summary}
             </p>
             <div className="flex flex-wrap gap-4">
@@ -114,7 +114,7 @@ export default async function ProjectPage({
           </div>
         </header>
 
-        <div className="relative col-span-full mb-10 grid content-start gap-6 pl-5 md:col-span-5 md:mb-0 md:py-12 md:pl-6 lg:col-span-8">
+        <div className="relative col-span-full mb-8 grid content-start gap-6 pl-4 md:col-span-5 md:mb-0 md:py-12 md:pl-6 lg:col-span-8">
           <SignalLine className="left-0" />
           <Image
             src={project.thumbnail.src}
@@ -125,7 +125,7 @@ export default async function ProjectPage({
             className="h-auto w-full"
           />
           <div>
-            <h2 className="mb-6 font-semibold">핵심 성과</h2>
+            <h2 className="mb-4 text-h4 font-semibold">핵심 성과</h2>
             <Metrics metrics={project.metrics} verdict={project.verdict} />
           </div>
         </div>
@@ -140,9 +140,9 @@ export default async function ProjectPage({
                 {project.chapters[key].map(({ heading, text, images }) => (
                   <div key={text}>
                     {heading && (
-                      <h3 className="mb-3 text-h4 font-semibold">{heading}</h3>
+                      <h3 className="mb-2 text-h4 font-semibold">{heading}</h3>
                     )}
-                    <p className="leading-[1.8] text-text-muted md:text-body-large">
+                    <p className="text-text-muted">
                       {text}
                     </p>
                     {images?.map(({ src, alt, caption }) => (
@@ -195,7 +195,7 @@ export default async function ProjectPage({
       >
         <Link
           href="/#project"
-          className="inline-flex min-h-11 items-center gap-2 text-small text-text-muted hover:text-text"
+          className="inline-flex min-h-12 items-center gap-2 text-small text-text-muted hover:text-text"
         >
           <ArrowLeft className="size-5" />
           전체 작업

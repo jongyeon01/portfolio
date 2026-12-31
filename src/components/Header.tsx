@@ -49,13 +49,13 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header ref={header} className="fit-screen relative z-10 border-b border-line">
+    <header ref={header} className="relative z-10 border-b border-line">
       <div className="wrap flex min-h-20 items-center justify-between gap-x-6 py-4">
         <Link
           href="/"
           aria-label="BANKAN 홈"
           onClick={() => setOpen(false)}
-          className="flex min-h-11 items-center"
+          className="flex min-h-12 items-center"
         >
           <Logo className="w-32 md:w-37" />
         </Link>
@@ -68,7 +68,7 @@ export default function Header() {
           aria-controls="site-menu"
           aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
           onClick={() => setOpen(!open)}
-          className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center md:hidden"
+          className="-mr-3 inline-flex size-(--bankan-icon-button-height) cursor-pointer items-center justify-center md:hidden"
         >
           {open ? <Close className="size-6" /> : <Menu className="size-6" />}
         </button>
@@ -89,7 +89,7 @@ export default function Header() {
                           ? "true"
                           : undefined
                       }
-                      className="flex min-h-14 items-center border-b-2 border-transparent text-body-large hover:underline hover:underline-offset-4 aria-[current]:border-accent aria-[current]:font-semibold md:min-h-11 md:min-w-11 md:text-small forced-colors:not-aria-[current]:border-[Canvas]"
+                      className="flex min-h-14 items-center border-b-2 border-transparent text-body hover:underline hover:underline-offset-4 aria-[current]:border-accent aria-[current]:font-semibold md:min-h-12 md:min-w-12 md:text-small forced-colors:not-aria-[current]:border-[Canvas]"
                     >
                       {label}
                     </Link>
@@ -106,9 +106,9 @@ export default function Header() {
                 download="김종연_포트폴리오.pdf"
                 aria-label="포트폴리오 PDF 내려받기"
                 title="PDF 내려받기"
-                className="grid size-11 place-items-center hover:text-accent motion-safe:transition motion-safe:active:scale-(--bankan-motion-press-scale)"
+                className="grid size-(--bankan-icon-button-height) place-items-center hover:text-accent motion-safe:transition motion-safe:active:scale-(--bankan-motion-press-scale)"
               >
-                <Download className="size-5" />
+                <Download className="size-6" />
               </a>
             </div>
           </div>

@@ -5,7 +5,7 @@ export default function BackToTop() {
   return (
     <div className="to-top">
       <a href="#" aria-label="맨 위로">
-        <ArrowUp className="size-5 text-accent" />
+        <ArrowUp className="size-6 text-accent" />
       </a>
     </div>
   );

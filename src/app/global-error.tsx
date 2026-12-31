@@ -20,7 +20,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={retry}
-          className="min-h-11 cursor-pointer border border-text px-5 font-semibold"
+          className="min-h-(--bankan-button-height) cursor-pointer border border-text px-6 text-[length:var(--bankan-button-font-size)] leading-7 font-semibold"
         >
           다시 시도
         </button>

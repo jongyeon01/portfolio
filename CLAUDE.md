@@ -27,7 +27,10 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 색은 Tailwind 유틸(`bg-bg`, `text-text-muted`, `text-accent`, `border-line`)로만 쓴다. `.tsx`에 hex를 쓰지 않는다.
 - 밝은 배경의 글자와 기능 아이콘에 `signature`(#CD8352)를 쓰지 않는다(대비 2.79:1). `accent`가 테마별로 맞는 색을 준다.
 - 외곽은 `wrap`(좌우 20/32/64px, 최대 너비 없음), 열은 `site-grid`(4/8/12열)를 쓴다. 전환점은 `md` 768, `lg` 1024.
-- 1440px보다 넓은 화면은 1440px의 모습을 비례로 키운다(2026-12-30 소유자 결정). 글자·폭·높이의 고정값과 `clamp()` 상한은 px로 쓰지 않고 `calc(66*var(--web-unit))`으로 쓴다. `p-4`, `size-5` 같은 Tailwind 숫자와 `text-*`는 이미 연결돼 있다. 외곽 여백(64px), 열 간격(24px), 1px 선은 키우지 않는다. 헤더와 Hero는 `fit-screen`으로 화면 높이도 함께 본다.
+- 글자·간격·컴포넌트 크기는 `BDR-20261231-SIZE-SYSTEM`과 디자인 지침 7.6.2, 7.6.5, 7.6.11을 따른다. 1280px보다 넓어도 글자와 간격을 키우지 않는다.
+  - 글자는 `text-h1`(섹션·페이지 제목, 프로젝트 이름, 강조 문장), `text-h2`(상세의 장 제목), `text-h3`(전후 수치), `text-h4`(항목 제목), `text-body` 등 규격 이름만 쓴다. 줄 높이가 함께 정해지므로 `leading-*`을 붙이지 않는다.
+  - 간격은 4·8·12·16·24·32·48·64·96px에서 고른다. 묶음 사이는 `group`, 섹션 위아래는 `section`(`py-section`, `mb-group`)을 쓴다.
+  - 링크·아이콘 버튼·목록 줄의 크기는 `--bankan-link-*`, `--bankan-icon-button-*`, `--bankan-list-row-*` 토큰을 쓴다. Hero 제목만 이 규격의 예외다.
 - 글꼴: 본문·제목 `font-sans`(Pretendard), 섹션 제목 `font-serif`(Newsreader), 수치·메타 `font-mono`(Geist Mono). Noto Serif KR은 한글 세리프를 실제로 쓸 때 추가한다.
 - `next/font`는 family 이름을 새로 만든다. 글꼴은 토큰 문자열이 아니라 `--font-*` 변수로 연결한다.
 - 테마는 `<html data-theme>`이 정한다. `layout.tsx`의 인라인 스크립트(첫 페인트 전)와 `ThemeToggle`이 같은 규칙(저장값 → 시스템 설정)을 쓰므로 함께 고친다. `dark:` 변형도 `data-theme`을 따른다.

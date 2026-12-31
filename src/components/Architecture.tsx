@@ -32,7 +32,7 @@ export default function Architecture({
         {`위에서 아래로 이어지는 구성도. 연결 순서: ${top.name}, ${core.name}, 그 아래에 ${children.map(({ name }) => name).join(", ")}.`}
       </figcaption>
 
-      <div className="mx-auto max-w-[calc(400*var(--web-unit))]">
+      <div className="mx-auto max-w-100">
         <Box node={top} />
         <div
           className={`relative flex items-center justify-center ${edge ? "h-24" : "h-12"}`}
@@ -57,7 +57,7 @@ export default function Architecture({
       />
       {/* 세로로 쌓을 때는 갈래끼리 이어진 것처럼 보이지 않게 왼쪽 선에서 하나씩 뻗는다 */}
       <ul
-        className={`mx-auto grid max-w-[calc(400*var(--web-unit))] @lg:max-w-none @lg:gap-x-4 ${columns[children.length]}`}
+        className={`mx-auto grid max-w-100 @lg:max-w-none @lg:gap-x-4 ${columns[children.length]}`}
       >
         {children.map((node) => (
           <li

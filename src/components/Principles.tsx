@@ -5,7 +5,7 @@ export default function Principles() {
   return (
     <section className="border-t border-line bg-surface-muted py-section">
       <div className="wrap">
-        <h2 className="mx-auto pb-12 text-center text-[clamp(34px,9vw,50px)] leading-[1.2] font-semibold tracking-[-0.065em] md:pt-4 md:pb-18 md:text-[clamp(40px,5.1vw,calc(72*var(--web-unit)))]">
+        <h2 className="mx-auto pb-group text-center font-semibold tracking-[-0.065em] text-h1">
           {principles.heading[0]}
           <br />
           {principles.heading[1]}
@@ -17,7 +17,7 @@ export default function Principles() {
           {principles.items.map(({ title, text }, i) => (
             <li
               key={title}
-              className="relative pt-5.25"
+              className="relative pt-[17px]"
               style={{ "--i": i } as CSSProperties}
             >
               <span
@@ -26,11 +26,11 @@ export default function Principles() {
               />
               <h3
                 lang="en"
-                className="mb-3 text-body-large leading-[1.3] font-semibold tracking-[-0.02em] md:text-[calc(22*var(--web-unit))]"
+                className="mb-2 font-semibold tracking-[-0.02em] text-h4"
               >
                 {title}
               </h3>
-              <p className="text-small text-text-muted md:text-body">{text}</p>
+              <p className="text-text-muted">{text}</p>
             </li>
           ))}
         </ul>

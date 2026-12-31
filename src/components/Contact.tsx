@@ -4,7 +4,7 @@ import { ExternalLink } from "./icons";
 import styles from "./Contact.module.css";
 
 const row =
-  "group flex min-h-14 w-full items-center justify-between gap-4 text-body-large transition-colors hover:text-accent motion-reduce:transition-none";
+  "group flex min-h-14 w-full items-center justify-between gap-4 text-[length:var(--bankan-list-row-font-size)] leading-7 transition-colors hover:text-accent motion-reduce:transition-none";
 
 export default function Contact() {
   return (
@@ -13,7 +13,7 @@ export default function Contact() {
       aria-labelledby="contact-title"
       className="border-t border-line py-section"
     >
-      <div className="wrap site-grid items-start gap-y-10">
+      <div className="wrap site-grid items-start gap-y-group">
         <div className="col-span-full md:col-span-5 lg:col-span-8">
           {contact.status && (
             <p lang="en" className="mb-4 font-mono text-small text-accent">
@@ -22,7 +22,7 @@ export default function Contact() {
           )}
           <h2
             id="contact-title"
-            className="text-[clamp(46px,12vw,68px)] leading-[1.14] font-semibold tracking-[-0.07em] md:text-[clamp(48px,7vw,calc(100*var(--web-unit)))]"
+            className="font-semibold tracking-[-0.07em] text-h1"
           >
             {contact.heading[0]}
             <br />
@@ -31,7 +31,7 @@ export default function Contact() {
               .
             </span>
           </h2>
-          <p className="mt-6 text-text-muted">{contact.text}</p>
+          <p className="mt-4 text-text-muted">{contact.text}</p>
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-small">
             {contact.meta.map(({ term, desc }) => (
               <div key={term} className="flex gap-2">

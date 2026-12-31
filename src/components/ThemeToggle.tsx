@@ -47,11 +47,11 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       title="화면 색 바꾸기"
-      className="grid size-11 cursor-pointer place-items-center hover:text-accent motion-safe:transition motion-safe:active:scale-(--bankan-motion-press-scale)"
+      className="grid size-(--bankan-icon-button-height) cursor-pointer place-items-center hover:text-accent motion-safe:transition motion-safe:active:scale-(--bankan-motion-press-scale)"
     >
-      <Moon className="size-5 dark:hidden" />
+      <Moon className="size-6 dark:hidden" />
       <span className="sr-only dark:hidden">다크 모드로 바꾸기</span>
-      <Sun className="hidden size-5 dark:block" />
+      <Sun className="hidden size-6 dark:block" />
       <span className="sr-only hidden dark:inline">라이트 모드로 바꾸기</span>
     </button>
   );

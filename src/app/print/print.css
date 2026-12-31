@@ -41,6 +41,11 @@ body:has(.print-doc) > :is(header, footer, a) {
   line-height: 1.6;
   print-color-adjust: exact;
 
+  /* 화면 토큰의 줄 높이가 px로 바뀌어도 지면의 쪽 나눔은 그대로 둔다 */
+  .text-small {
+    line-height: 1.6;
+  }
+
   h1,
   h2,
   h3,

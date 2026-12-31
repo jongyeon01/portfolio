@@ -85,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <a
           href="#main"
-          className="absolute top-2 left-2 z-10 -translate-y-20 bg-text px-5 py-3 text-bg focus:translate-y-0"
+          className="absolute top-2 left-2 z-10 -translate-y-20 bg-text px-6 py-3 text-bg focus:translate-y-0"
         >
           본문으로 건너뛰기
         </a>

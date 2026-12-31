@@ -12,7 +12,7 @@ export default function Project() {
         <ChapterHead title="Project">
           스스로 발견한 문제를 제품으로 만들고 검증한 기록입니다.
         </ChapterHead>
-        <div className="grid gap-16 lg:gap-20">
+        <div className="grid gap-section">
           {projects.map((project, i) => {
             // 데스크톱에서만 짝수 번째의 사진과 글이 자리를 바꾼다
             const flipped = i % 2 === 1;
@@ -37,7 +37,7 @@ export default function Project() {
                   <SignalLine
                     className={flipped ? "left-0 lg:right-0 lg:left-auto" : "left-0"}
                   />
-                  <h3 className="mb-4 text-[44px] leading-[1.08] font-semibold tracking-[-0.055em] md:text-[clamp(40px,4.6vw,calc(66*var(--web-unit)))]">
+                  <h3 className="mb-4 font-semibold tracking-[-0.055em] text-h1">
                     {project.title}
                     <span aria-hidden className="text-accent">
                       .
@@ -46,12 +46,12 @@ export default function Project() {
                   <p className="mb-4 font-mono text-caption text-text-muted">
                     {project.period} · {project.role}
                   </p>
-                  <p className="mb-6 max-w-desc">{project.summary}</p>
+                  <p className="mb-6 max-w-desc text-body-large">{project.summary}</p>
                   <Metrics
                     metrics={project.metrics}
                     verdict={project.verdict}
                   />
-                  <div className="mt-4 flex flex-wrap gap-4">
+                  <div className="mt-group flex flex-wrap gap-4">
                     <EditorialLink
                       href={`/projects/${project.slug}`}
                       label={`${project.title} 상세 보기`}
