@@ -52,7 +52,7 @@ const chapterRow =
 const chapterTitle =
   "col-span-full border-l border-line pl-4 text-web-h2 font-semibold tracking-[-0.04em] md:col-span-3 lg:col-span-4";
 const chapterBody =
-  "col-span-full grid max-w-[720px] gap-group md:col-span-5 lg:col-span-8";
+  "col-span-full grid max-w-(--web-article-max) gap-group md:col-span-5 lg:col-span-8";
 
 /** B. The Fold — 왼쪽 제목과 오른쪽 이미지·근거를 오렌지 선으로 나눈다 */
 export default async function ProjectPage({
@@ -142,9 +142,9 @@ export default async function ProjectPage({
                 {project.chapters[key].map(({ heading, text, images }) => (
                   <div key={text}>
                     {heading && (
-                      <h3 className="mb-2 text-h4 font-semibold">{heading}</h3>
+                      <h3 className="mb-2 text-web-h4 font-semibold">{heading}</h3>
                     )}
-                    <p className="text-text-muted">
+                    <p className="text-web-body text-text-muted">
                       {text}
                     </p>
                     {images?.map(({ src, alt, caption }) => (
@@ -152,11 +152,11 @@ export default async function ProjectPage({
                         <Image
                           src={src}
                           alt={alt}
-                          sizes="(min-width: 1440px) 50vw, (min-width: 768px) 720px, 100vw"
+                          sizes="(min-width: 1440px) min(50vw, 960px), (min-width: 768px) 720px, 100vw"
                           className="h-auto w-full border border-line"
                         />
                         {caption && (
-                          <figcaption className="mt-2 text-small text-text-muted">
+                          <figcaption className="mt-2 text-web-small text-text-muted">
                             {caption}
                           </figcaption>
                         )}
@@ -181,10 +181,10 @@ export default async function ProjectPage({
           <dl className={`${chapterBody} gap-y-4!`}>
             {project.stack.map(({ category, items }) => (
               <div key={category} className="grid gap-1 lg:grid-cols-[1fr_2fr]">
-                <dt lang="en" className="font-mono text-small text-text-muted">
+                <dt lang="en" className="font-mono text-web-small text-text-muted">
                   {category}
                 </dt>
-                <dd>{items.join(", ")}</dd>
+                <dd className="text-web-body">{items.join(", ")}</dd>
               </div>
             ))}
           </dl>

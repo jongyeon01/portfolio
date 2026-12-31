@@ -43,6 +43,7 @@
   --web-hero-copy-max: 360px;
   --web-link-width: 144px;
   --web-desc-max: 520px;
+  --web-article-max: 720px;
 }
 
 @media (min-width: 1440px) {
@@ -79,6 +80,7 @@
     --web-leading-caption: clamp(20px, calc(20px + (var(--web-fluid) - 1440px) * 4 / 1120), 24px);
     --web-hero-copy-max: clamp(360px, calc(360px + (var(--web-fluid) - 1440px) * 120 / 1120), 480px);
     --web-desc-max: clamp(520px, calc(520px + (var(--web-fluid) - 1440px) * 200 / 1120), 720px);
+    --web-article-max: clamp(720px, calc(720px + (var(--web-fluid) - 1440px) * 240 / 1120), 960px);
     --web-link-width: clamp(144px, calc(144px + (var(--web-fluid) - 1440px) * 40 / 1120), 184px);
   }
 }
