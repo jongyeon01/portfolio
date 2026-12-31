@@ -48,8 +48,9 @@ export type Project = {
   /** 지금의 운영 상태. 바뀌면 함께 고친다 */
   status: string;
   thumbnail: { src: StaticImageData; alt: string };
+  /** label은 풀려던 문제, value는 전 → 후 수치 */
   metrics: { label: string; value: string }[];
-  /** 수치 아래 한 줄. 결과와 근거 */
+  /** 수치 아래 한 줄. 해결 방법과 측정 조건 */
   verdict: { result: string; reason: string };
   liveUrl: string;
   repositoryUrl: string;
@@ -75,13 +76,14 @@ export const projects: Project[] = [
     },
     metrics: [
       {
-        label: "서버 응답 시간(TTFB, 프리뷰 환경 측정)",
+        label: "카드를 누르면 1초 안팎 기다리던 문제",
         value: "574~1,402ms → 133~138ms",
       },
     ],
     verdict: {
-      result: "추가 비용 없이 개선",
-      reason: "함수 리전을 미국에서 서울로 변경",
+      result: "미국에서 돌던 서버 함수를 서울로 옮겨 추가 비용 없이 해결",
+      // 좁은 칸에서 측정 조건이 나뉘지 않고 통째로 다음 줄로 넘어가게 한다
+      reason: "TTFB,\u00A0프리뷰\u00A0측정",
     },
     liveUrl: "https://stackd.kr",
     repositoryUrl: "https://github.com/jongyeon01/stackd",
@@ -222,13 +224,13 @@ export const projects: Project[] = [
     },
     metrics: [
       {
-        label: "하루 프롬프트 집계(본인 기록 1일 측정)",
+        label: "대화를 재개하면 사용량이 두 번 세어지던 문제",
         value: "28개 → 15개",
       },
     ],
     verdict: {
-      result: "중복 집계 제거",
-      reason: "재개한 대화의 복제 기록을 고유 ID로 판별",
+      result: "복제된 기록을 고유 ID로 찾아 제거",
+      reason: "본인 기록 1일 측정",
     },
     liveUrl: "https://scored.kr",
     repositoryUrl: "https://github.com/jongyeon01/scored",
