@@ -35,7 +35,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 글꼴: 본문·제목 `font-sans`(Pretendard), 섹션 제목 `font-serif`(Newsreader), 수치·메타 `font-mono`(Geist Mono). Noto Serif KR은 한글 세리프를 실제로 쓸 때 추가한다.
 - `next/font`는 family 이름을 새로 만든다. 글꼴은 토큰 문자열이 아니라 `--font-*` 변수로 연결한다.
 - 테마는 `<html data-theme>`이 정한다. `layout.tsx`의 인라인 스크립트(첫 페인트 전)와 `ThemeToggle`이 같은 규칙(저장값 → 시스템 설정)을 쓰므로 함께 고친다. `dark:` 변형도 `data-theme`을 따른다.
-- 모션은 CSS로 쓰고 시간·easing은 `--bankan-motion-*`·`--bankan-ease-*` 토큰을 쓴다. 섹션 모션 중 토큰으로 빠른 것은 `globals.css`의 `--web-motion-*`를 쓴다. GSAP 등 애니메이션 라이브러리를 추가하지 않는다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다.
+- 모션은 CSS로 쓰고 시간·easing은 `--bankan-motion-*`·`--bankan-ease-*` 토큰을 쓴다. 섹션 모션 중 토큰으로 빠른 것은 `globals.css`의 `--web-motion-*`를 쓴다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다.
 - 섹션 모션은 2026-12-30 소유자 결정이 BDR-20261217-MOTION보다 우선한다. Hero는 열 때 한 번, Project와 상세 첫 화면은 화면에 들어올 때 선과 수치만 한 번(이미지는 정적), About·Principles는 스크롤 연동(`animation-timeline`), Contact는 hover·초점에 반응한다. 제목의 마침표는 움직이지 않는다.
 - 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요). 부모 안의 CSS 애니메이션(전후 수치)도 함께 재생한다. 이미지는 가렸다가 여는 애니메이션을 넣지 않는다. 이미지가 늦게 도착하면 튀어나온다.
 - 주요 조작 영역은 44px 이상으로 한다.
