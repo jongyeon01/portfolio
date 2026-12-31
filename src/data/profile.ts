@@ -44,7 +44,7 @@ export const contact = {
   status: "Open to work",
   meta: [
     { term: "위치", desc: "서울 · 원격 가능" },
-    { term: "회신", desc: "1시간 이내" },
+    { term: "회신", desc: "하루 이내" },
   ],
 };
 
