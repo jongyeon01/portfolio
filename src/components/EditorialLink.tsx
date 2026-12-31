@@ -6,11 +6,14 @@ import { ArrowRight, ExternalLink } from "./icons";
 export default function EditorialLink({
   href,
   label,
+  fluid,
   children,
 }: {
   href: string;
   /** 같은 문구의 링크가 여러 개일 때 대상을 구분하는 이름 */
   label?: string;
+  /** 넓은 화면(1440px부터)에서 글자와 너비가 커진다 */
+  fluid?: boolean;
   children: ReactNode;
 }) {
   const external = href.startsWith("http");
@@ -20,7 +23,7 @@ export default function EditorialLink({
       href={href}
       aria-label={label && (external ? `${label} (새 탭)` : label)}
       {...(external && { target: "_blank", rel: "noreferrer" })}
-      className="group inline-flex min-h-(--bankan-link-height) min-w-32 items-center justify-between gap-3 border-b border-text text-[length:var(--bankan-link-font-size)] leading-7 font-semibold transition-colors hover:border-accent motion-reduce:transition-none md:min-w-36"
+      className={`group inline-flex min-h-(--bankan-link-height) min-w-32 items-center justify-between gap-3 border-b border-text font-semibold transition-colors hover:border-accent motion-reduce:transition-none ${fluid ? "text-web-link md:min-w-(--web-link-width)" : "text-[length:var(--bankan-link-font-size)] leading-7 md:min-w-36"}`}
     >
       {children}
       <Icon className="nudge size-5 shrink-0 text-accent" />

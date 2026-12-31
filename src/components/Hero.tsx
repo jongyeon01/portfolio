@@ -34,9 +34,9 @@ export default function Hero() {
   }
   // 인물 사진은 CSS 배경이다. 테마와 화면 폭에 맞는 사진만 쓰게 하려는 선택이다
   return (
-    <section aria-labelledby="hero-title" className={`wrap ${styles.hero}`}>
+    <section aria-labelledby="hero-title" className={`web-fit wrap ${styles.hero}`}>
       <div className={styles.stage}>
-        <p className={`${styles.identity} text-small font-medium text-text-muted`}>
+        <p className={`${styles.identity} text-web-small font-medium text-text-muted`}>
           {profile.name} · {profile.role}
         </p>
         {/* 두 줄이 블록이라 공백이 없으면 검색엔진과 스크린리더가 붙여 읽는다 */}
@@ -59,8 +59,8 @@ export default function Hero() {
             <br />
             {profile.slogan[1]}
           </p>
-          <p className="mb-6 max-w-90 text-text-muted">{profile.positioning}</p>
-          <EditorialLink href="#project">프로젝트 보기</EditorialLink>
+          <p className="mb-6 max-w-(--web-hero-copy-max) text-web-body text-text-muted">{profile.positioning}</p>
+          <EditorialLink fluid href="#project">프로젝트 보기</EditorialLink>
         </div>
         {/* 사진을 AI로 보정했음을 밝힌다. 사진의 빈 배경(오른쪽 위)에 둬 얼굴·옷과 겹치지 않게 한다 */}
         <p className={`${styles.credit} text-caption text-text-muted`}>

@@ -16,6 +16,71 @@
   --web-motion-detail: 500ms;
 }
 
+/* 넓은 화면에서만 커지는 글자(시험 적용). 1440px까지는 브랜드 토큰과 같고 2560px에서 최대가 된다.
+   text-web-*로 고른 자리에만 쓴다. 본문·메뉴·연락처 목록 등은 text-*를 그대로 쓴다 */
+:root {
+  --web-type-h1: var(--bankan-type-h1);
+  --web-leading-h1: var(--bankan-leading-h1);
+  /* 홈의 프로젝트 이름. 단계는 H1이지만 섹션 제목(Project)보다 커 보이지 않게 덜 키운다 */
+  --web-type-name: var(--bankan-type-h1);
+  --web-leading-name: var(--bankan-leading-h1);
+  --web-type-h2: var(--bankan-type-h2);
+  --web-leading-h2: var(--bankan-leading-h2);
+  --web-type-h3: var(--bankan-type-h3);
+  --web-leading-h3: var(--bankan-leading-h3);
+  --web-type-h4: var(--bankan-type-h4);
+  --web-leading-h4: var(--bankan-leading-h4);
+  --web-type-lead: var(--bankan-type-body-large);
+  --web-leading-lead: var(--bankan-leading-body-large);
+  --web-type-body: var(--bankan-type-body);
+  --web-leading-body: var(--bankan-leading-body);
+  --web-type-link: var(--bankan-link-font-size);
+  --web-leading-link: 28px;
+  --web-type-small: var(--bankan-type-small);
+  --web-leading-small: var(--bankan-leading-small);
+  --web-type-caption: var(--bankan-type-caption);
+  --web-leading-caption: var(--bankan-leading-caption);
+  --web-hero-copy-max: 360px;
+  --web-link-width: 144px;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --web-fluid: 100vw;
+  }
+
+  /* Hero는 첫 화면 한 장에 담겨야 해 낮은 화면(높이 880~1020px)에서는 덜 키운다 */
+  .web-fit {
+    --web-fluid: min(100vw, 1440px + (100svh - 880px) * 8);
+  }
+
+  :root,
+  .web-fit {
+    --web-type-h1: clamp(64px, calc(64px + (var(--web-fluid) - 1440px) * 40 / 1120), 104px);
+    --web-leading-h1: clamp(72px, calc(72px + (var(--web-fluid) - 1440px) * 40 / 1120), 112px);
+    --web-type-name: clamp(64px, calc(64px + (var(--web-fluid) - 1440px) * 16 / 1120), 80px);
+    --web-leading-name: clamp(72px, calc(72px + (var(--web-fluid) - 1440px) * 16 / 1120), 88px);
+    --web-type-h2: clamp(40px, calc(40px + (var(--web-fluid) - 1440px) * 16 / 1120), 56px);
+    --web-leading-h2: clamp(48px, calc(48px + (var(--web-fluid) - 1440px) * 16 / 1120), 64px);
+    --web-type-h3: clamp(28px, calc(28px + (var(--web-fluid) - 1440px) * 12 / 1120), 40px);
+    --web-leading-h3: clamp(36px, calc(36px + (var(--web-fluid) - 1440px) * 12 / 1120), 48px);
+    --web-type-h4: clamp(24px, calc(24px + (var(--web-fluid) - 1440px) * 8 / 1120), 32px);
+    --web-leading-h4: clamp(32px, calc(32px + (var(--web-fluid) - 1440px) * 8 / 1120), 40px);
+    --web-type-lead: clamp(20px, calc(20px + (var(--web-fluid) - 1440px) * 8 / 1120), 28px);
+    --web-leading-lead: clamp(32px, calc(32px + (var(--web-fluid) - 1440px) * 8 / 1120), 40px);
+    --web-type-body: clamp(18px, calc(18px + (var(--web-fluid) - 1440px) * 6 / 1120), 24px);
+    --web-leading-body: clamp(32px, calc(32px + (var(--web-fluid) - 1440px) * 8 / 1120), 40px);
+    --web-type-link: clamp(16px, calc(16px + (var(--web-fluid) - 1440px) * 4 / 1120), 20px);
+    --web-leading-link: clamp(28px, calc(28px + (var(--web-fluid) - 1440px) * 4 / 1120), 32px);
+    --web-type-small: clamp(14px, calc(14px + (var(--web-fluid) - 1440px) * 4 / 1120), 18px);
+    --web-leading-small: clamp(24px, calc(24px + (var(--web-fluid) - 1440px) * 4 / 1120), 28px);
+    --web-type-caption: clamp(12px, calc(12px + (var(--web-fluid) - 1440px) * 4 / 1120), 16px);
+    --web-leading-caption: clamp(20px, calc(20px + (var(--web-fluid) - 1440px) * 4 / 1120), 24px);
+    --web-hero-copy-max: clamp(360px, calc(360px + (var(--web-fluid) - 1440px) * 120 / 1120), 480px);
+    --web-link-width: clamp(144px, calc(144px + (var(--web-fluid) - 1440px) * 40 / 1120), 184px);
+  }
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
   --web-surface-muted: #252525;
@@ -57,6 +122,27 @@
   --text-small--line-height: var(--bankan-leading-small);
   --text-caption: var(--bankan-type-caption);
   --text-caption--line-height: var(--bankan-leading-caption);
+
+  --text-web-h1: var(--web-type-h1);
+  --text-web-h1--line-height: var(--web-leading-h1);
+  --text-web-name: var(--web-type-name);
+  --text-web-name--line-height: var(--web-leading-name);
+  --text-web-h2: var(--web-type-h2);
+  --text-web-h2--line-height: var(--web-leading-h2);
+  --text-web-h3: var(--web-type-h3);
+  --text-web-h3--line-height: var(--web-leading-h3);
+  --text-web-h4: var(--web-type-h4);
+  --text-web-h4--line-height: var(--web-leading-h4);
+  --text-web-lead: var(--web-type-lead);
+  --text-web-lead--line-height: var(--web-leading-lead);
+  --text-web-body: var(--web-type-body);
+  --text-web-body--line-height: var(--web-leading-body);
+  --text-web-link: var(--web-type-link);
+  --text-web-link--line-height: var(--web-leading-link);
+  --text-web-small: var(--web-type-small);
+  --text-web-small--line-height: var(--web-leading-small);
+  --text-web-caption: var(--web-type-caption);
+  --text-web-caption--line-height: var(--web-leading-caption);
 
   --spacing-section: var(--bankan-section-spacing);
   --spacing-group: var(--bankan-gap-group);

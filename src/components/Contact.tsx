@@ -16,13 +16,13 @@ export default function Contact() {
       <div className="wrap site-grid items-start gap-y-group">
         <div className="col-span-full md:col-span-5 lg:col-span-8">
           {contact.status && (
-            <p lang="en" className="mb-4 font-mono text-small text-accent">
+            <p lang="en" className="mb-4 font-mono text-web-small text-accent">
               {contact.status}
             </p>
           )}
           <h2
             id="contact-title"
-            className="font-semibold tracking-[-0.07em] text-h1"
+            className="font-semibold tracking-[-0.07em] text-web-h1"
           >
             {contact.heading[0]}
             <br />
@@ -31,8 +31,8 @@ export default function Contact() {
               .
             </span>
           </h2>
-          <p className="mt-4 text-text-muted">{contact.text}</p>
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-small">
+          <p className="mt-4 text-web-body text-text-muted">{contact.text}</p>
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-web-small">
             {contact.meta.map(({ term, desc }) => (
               <div key={term} className="flex gap-2">
                 <dt className="text-text-muted">{term}</dt>

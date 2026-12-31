@@ -50,7 +50,7 @@ export async function generateMetadata({
 const chapterRow =
   "site-grid items-start gap-y-4 border-b border-line py-group";
 const chapterTitle =
-  "col-span-full border-l border-line pl-4 text-h2 font-semibold tracking-[-0.04em] md:col-span-3 lg:col-span-4";
+  "col-span-full border-l border-line pl-4 text-web-h2 font-semibold tracking-[-0.04em] md:col-span-3 lg:col-span-4";
 const chapterBody =
   "col-span-full grid max-w-[720px] gap-group md:col-span-5 lg:col-span-8";
 
@@ -80,13 +80,13 @@ export default async function ProjectPage({
             <p lang="en" className="font-mono text-caption text-text-muted">
               Product Case Study
             </p>
-            <h1 className="my-4 text-h1 font-semibold tracking-[-0.075em]">
+            <h1 className="my-4 text-web-h1 font-semibold tracking-[-0.075em]">
               {project.title}
               <span aria-hidden className="text-accent">
                 .
               </span>
             </h1>
-            <p className="font-mono text-caption text-text-muted">
+            <p className="font-mono text-web-caption text-text-muted">
               {project.period} · {project.role}
             </p>
             <p className="mt-1 text-caption text-text-muted">
@@ -94,17 +94,19 @@ export default async function ProjectPage({
             </p>
           </div>
           <div className="border-l border-accent pl-4 lg:pl-6">
-            <p className="mb-group max-w-desc text-body-large">
+            <p className="mb-group max-w-desc text-web-lead">
               {project.summary}
             </p>
             <div className="flex flex-wrap gap-4">
               <EditorialLink
+                fluid
                 href={project.liveUrl}
                 label={`${project.title} 서비스 열기`}
               >
                 서비스
               </EditorialLink>
               <EditorialLink
+                fluid
                 href={project.repositoryUrl}
                 label={`${project.title} 저장소 열기`}
               >
@@ -125,7 +127,7 @@ export default async function ProjectPage({
             className="h-auto w-full"
           />
           <div>
-            <h2 className="mb-4 text-h4 font-semibold">핵심 성과</h2>
+            <h2 className="mb-4 text-web-h4 font-semibold">핵심 성과</h2>
             <Metrics metrics={project.metrics} verdict={project.verdict} />
           </div>
         </div>

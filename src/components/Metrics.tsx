@@ -23,8 +23,8 @@ export default function Metrics({
             key={label}
             className="flex min-w-0 flex-col justify-between not-first:border-l not-first:border-line not-first:pl-4 not-last:pr-3"
           >
-            <dt className="text-caption text-text-muted">{label}</dt>
-            <dd className="mt-2 font-semibold tracking-[-0.05em] text-h3">
+            <dt className="text-web-caption text-text-muted">{label}</dt>
+            <dd className="mt-2 font-semibold tracking-[-0.05em] text-web-h3">
               {value.split(" → ").map((part, i) => (
                 <Fragment key={part}>
                   {i > 0 && (
@@ -40,7 +40,7 @@ export default function Metrics({
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-caption text-text-muted">
+      <p className="mt-3 text-web-caption text-text-muted">
         <strong className="font-semibold text-accent">{verdict.result}</strong>{" "}
         · {verdict.reason}
       </p>

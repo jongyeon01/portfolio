@@ -5,7 +5,7 @@ export default function Principles() {
   return (
     <section className="border-t border-line bg-surface-muted py-section">
       <div className="wrap">
-        <h2 className="mx-auto pb-group text-center font-semibold tracking-[-0.065em] text-h1">
+        <h2 className="mx-auto pb-group text-center font-semibold tracking-[-0.065em] text-web-h1">
           {principles.heading[0]}
           <br />
           {principles.heading[1]}
@@ -26,11 +26,11 @@ export default function Principles() {
               />
               <h3
                 lang="en"
-                className="mb-2 font-semibold tracking-[-0.02em] text-h4"
+                className="mb-2 font-semibold tracking-[-0.02em] text-web-h4"
               >
                 {title}
               </h3>
-              <p className="text-text-muted">{text}</p>
+              <p className="text-web-body text-text-muted">{text}</p>
             </li>
           ))}
         </ul>

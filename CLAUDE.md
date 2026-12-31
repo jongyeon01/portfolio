@@ -27,8 +27,9 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 색은 Tailwind 유틸(`bg-bg`, `text-text-muted`, `text-accent`, `border-line`)로만 쓴다. `.tsx`에 hex를 쓰지 않는다.
 - 밝은 배경의 글자와 기능 아이콘에 `signature`(#CD8352)를 쓰지 않는다(대비 2.79:1). `accent`가 테마별로 맞는 색을 준다.
 - 외곽은 `wrap`(좌우 20/32/64px, 최대 너비 없음), 열은 `site-grid`(4/8/12열)를 쓴다. 전환점은 `md` 768, `lg` 1024.
-- 글자·간격·컴포넌트 크기는 `BDR-20261231-SIZE-SYSTEM`과 디자인 지침 7.6.2, 7.6.5, 7.6.11을 따른다. 1280px보다 넓어도 글자와 간격을 키우지 않는다.
+- 글자·간격·컴포넌트 크기는 `BDR-20261231-SIZE-SYSTEM`과 디자인 지침 7.6.2, 7.6.5, 7.6.11을 따른다. HTML 태그는 문서 구조로, 크기는 강조할 정도로 따로 정한다.
   - 글자는 `text-h1`(섹션·페이지 제목, 프로젝트 이름, 강조 문장), `text-h2`(상세의 장 제목), `text-h3`(전후 수치), `text-h4`(항목 제목), `text-body` 등 규격 이름만 쓴다. 줄 높이가 함께 정해지므로 `leading-*`을 붙이지 않는다.
+  - 고른 자리만 1440px부터 커져 2560px에서 멈춘다(2026-12-31 소유자 결정). `globals.css`의 `--web-type-*`를 쓰는 `text-web-*`와 `EditorialLink`의 `fluid`다. 홈의 프로젝트 이름은 `text-web-name`(최대 80px). 메뉴, 연락처 목록, 상세 본문·소제목, 각주, 푸터, `/print`는 키우지 않는다. Hero는 `web-fit`으로 화면 높이도 본다.
   - 간격은 4·8·12·16·24·32·48·64·96px에서 고른다. 묶음 사이는 `group`, 섹션 위아래는 `section`(`py-section`, `mb-group`)을 쓴다.
   - 링크·아이콘 버튼·목록 줄의 크기는 `--bankan-link-*`, `--bankan-icon-button-*`, `--bankan-list-row-*` 토큰을 쓴다. Hero 제목만 이 규격의 예외다.
 - 글꼴: 본문·제목 `font-sans`(Pretendard), 섹션 제목 `font-serif`(Newsreader), 수치·메타 `font-mono`(Geist Mono). Noto Serif KR은 한글 세리프를 실제로 쓸 때 추가한다.

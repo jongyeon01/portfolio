@@ -37,28 +37,30 @@ export default function Project() {
                   <SignalLine
                     className={flipped ? "left-0 lg:right-0 lg:left-auto" : "left-0"}
                   />
-                  <h3 className="mb-4 font-semibold tracking-[-0.055em] text-h1">
+                  <h3 className="mb-4 font-semibold tracking-[-0.055em] text-web-name">
                     {project.title}
                     <span aria-hidden className="text-accent">
                       .
                     </span>
                   </h3>
-                  <p className="mb-4 font-mono text-caption text-text-muted">
+                  <p className="mb-4 font-mono text-web-caption text-text-muted">
                     {project.period} · {project.role}
                   </p>
-                  <p className="mb-6 max-w-desc text-body-large">{project.summary}</p>
+                  <p className="mb-6 max-w-desc text-web-lead">{project.summary}</p>
                   <Metrics
                     metrics={project.metrics}
                     verdict={project.verdict}
                   />
                   <div className="mt-group flex flex-wrap gap-4">
                     <EditorialLink
+                      fluid
                       href={`/projects/${project.slug}`}
                       label={`${project.title} 상세 보기`}
                     >
                       상세 보기
                     </EditorialLink>
                     <EditorialLink
+                      fluid
                       href={project.repositoryUrl}
                       label={`${project.title} 저장소`}
                     >

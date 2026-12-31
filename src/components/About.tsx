@@ -12,7 +12,7 @@ export default function About() {
           {`${profile.name} · ${profile.role}`}
         </ChapterHead>
         <div className="site-grid items-start gap-y-6">
-          <h3 className="scroll-ink col-span-full text-balance font-semibold tracking-[-0.07em] md:col-span-4 lg:col-span-7 text-h1">
+          <h3 className="scroll-ink col-span-full text-balance font-semibold tracking-[-0.07em] md:col-span-4 lg:col-span-7 text-web-h1">
             {words.map((word, i) => (
               <Fragment key={word}>
                 {i > 0 && " "}
@@ -28,16 +28,16 @@ export default function About() {
             </span>
           </h3>
           <div className="col-span-full pl-4 md:col-span-4 md:pl-0 lg:col-start-9">
-            <p className="mb-4 max-w-desc text-h4 font-semibold">
+            <p className="mb-4 max-w-desc text-web-h4 font-semibold">
               {about.lead}
             </p>
             {about.story.map((text) => (
-              <p key={text} className="mb-4 max-w-desc text-text-muted">
+              <p key={text} className="mb-4 max-w-desc text-web-body text-text-muted">
                 {text}
               </p>
             ))}
             <div className="mt-group">
-              <EditorialLink href={profile.resumeUrl}>이력서 보기</EditorialLink>
+              <EditorialLink fluid href={profile.resumeUrl}>이력서 보기</EditorialLink>
             </div>
           </div>
         </div>
