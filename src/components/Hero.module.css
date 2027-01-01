@@ -27,7 +27,7 @@
 .band {
   flex: 1;
   /* 낮은 휴대폰에서도 얼굴이 알아볼 만큼은 남긴다. 그보다 낮으면 Hero가 화면을 조금 넘는다 */
-  min-height: 120px;
+  min-height: 112px;
   background: url("../assets/hero-mobile-light.webp") right bottom / auto 100%
     no-repeat;
 }
@@ -153,8 +153,9 @@
     font-size: clamp(40px, min(8.9vw, calc(36svh - 171px)), 128px);
   }
 
+  /* 소개 문구가 3줄을 넘으면 낮은 화면에서 Hero가 첫 화면을 넘는다 */
   .copy {
-    grid-column: 1 / span 4;
+    grid-column: 1 / span 5;
   }
 }
 
@@ -175,6 +176,13 @@
       40px,
       min(max(128px, 8.9vw), calc(36svh - max(171px, min(11.875vw, 19svh))))
     );
+  }
+}
+
+/* 낮은 화면에서는 사진도 작아져 얼굴과 겹치지 않으므로 문구를 한 열 넓혀 줄 수를 줄인다 */
+@media (768px <= width < 1024px) and (height <= 720px) {
+  .copy {
+    grid-column: 1 / span 4;
   }
 }
 
