@@ -16,6 +16,8 @@ export default function Project() {
           {projects.map((project, i) => {
             // 데스크톱에서만 짝수 번째의 사진과 글이 자리를 바꾼다
             const flipped = i % 2 === 1;
+            // 데스크톱의 사진과 글 사이는 space-24로 고정한다. 글의 열을 건드리지 않으려고
+            // 사진 폭에서 거터를 뺀 나머지를 줄인다. 이 폭을 바꾸면 sizes도 함께 고친다
             return (
               <article
                 key={project.slug}
@@ -24,8 +26,8 @@ export default function Project() {
                 <Image
                   src={project.thumbnail.src}
                   alt={project.thumbnail.alt}
-                  sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
-                  className={`col-span-full h-auto w-full md:col-span-4 lg:col-span-7 lg:row-start-1 ${flipped ? "lg:col-start-6" : ""}`}
+                  sizes="(min-width: 1024px) calc(66.67vw - 165px), (min-width: 768px) 50vw, 100vw"
+                  className={`col-span-full h-auto w-full md:col-span-4 lg:col-span-8 lg:row-start-1 lg:w-[calc(100%-(var(--bankan-space-24)-var(--bankan-grid-gutter)))] ${flipped ? "lg:col-start-5 lg:justify-self-end" : ""}`}
                 />
                 <div
                   className={`relative col-span-full min-w-0 pl-4 md:col-span-4 md:pl-6 lg:col-span-4 lg:row-start-1 ${
