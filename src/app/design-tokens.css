@@ -1,30 +1,30 @@
-/* BANKAN 2.0.0; derived from approved values. Actual implementation validation pending. */
+/* BANKAN 1.0.0; derived from approved values. Actual implementation validation pending. */
 :root {
-  --bankan-color-signature: #CD8352;
+  --bankan-color-signature: #cd8352;
   --bankan-color-neutral-charcoal: #191919;
-  --bankan-color-neutral-warm-ivory: #F7F6F2;
-  --bankan-color-neutral-pure-white: #FFFFFF;
+  --bankan-color-neutral-warm-ivory: #f7f6f2;
+  --bankan-color-neutral-pure-white: #ffffff;
   --bankan-color-neutral-soft-black: #252525;
-  --bankan-color-neutral-warm-gray: #68645F;
-  --bankan-color-neutral-muted-gray: #B8B3AC;
-  --bankan-color-neutral-soft-stone: #D8D3CB;
-  --bankan-color-neutral-light-stone: #EDEAE4;
-  --bankan-color-orange-50: #FBF4EE;
-  --bankan-color-orange-100: #F3E1D3;
-  --bankan-color-orange-300: #E9B995;
-  --bankan-color-orange-500: #CD8352;
-  --bankan-color-orange-600: #B56D40;
-  --bankan-color-orange-700: #9A542D;
-  --bankan-color-orange-900: #61371F;
-  --bankan-color-functional-success: #287A50;
+  --bankan-color-neutral-warm-gray: #68645f;
+  --bankan-color-neutral-muted-gray: #b8b3ac;
+  --bankan-color-neutral-soft-stone: #d8d3cb;
+  --bankan-color-neutral-light-stone: #edeae4;
+  --bankan-color-orange-50: #fbf4ee;
+  --bankan-color-orange-100: #f3e1d3;
+  --bankan-color-orange-300: #e9b995;
+  --bankan-color-orange-500: #cd8352;
+  --bankan-color-orange-600: #b56d40;
+  --bankan-color-orange-700: #9a542d;
+  --bankan-color-orange-900: #61371f;
+  --bankan-color-functional-success: #287a50;
   --bankan-color-functional-warning: #946200;
-  --bankan-color-functional-error: #B83D3D;
-  --bankan-color-functional-information: #386A9C;
-  --bankan-color-background: #F7F6F2;
-  --bankan-color-surface: #FFFFFF;
+  --bankan-color-functional-error: #b83d3d;
+  --bankan-color-functional-information: #386a9c;
+  --bankan-color-background: #f7f6f2;
+  --bankan-color-surface: #ffffff;
   --bankan-color-primary-text: #191919;
-  --bankan-color-secondary-text: #68645F;
-  --bankan-color-accent-text: #9A542D;
+  --bankan-color-secondary-text: #68645f;
+  --bankan-color-accent-text: #9a542d;
   --bankan-color-accent-button-text: #191919;
   --bankan-font-primary: "Pretendard Variable", Pretendard, sans-serif;
   --bankan-font-editorial-latin: Newsreader, serif;
@@ -66,9 +66,9 @@
   --bankan-motion-transition: 350ms;
   --bankan-motion-reveal: 500ms;
   --bankan-motion-signature: 600ms;
-  --bankan-ease-standard: cubic-bezier(0.2,0,0,1);
-  --bankan-ease-enter: cubic-bezier(0,0,0.2,1);
-  --bankan-ease-exit: cubic-bezier(0.4,0,1,1);
+  --bankan-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --bankan-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --bankan-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --bankan-ease-linear: linear;
   --bankan-type-display: clamp(48px, calc(48px + (100vw - 390px) * 48 / 890), 96px);
   --bankan-leading-display: calc(var(--bankan-type-display) + 4px);
@@ -122,42 +122,42 @@
   --bankan-hero-max: 100%;
 }
 [data-theme="dark"] {
-  --bankan-color-functional-success: #73A98D;
-  --bankan-color-functional-warning: #B99959;
-  --bankan-color-functional-error: #D18181;
-  --bankan-color-functional-information: #7E9EBF;
+  --bankan-color-functional-success: #73a98d;
+  --bankan-color-functional-warning: #b99959;
+  --bankan-color-functional-error: #d18181;
+  --bankan-color-functional-information: #7e9ebf;
   --bankan-color-background: #191919;
   --bankan-color-surface: #252525;
-  --bankan-color-primary-text: #F7F6F2;
-  --bankan-color-secondary-text: #B8B3AC;
-  --bankan-color-accent-text: #CD8352;
+  --bankan-color-primary-text: #f7f6f2;
+  --bankan-color-secondary-text: #b8b3ac;
+  --bankan-color-accent-text: #cd8352;
   --bankan-color-accent-button-text: #191919;
 }
 @media (min-width: 768px) {
   :root {
-  --bankan-grid-columns: 8;
-  --bankan-grid-gutter: 24px;
-  --bankan-container-padding: 32px;
-  --bankan-section-spacing: 64px;
-  --bankan-hero-max: 640px;
+    --bankan-grid-columns: 8;
+    --bankan-grid-gutter: 24px;
+    --bankan-container-padding: 32px;
+    --bankan-section-spacing: 64px;
+    --bankan-hero-max: 640px;
   }
 }
 @media (min-width: 1024px) {
   :root {
-  --bankan-grid-columns: 12;
-  --bankan-grid-gutter: 24px;
-  --bankan-container-padding: 64px;
-  --bankan-section-spacing: 96px;
-  --bankan-gap-group: 48px;
-  --bankan-hero-max: 800px;
-  --bankan-type-h3: 28px;
-  --bankan-leading-h3: 36px;
-  --bankan-type-h4: 24px;
-  --bankan-leading-h4: 32px;
-  --bankan-type-body-large: 20px;
-  --bankan-leading-body-large: 32px;
-  --bankan-type-body: 18px;
-  --bankan-leading-body: 32px;
+    --bankan-grid-columns: 12;
+    --bankan-grid-gutter: 24px;
+    --bankan-container-padding: 64px;
+    --bankan-section-spacing: 96px;
+    --bankan-gap-group: 48px;
+    --bankan-hero-max: 800px;
+    --bankan-type-h3: 28px;
+    --bankan-leading-h3: 36px;
+    --bankan-type-h4: 24px;
+    --bankan-leading-h4: 32px;
+    --bankan-type-body-large: 20px;
+    --bankan-leading-body-large: 32px;
+    --bankan-type-body: 18px;
+    --bankan-leading-body: 32px;
   }
 }
 /* Display, H1, H2 scale between 390px and 1280px. Other type and spacing values switch at 1024px (BDR-20261231-SIZE-SYSTEM).
