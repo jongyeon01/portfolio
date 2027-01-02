@@ -232,7 +232,7 @@
   .signal-line {
     transform-origin: top;
     animation: signal-line var(--bankan-motion-signature)
-      var(--bankan-ease-standard) both;
+      var(--bankan-ease-standard) var(--line-delay, 0ms) both;
   }
 
   /* 선이 그어진 뒤 전후 수치가 읽는 순서대로 나타난다 */
@@ -281,6 +281,104 @@
       transform-origin: left;
       animation-name: rule;
     }
+  }
+}
+
+/* 프로젝트 열기와 돌아가기(2027-01-02 소유자 결정). 이미지가 다음 화면의 자리로 이동하고 글이 바뀐다.
+   돌아갈 때는 같은 움직임을 0.75배 길이로 줄인다. 종류는 ProjectTransition.tsx가 정한다 */
+::view-transition {
+  /* 전환 중에도 아래 화면을 누를 수 있게 한다 */
+  pointer-events: none;
+}
+
+:root {
+  --web-open-scale: 1;
+}
+
+:root:active-view-transition-type(project-close) {
+  --web-open-scale: 0.75;
+}
+
+::view-transition-group(.photo-open),
+::view-transition-group(.photo-close) {
+  z-index: 1;
+  animation-duration: calc(
+    var(--bankan-motion-signature) * var(--web-open-scale)
+  );
+  animation-timing-function: var(--bankan-ease-standard);
+}
+
+/* 열기와 돌아가기의 키프레임 이름을 나눈다. 연속한 두 전환에서 이름이 같으면 Safari(27.3)가
+   두 번째를 재생하지 않아, 사라져야 할 화면이 남아 겹친다 */
+::view-transition-old(.page-open) {
+  animation: page-out-open var(--bankan-motion-fast) linear both;
+}
+
+::view-transition-old(.page-close) {
+  animation: page-out-close
+    calc(var(--bankan-motion-fast) * var(--web-open-scale)) linear both;
+}
+
+::view-transition-new(.page-open),
+::view-transition-new(.page-close) {
+  animation: page-fade
+    calc(var(--bankan-motion-transition) * var(--web-open-scale))
+    var(--bankan-ease-enter)
+    calc(var(--bankan-motion-normal) * var(--web-open-scale)) both;
+}
+
+/* 헤더는 문서 맨 위에만 있어 홈의 Project에서는 화면 밖이다. 상세 쪽 모습만 글과 함께 나타나고 사라지게 한다 */
+:root:active-view-transition-type(project-open, project-close) body > header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  transform: none;
+}
+
+:root:active-view-transition-type(project-open)::view-transition-old(
+    site-header
+  ),
+:root:active-view-transition-type(project-close)::view-transition-new(
+    site-header
+  ) {
+  display: none;
+}
+
+::view-transition-old(site-header) {
+  animation: page-out-close
+    calc(var(--bankan-motion-fast) * var(--web-open-scale)) linear both;
+}
+
+::view-transition-new(site-header) {
+  animation: page-fade var(--bankan-motion-transition) var(--bankan-ease-enter)
+    var(--bankan-motion-normal) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-out-open {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-out-close {
+  to {
+    opacity: 0;
   }
 }
 

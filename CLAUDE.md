@@ -36,8 +36,10 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - `next/font`는 family 이름을 새로 만든다. 글꼴은 토큰 문자열이 아니라 `--font-*` 변수로 연결한다.
 - 테마는 `<html data-theme>`이 정한다. `layout.tsx`의 인라인 스크립트(첫 페인트 전)와 `ThemeToggle`이 같은 규칙(저장값 → 시스템 설정)을 쓰므로 함께 고친다. `dark:` 변형도 `data-theme`을 따른다.
 - 모션은 CSS로 쓰고 시간·easing은 `--bankan-motion-*`·`--bankan-ease-*` 토큰을 쓴다. 섹션 모션 중 토큰으로 빠른 것은 `globals.css`의 `--web-motion-*`를 쓴다. 기본 상태를 최종 모습으로 두고 `prefers-reduced-motion: no-preference`일 때만 움직임을 더한다.
-- 섹션 모션은 2026-12-30 소유자 결정이 BDR-20261217-MOTION보다 우선한다. Hero는 열 때 한 번, Project와 상세 첫 화면은 화면에 들어올 때 선과 수치만 한 번(이미지는 정적), About·Principles는 스크롤 연동(`animation-timeline`), Contact는 hover·초점에 반응한다. 제목의 마침표는 움직이지 않는다.
-- 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요). 부모 안의 CSS 애니메이션(전후 수치)도 함께 재생한다. 이미지는 가렸다가 여는 애니메이션을 넣지 않는다. 이미지가 늦게 도착하면 튀어나온다.
+- 섹션 모션은 2026-12-30 소유자 결정이 BDR-20261217-MOTION보다 우선한다. Hero는 열 때 한 번, Project와 상세 첫 화면은 화면에 들어올 때 선과 수치가 한 번, About·Principles는 스크롤 연동(`animation-timeline`), Contact는 hover·초점에 반응한다. 제목의 마침표는 움직이지 않는다.
+- 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요). 부모 안의 CSS 애니메이션(전후 수치)도 함께 재생한다.
+- 프로젝트 상세를 열고 닫을 때는 이미지가 다음 화면의 자리로 이동한다(2027-01-02 소유자 결정). `ProjectTransition.tsx`와 `globals.css`의 `::view-transition-*`가 맡고, `transitionTypes`를 단 링크에서만 재생된다. 브라우저 뒤로 가기에는 나오지 않는다. 사라지는 쪽의 키프레임 이름(`page-out-open`, `page-out-close`)을 합치지 않는다. 같으면 Safari에서 두 화면이 겹친다. 이 전환은 Playwright WebKit 스크린샷으로 판단하지 않는다.
+- 이미지가 도착하기 전에 모션을 재생하면 튀어나온다. 홈과 상세의 대표 이미지는 `PHOTO_SIZES`를 함께 써 같은 파일을 받게 한다.
 - 주요 조작 영역은 44px 이상으로 한다.
 - 768px 미만 헤더는 로고와 햄버거 버튼만 둔다. 메뉴와 테마 버튼은 `Header.tsx`의 `#site-menu` 하나를 CSS로 배치만 바꿔 쓴다.
 - Hero 사진은 CSS 배경이고 테마 2 × 화면 폭 3(768, 1329에서 바뀜) = 6장이다(소유자가 준 AI 보정 사진, "AI 보정 이미지" 표기). 사진마다 인물 위치를 글과 겹치지 않게 맞췄으므로 **제목 문구·크기를 바꾸면 375~3840px에서 겹침을 다시 본다.** 폭 구간을 바꾸면 `Hero.module.css`와 `Hero.tsx`의 `PRELOADS`를 함께 고친다.
