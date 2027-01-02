@@ -40,6 +40,7 @@ Next.js 16 App Router + React 19 + Tailwind v4 포트폴리오. BANKAN 2.0.0 브
 - 오렌지 경계선은 `SignalLine`을 쓴다(부모에 `relative` 필요). 부모 안의 CSS 애니메이션(전후 수치)도 함께 재생한다.
 - 프로젝트 상세를 열고 닫을 때는 이미지가 다음 화면의 자리로 이동한다(2027-01-02 소유자 결정). `ProjectTransition.tsx`와 `globals.css`의 `::view-transition-*`가 맡고, `transitionTypes`를 단 링크에서만 재생된다. 브라우저 뒤로 가기에는 나오지 않는다. 사라지는 쪽의 키프레임 이름(`page-out-open`, `page-out-close`)을 합치지 않는다. 같으면 Safari에서 두 화면이 겹친다. 이 전환은 Playwright WebKit 스크린샷으로 판단하지 않는다.
 - 이미지가 도착하기 전에 모션을 재생하면 튀어나온다. 홈과 상세의 대표 이미지는 `PHOTO_SIZES`를 함께 써 같은 파일을 받게 한다.
+- 페이지 안의 위치로 이동한 뒤 주소의 해시는 `ClearHash`가 일부러 지운다(2027-01-02 소유자 결정). 링크의 `href`에는 해시를 그대로 둔다.
 - 주요 조작 영역은 44px 이상으로 한다.
 - 768px 미만 헤더는 로고와 햄버거 버튼만 둔다. 메뉴와 테마 버튼은 `Header.tsx`의 `#site-menu` 하나를 CSS로 배치만 바꿔 쓴다.
 - Hero 사진은 CSS 배경이고 테마 2 × 화면 폭 3(768, 1329에서 바뀜) = 6장이다(소유자가 준 AI 보정 사진, "AI 보정 이미지" 표기). 사진마다 인물 위치를 글과 겹치지 않게 맞췄으므로 **제목 문구·크기를 바꾸면 375~3840px에서 겹침을 다시 본다.** 폭 구간을 바꾸면 `Hero.module.css`와 `Hero.tsx`의 `PRELOADS`를 함께 고친다.

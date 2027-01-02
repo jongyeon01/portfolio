@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Newsreader } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
+import ClearHash from "@/components/ClearHash";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { links, profile } from "@/data/profile";
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           본문으로 건너뛰기
         </a>
         <SmoothScroll />
+        <ClearHash />
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
